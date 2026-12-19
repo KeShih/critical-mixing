@@ -1,5 +1,7 @@
 # Optimal mixing at the tree uniqueness threshold
 
+We completely resolve the open problem of Chen, Chen, Yin and Zhang (STOC 2025) on the optimal mixing time of the critical hard-core and zero-field Ising models.
+
 Let $G$ range over simple graphs on $n$ vertices of maximum degree $\Delta \ge 3$. Each step resamples one uniformly chosen vertex from its conditional law. The mixing time uses total variation threshold $1/4$ and the worst starting state of positive weight. The [joint theorem](CriticalMixing/Optimal.lean) uses one pair of absolute constants.
 
 ## [Zero-field Ising](CriticalMixing/Ising/Main.lean)
