@@ -1,0 +1,14 @@
+# Lake dependencies and build products
+/.lake
+*.olean
+*.ilean
+*.log
+.DS_Store
+
+# Local notes and non-Lean artifacts
+/*.md
+!/README.md
+/CriticalMixing/**/*.md
+*.pdf
+*.tex
+*.zip
