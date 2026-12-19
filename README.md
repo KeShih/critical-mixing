@@ -4,14 +4,14 @@ Let $G$ range over simple graphs on $n$ vertices of maximum degree $\Delta \ge 3
 
 ## [Zero-field Ising](CriticalMixing/Ising/Main.lean)
 
-The weight of $x$ is $B^{m(x)}$, where $m(x)$ counts monochromatic edges. The [ferromagnetic and antiferromagnetic thresholds](CriticalMixing/Ising/Polynomial.lean) give, respectively,
+The weight of $x$ is $\beta^{m(x)}$, where $m(x)$ counts monochromatic edges. The [ferromagnetic and antiferromagnetic thresholds](CriticalMixing/Ising/Polynomial.lean) give, respectively,
 
 $$
-B_+ = \frac{\Delta}{\Delta-2}, \qquad \max_G t_{\mathrm{mix}}(G,B_+) = \Theta\left(n^{3/2}\right),
+\beta_+ = \frac{\Delta}{\Delta-2}, \qquad \max_G t_{\mathrm{mix}}(G,\beta_+) = \Theta\left(n^{3/2}\right),
 $$
 
 $$
-B_- = \frac{\Delta-2}{\Delta}, \qquad \max_G t_{\mathrm{mix}}(G,B_-) = \Theta\left(n^{3/2}\frac{1+\log \rho}{\rho}\right),
+\beta_- = \frac{\Delta-2}{\Delta}, \qquad \max_G t_{\mathrm{mix}}(G,\beta_-) = \Theta\left(n^{3/2}\frac{1+\log \rho}{\rho}\right),
 $$
 
 where $\rho = \max\lbrace 1,\sqrt{n}(1-n/(2\Delta))\rbrace$. For $2\Delta \le n$, both rates have order $n^{3/2}$.
