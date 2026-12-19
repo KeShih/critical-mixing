@@ -40,6 +40,7 @@ lemma act_eq (Y : Rec V) : act G lam r Y = freeAct lam r (Fr G lam r Y) := by
   · rw [freeAct, if_neg hv]
     simpa [Fr] using hv
 
+omit [Fintype V] in
 lemma ers_obs (X : V → Bool) (S E : Finset V) (z : V) :
     ers (obs X S E) z = obs X (S.erase z) E := by
   simp only [ers, obs, Rec.mk.injEq, true_and, and_true]

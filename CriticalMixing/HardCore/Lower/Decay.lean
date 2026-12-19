@@ -22,7 +22,7 @@ lemma quad_nonneg (hr : 0 ≤ r) : 0 ≤ quad r r0 := by
   have := le_max_left r r0
   unfold quad; positivity
 
-lemma quad_ge (hr : 0 ≤ r) (h0 : 0 < r0) {B : ℝ} (hB : r0 ≤ B) :
+lemma quad_ge (_hr : 0 ≤ r) (h0 : 0 < r0) {B : ℝ} (hB : r0 ≤ B) :
     |r - r0| ^ 2 / (2 * (B + |r - r0|)) ≤ quad r r0 := by
   have h1 : max r r0 ≤ B + |r - r0| := by
     refine max_le ?_ ?_
@@ -95,7 +95,7 @@ lemma quad_far (hr : 0 ≤ r) (h0 : 0 < r0) (hM : 0 < M) (hB : r0 ≤ 9 / 4 * M)
   nlinarith [mul_le_mul_of_nonneg_left hρ hM.le, mul_le_mul_of_nonneg_left hρ hρ0.le]
 
 /-- Two fourth powers control the fourth power of a sum, also after truncation at `1`. -/
-lemma min_quartic {x y z : ℝ} (hxy : |x| ≤ |y| + z) (hz : 0 ≤ z) :
+lemma min_quartic {x y z : ℝ} (hxy : |x| ≤ |y| + z) (_hz : 0 ≤ z) :
     min 1 (x ^ 4) ≤ 8 * min 1 (y ^ 4) + 8 * min 1 (z ^ 4) := by
   have h1 : x ^ 4 ≤ 8 * y ^ 4 + 8 * z ^ 4 := by
     have e1 : x ^ 4 = |x| ^ 4 := by rw [← abs_pow, abs_of_nonneg (by positivity)]

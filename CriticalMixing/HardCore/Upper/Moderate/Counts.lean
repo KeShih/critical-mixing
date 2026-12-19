@@ -153,7 +153,7 @@ lemma wS_mul (hd : 2 ≤ d) (s : Bool) :
   rw [div_mul_cancel₀ _ (by positivity)]
   cases s <;> simp
 
-lemma wS_true_le (hd : 2 ≤ d) (h0 : 0 ≤ del t) (h1 : del t ≤ 1) :
+lemma wS_true_le (hd : 2 ≤ d) (h0 : 0 ≤ del t) (_h1 : del t ≤ 1) :
     wS d t true * (d : ℝ) ^ RB d t ≤ 9 / 4 * d := by
   rw [wS_mul hd, if_pos rfl]
   have ha := aa_le hd
@@ -164,7 +164,7 @@ lemma wS_true_le (hd : 2 ≤ d) (h0 : 0 ≤ del t) (h1 : del t ≤ 1) :
         linarith
     _ = _ := by ring
 
-lemma wS_le (hd : 2 ≤ d) (h0 : 0 ≤ del t) (h1 : del t ≤ 1) (s : Bool) : wS d t s ≤ wS d t true := by
+lemma wS_le (hd : 2 ≤ d) (_h0 : 0 ≤ del t) (h1 : del t ≤ 1) (s : Bool) : wS d t s ≤ wS d t true := by
   have hd0 : (0 : ℝ) < d := by positivity
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (by omega : 1 ≤ d)
   have h2 := wS_mul (t := t) hd s

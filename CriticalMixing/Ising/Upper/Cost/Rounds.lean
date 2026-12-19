@@ -4,9 +4,8 @@ import CriticalMixing.Ising.Upper.Cost.Schedule
 /-!
 # Rounds over all edges
 
-One round lowers every coupling from `q` to `q'`. The couplings off the edges do not matter, so they are
-kept at the lower value, and all couplings stay in `[0, q]`. After `N` rounds no coupling is left, which
-bounds the discrepancies for the critical law, see `controls_crit`.
+One round lowers each coupling magnitude from `q` to `q'` while preserving its sign.
+After `N` rounds all couplings vanish. See `controls_crit` for the resulting discrepancy bound.
 -/
 
 noncomputable section
@@ -44,10 +43,10 @@ def steps (E : List (Sym2 V)) (d : ℝ) (N : ℕ) : ℕ → List (Step V)
   | 0 => []
   | k + 1 => round E (((k : ℝ) + 1) / N / d) (roundFactor d N k) ++ steps E d N k
 
-theorem controls_round {q q' : ℝ} (h0 : 0 ≤ q') (hq : q' ≤ q)
-    {U : Matrix V V ℝ} (hU0 : Nonneg U) (hU : Controls G S τ (fun _ => q') U) (E : List (Sym2 V))
+theorem controls_round [Interaction] {q q' : ℝ} (h0 : 0 ≤ q') (hq : q' ≤ q)
+    {U : Matrix V V ℝ} (hU0 : Nonneg U) (hU : Controls G S τ (fun _ => signJ * q') U) (E : List (Sym2 V))
     (hE : E.Nodup) (hG : ∀ e ∈ E, e ∈ G.edgeSet) :
-    Controls G S τ (fun e => if e ∈ E then q else q')
+    Controls G S τ (fun e => if e ∈ E then signJ * q else signJ * q')
       (chain (Step.mat G Sᶜ) U (round E (Real.tanh q) ((Real.exp (4 * (q - q')) - 1) / 4))) := by
   have hγ : 0 ≤ (Real.exp (4 * (q - q')) - 1) / 4 := by
     have := Real.one_le_exp (by linarith : 0 ≤ 4 * (q - q'))
@@ -63,9 +62,11 @@ theorem controls_round {q q' : ℝ} (h0 : 0 ≤ q') (hq : q' ≤ q)
     | _ u v =>
       refine controls_edge (q := q) (l := q - q') (by linarith) (by simpa using hadj)
         (fun e => ?_) (fun e h => ?_) ?_ (chain_nonneg hU0 fun p hp => ?_) ih'
-      · split_ifs; exacts [⟨h0.trans hq, le_rfl⟩, ⟨h0, hq⟩]
+      · split_ifs <;> rw [abs_mul, abs_signJ, one_mul]
+        · exact (abs_of_nonneg (h0.trans hq)).le
+        · rwa [abs_of_nonneg h0]
       · simp [h]
-      · simp [he]
+      · simp [he]; ring
       · obtain ⟨e, -, rfl⟩ := List.mem_map.1 hp
         exact Step.mat_nonneg G _ hs hγ
 
@@ -91,16 +92,16 @@ theorem steps_nonneg {E : List (Sym2 V)} {d : ℝ} (hd : 2 ≤ d) {N k : ℕ} (h
     · exact ih (by omega) p hp
 
 /-- **All rounds.** -/
-theorem controls_steps {d : ℝ} (hd : 2 ≤ d) {E : List (Sym2 V)}
+theorem controls_steps [Interaction] {d : ℝ} (hd : 2 ≤ d) {E : List (Sym2 V)}
     (hE : E.Nodup) (hG : ∀ e, e ∈ E ↔ e ∈ G.edgeSet) {N : ℕ} (hN : 0 < N) {k : ℕ} (hk : k ≤ N) :
-    Controls G S τ (fun _ => cpl d ((k : ℝ) / N))
+    Controls G S τ (fun _ => signJ * cpl d ((k : ℝ) / N))
       (chain (Step.mat G Sᶜ) (diagF Sᶜ) (steps E d N k)) := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   induction k with
   | zero =>
     have : cpl d (((0 : ℕ) : ℝ) / N) = 0 := by
       rw [Nat.cast_zero, zero_div, cpl_zero (by linarith)]
-    rw [this]
+    simp only [this, mul_zero]
     exact controls_zero
   | succ k ih =>
     have h1 : ((k + 1 : ℕ) : ℝ) / N ≤ 1 := by rw [div_le_one hN']; exact_mod_cast hk
@@ -111,7 +112,7 @@ theorem controls_steps {d : ℝ} (hd : 2 ≤ d) {E : List (Sym2 V)}
         Step.mat_nonneg G _ (steps_nonneg hd (by omega) p hp).1 (steps_nonneg hd (by omega) p hp).2)
       (ih (by omega)) E hE fun e he => (hG e).1 he
     rw [tanh_cpl (by positivity) (by linarith)] at h3
-    have h4 := h3.congr (J' := fun _ => cpl d (((k + 1 : ℕ) : ℝ) / N)) fun e he =>
+    have h4 := h3.congr (J' := fun _ => signJ * cpl d (((k + 1 : ℕ) : ℝ) / N)) fun e he =>
       if_pos ((hG e).2 he)
     rw [steps, chain_append]
     simpa only [roundFactor, Nat.cast_add, Nat.cast_one] using h4
@@ -121,11 +122,12 @@ def procF (G : SimpleGraph V) (d : ℝ) (N : ℕ) (F : Finset V) : Matrix V V �
   chain (Step.mat G F) (diagF F) (steps G.edgeFinset.toList d N N)
 
 /-- The discrepancies for the critical law. -/
-theorem controls_crit {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN : 0 < N) :
-    Controls G S τ (fun _ => betaC Δ) (procF G ((Δ : ℝ) - 1) N Sᶜ) := by
+theorem controls_crit [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN : 0 < N) :
+    Controls G S τ (fun _ => signedBeta Δ) (procF G ((Δ : ℝ) - 1) N Sᶜ) := by
   have h : (3 : ℝ) ≤ Δ := by exact_mod_cast hΔ
   have := controls_steps (G := G) (S := S) (τ := τ) (d := (Δ : ℝ) - 1) (by linarith)
     (Finset.nodup_toList G.edgeFinset) (fun e => by simp) hN le_rfl
-  rwa [div_self (by positivity), cpl_one] at this
+  rw [div_self (by positivity), cpl_one] at this
+  exact this
 
 end CriticalMixing.IsingUpper.Cost

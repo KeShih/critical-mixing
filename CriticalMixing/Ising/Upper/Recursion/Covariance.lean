@@ -34,24 +34,24 @@ theorem pathKernel_eq {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 /-- **The covariance bound (3.4).** -/
 theorem covariancePaths : CovariancePaths := by
   intro V _ _ J G q hJ S τ g i j
-  have ht : 0 ≤ Real.tanh q := tanh_nonneg' ((hJ s(i, i)).1.trans (hJ s(i, i)).2)
+  have ht : 0 ≤ Real.tanh q := tanh_nonneg' ((abs_nonneg _).trans (hJ s(i, i)))
   have hK : 0 ≤ pathKernel G (Real.tanh q) Sᶜ (Fintype.card V) i j := by
     rw [pathKernel_eq]; exact Finset.sum_nonneg fun _ _ => by positivity
   by_cases hi : i ∈ S
-  · rw [scov_of_mem J G τ g hi]; exact ⟨le_rfl, hK⟩
+  · rw [scov_of_mem J G τ g hi, abs_zero]; exact hK
   have hv : 0 < svar (pinLaw J G S τ g) i := by
     rw [svar_eq pinLaw_isLaw]; exact one_sub_sq_pos (abs_smean_lt_one J G τ g hi)
   have h := cov_div_var_eq_sum_paths (J := J) (G := G) (τ := τ) (g := g) hi j
   rw [div_eq_iff hv.ne'] at h
-  have h0 : 0 ≤ ∑ k ∈ range (Fintype.card V), ∑ l ∈ pathsIn G Sᶜ j i k, pathProd J G S τ g l :=
-    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun l _ => (pathProd_mem hJ l).1
-  rw [h]
-  refine ⟨mul_nonneg h0 hv.le, (mul_le_of_le_one_right h0 (svar_le_one pinLaw_isLaw i)).trans ?_⟩
+  rw [h, abs_mul, abs_of_pos hv]
+  refine (mul_le_of_le_one_right (abs_nonneg _) (svar_le_one pinLaw_isLaw i)).trans
+    ((Finset.abs_sum_le_sum_abs _ _).trans ?_)
   rw [pathKernel_eq, Finset.sum_range_succ]
   refine le_add_of_le_of_nonneg (Finset.sum_le_sum fun k _ => ?_) (by positivity)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   rw [← nsmul_eq_mul]
   refine Finset.sum_le_card_nsmul _ _ _ fun l hl => ?_
   have hlen := (Shared.mem_simplePaths.1 (Finset.mem_filter.1 hl).1).2.2.2.2
-  simpa [hlen] using (pathProd_mem (G := G) (S := S) (τ := τ) (g := g) hJ l).2
+  simpa [hlen] using abs_pathProd_le (G := G) (S := S) (τ := τ) (g := g) hJ l
 
 end CriticalMixing.IsingUpper

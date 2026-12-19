@@ -6,7 +6,7 @@ import CriticalMixing.Ising.Upper.Integration
 /-!
 # Entropy dissipation from the three lemmas (Section 2.3)
 
-`isingDissipation_of` proves `IsingDissipation` from Lemmas 2.1, 2.2 and 2.3. Write `H(ρ)` for the
+`isingDissipation_of` proves `SignedDissipation` from Lemmas 2.1, 2.2 and 2.3. Write `H(ρ)` for the
 pinned entropy, `H = H(0)` and `A` for the dissipation.
 
 * `siteSum_le_sqrt` is (2.11): `H(ρ)` stays above `H / 2` up to a density `s` of order `√(H / n)`.
@@ -28,12 +28,12 @@ variable {V : Type} [Fintype V] [DecidableEq V] {Δ : ℕ} {G : SimpleGraph V}
   {ν : (V → Bool) → ℝ}
 
 /-- The critical Ising law without pins. -/
-abbrev isingLaw (Δ : ℕ) (G : SimpleGraph V) : (V → Bool) → ℝ := gibbs (isingWeight (betaC Δ) G)
+abbrev isingLaw [Interaction] (Δ : ℕ) (G : SimpleGraph V) : (V → Bool) → ℝ := gibbs (isingWeight (signedBeta Δ) G)
 
-theorem pinned_isingLaw (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) :
+theorem pinned_isingLaw [Interaction] (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) :
     pinned S (isingLaw Δ G) τ = critLaw Δ G S τ 0 := pinned_gibbs _ G S τ
 
-theorem smean_crit_lt_one (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) {S : Finset V} {i : V}
+theorem smean_crit_lt_one [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) {S : Finset V} {i : V}
     (hi : i ∈ Sᶜ) (τ : V → Bool) : |smean (critLaw Δ G S τ 0) i| < 1 :=
   (abs_smean_critLaw_le hΔ hG (Finset.mem_compl.1 hi) τ).trans_lt (by norm_num)
 
@@ -67,7 +67,7 @@ theorem feasible (hν : IsLaw ν) (S : Finset V) {τ : V → Bool} (h : 0 < ν �
     IsLaw (pinned S ν τ) ∧ ∀ σ, ¬ Agree S σ τ → pinned S ν τ σ = 0 :=
   ⟨pinned_isLaw hν.nonneg (margin_pos hν.nonneg h), fun _ h' => pinned_eq_zero h'⟩
 
-theorem siteSum_nonneg (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {ρ : ℝ} (h0 : 0 ≤ ρ)
+theorem siteSum_nonneg [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {ρ : ℝ} (h0 : 0 ≤ ρ)
     (h1 : ρ ≤ 1) : 0 ≤ siteSum ν (isingLaw Δ G) ρ := by
   have h := pinE_mono (f := fun _ _ => 0) (g := fun S τ => ∑ i ∈ Sᶜ, klB (smean (pinned S ν τ) i)
     (smean (pinned S (isingLaw Δ G) τ) i)) h0 h1 hν fun S τ hτ => by
@@ -76,7 +76,7 @@ theorem siteSum_nonneg (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw �
       exact klB_nonneg (abs_smean_le_one (feasible hν S hτ).1 i) (smean_crit_lt_one hΔ hG hi τ)
   simpa [siteSum] using h
 
-theorem pinEnt_nonneg (hν : IsLaw ν) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) :
+theorem pinEnt_nonneg [Interaction] (hν : IsLaw ν) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) :
     0 ≤ pinEnt ν (isingLaw Δ G) ρ := by
   have h := pinE_mono (f := fun _ _ => 0)
     (g := fun S τ => kl (pinned S ν τ) (pinned S (isingLaw Δ G) τ)) h0 h1 hν fun S τ hτ => by
@@ -86,7 +86,7 @@ theorem pinEnt_nonneg (hν : IsLaw ν) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1
   simpa [pinEnt] using h
 
 /-- The bound `D_i ≤ 8 ζ_i ^ 2`, summed over a set of free sites. -/
-theorem sum_klB_le_sq (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {S I : Finset V}
+theorem sum_klB_le_sq [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {S I : Finset V}
     (hI : I ⊆ Sᶜ) {τ : V → Bool} (hτ : 0 < ν τ) :
     ∑ i ∈ I, klB (smean (pinned S ν τ) i) (smean (critLaw Δ G S τ 0) i) ≤
       8 * ∑ i ∈ I, disc Δ G ν S τ i ^ 2 := by
@@ -104,11 +104,11 @@ section Slope
 variable {H : ℝ → ℝ}
 
 /-- `H(ρ)` decreases. -/
-theorem pinEnt_antitone (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {a b : ℝ}
+theorem pinEnt_antitone [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {a b : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
     pinEnt ν (isingLaw Δ G) b ≤ pinEnt ν (isingLaw Δ G) a := by
-  choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (betaC Δ) G)
-    (gibbs_ising_pos (betaC Δ) G)
+  choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (signedBeta Δ) G)
+    (gibbs_ising_pos (signedBeta Δ) G)
   have h := le_add_of_slope (H := fun ρ => -pinEnt ν (isingLaw Δ G) ρ) (D := fun ρ => -D ρ)
     (L := 0) hab (fun ρ => (hD ρ).neg) fun ρ h1 h2 => by
       have h3 := siteSum_nonneg hΔ hG hν (ha.trans h1) (h2.le.trans hb)
@@ -124,7 +124,7 @@ theorem pinEnt_antitone (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw 
 end Slope
 
 /-- The bound (2.11) in integrated form. -/
-theorem siteSum_le_sqrt (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {C₁ : ℝ}
+theorem siteSum_le_sqrt [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {C₁ : ℝ}
     (hC₁ : 0 < C₁) (hn : 0 < Fintype.card V)
     (h21 : ∀ (S : Finset V) (τ : V → Bool) (ξ : (V → Bool) → ℝ), IsLaw ξ →
       (∀ σ, ¬ Agree S σ τ → ξ σ = 0) → ∀ ε : ℝ, 0 < ε →
@@ -163,14 +163,14 @@ theorem siteSum_le_sqrt (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw 
   linarith
 
 /-- The first half of Lemma 2.2 gives (2.7). -/
-theorem pinEnt_le_of_cost (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {C₂ A : ℝ} {M : ℕ}
+theorem pinEnt_le_of_cost [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {C₂ A : ℝ} {M : ℕ}
     (hC₂ : 0 < C₂) (hA : 0 ≤ A)
     (h22 : ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1 →
       ∑ S, bern ρ S * ∑ τ, ν τ * ∑ i ∈ Sᶜ, disc Δ G ν S τ i ^ 2 ≤ C₂ * (1 - ρ) / ρ ^ M * A)
     {r : ℝ} (h0 : 0 < r) (h1 : r ≤ 1) :
     pinEnt ν (isingLaw Δ G) r ≤ 8 * C₂ / r ^ M * A := by
-  choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (betaC Δ) G)
-    (gibbs_ising_pos (betaC Δ) G)
+  choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (signedBeta Δ) G)
+    (gibbs_ising_pos (signedBeta Δ) G)
   have h := le_add_of_slope (L := 8 * C₂ / r ^ M * A) h1 hD fun ρ h2 h3 => by
     have hρ : 0 < ρ := h0.trans_le h2
     have h4 : siteSum ν (isingLaw Δ G) ρ ≤ 8 * (C₂ * (1 - ρ) / ρ ^ M * A) := by
@@ -192,7 +192,7 @@ theorem pinEnt_le_of_cost (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLa
   nlinarith
 
 /-- The differential inequality (2.14) before dividing by `1 - ρ`. -/
-theorem siteSum_le_low (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {C C₁ α ρ Q : ℝ}
+theorem siteSum_le_low [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw ν) {C C₁ α ρ Q : ℝ}
     (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁) (hα0 : 0 < α) (hα : α ≤ 1 / 3) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
     (h21 : ∀ (S : Finset V) (τ : V → Bool) (ξ : (V → Bool) → ℝ), IsLaw ξ →
       (∀ σ, ¬ Agree S σ τ → ξ σ = 0) → ∀ ε : ℝ, 0 < ε →
@@ -223,12 +223,12 @@ theorem siteSum_le_low (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hν : IsLaw �
   linarith
 
 /-- The bound (2.15): `s H(s) ≤ C A` for `0 < s ≤ 1 / 2`. -/
-theorem exists_sum_bound (h21 : MarginalMeans) (h22 : DiscrepancyCost)
+theorem exists_sum_bound [Interaction] (h21 : MarginalMeans) (h22 : DiscrepancyCost)
     (h23 : InfluenceAfterPinning) :
     ∃ C : ℝ, 0 < C ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (Δ : ℕ),
       3 ≤ Δ → G.maxDegree ≤ Δ → ∀ ν : (V → Bool) → ℝ, IsLaw ν →
-        0 ≤ diss (isingWeight (betaC Δ) G) ν ∧ ∀ s : ℝ, 0 < s → s ≤ 1 / 2 →
-          s * pinEnt ν (isingLaw Δ G) s ≤ C * diss (isingWeight (betaC Δ) G) ν := by
+        0 ≤ diss (isingWeight (signedBeta Δ) G) ν ∧ ∀ s : ℝ, 0 < s → s ≤ 1 / 2 →
+          s * pinEnt ν (isingLaw Δ G) s ≤ C * diss (isingWeight (signedBeta Δ) G) ν := by
   obtain ⟨C₁, hC₁, h21⟩ := h21
   obtain ⟨C₂, M, hC₂, h22⟩ := h22
   obtain ⟨θ, α, C, hθ, hθ2, hα0, hα, hC, h23⟩ := h23 M
@@ -239,7 +239,7 @@ theorem exists_sum_bound (h21 : MarginalMeans) (h22 : DiscrepancyCost)
   have hE0 : 0 < E := by positivity
   refine ⟨(E + 1) * (8 * C₂ / θ ^ M + 16 * C₂), by positivity, ?_⟩
   intro V _ _ G Δ hΔ hG ν hν
-  set A := diss (isingWeight (betaC Δ) G) ν with hAd
+  set A := diss (isingWeight (signedBeta Δ) G) ν with hAd
   have hA : 0 ≤ A := by
     have h := (h22 V G Δ hΔ hG ν hν (1 / 2) (by norm_num)).1 (by norm_num)
     have h' : 0 ≤ ∑ S, bern (1 / 2 : ℝ) S * ∑ τ, ν τ * ∑ i ∈ Sᶜ, disc Δ G ν S τ i ^ 2 :=
@@ -256,8 +256,8 @@ theorem exists_sum_bound (h21 : MarginalMeans) (h22 : DiscrepancyCost)
   have hCA : 0 ≤ 16 * C₂ * A := by positivity
   intro s hs hs2
   rcases le_total s θ with hsθ | hsθ
-  · choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (betaC Δ) G)
-      (gibbs_ising_pos (betaC Δ) G)
+  · choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (signedBeta Δ) G)
+      (gibbs_ising_pos (signedBeta Δ) G)
     have hslope : ∀ ρ, 0 < ρ → ρ ≤ θ →
         -D ρ ≤ (1 + K * ρ ^ α) / ρ * pinEnt ν (isingLaw Δ G) ρ + 16 * C₂ * A := by
       intro ρ hρ hρθ
@@ -311,12 +311,12 @@ theorem exists_sum_bound (h21 : MarginalMeans) (h22 : DiscrepancyCost)
       _ = _ := by ring
 
 /-- Entropy dissipation on every finite graph of maximum degree at most `Δ`. -/
-theorem dissipation_of (h21 : MarginalMeans) (h22 : DiscrepancyCost)
+theorem dissipation_of [Interaction] (h21 : MarginalMeans) (h22 : DiscrepancyCost)
     (h23 : InfluenceAfterPinning) :
     ∃ c : ℝ, 0 < c ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (Δ : ℕ),
       3 ≤ Δ → G.maxDegree ≤ Δ → 0 < Fintype.card V → ∀ ν : (V → Bool) → ℝ, IsLaw ν →
         c * kl ν (isingLaw Δ G) ^ (3 / 2 : ℝ) / √(Fintype.card V : ℝ) ≤
-          diss (isingWeight (betaC Δ) G) ν := by
+          diss (isingWeight (signedBeta Δ) G) ν := by
   obtain ⟨C, hC, hmain⟩ := exists_sum_bound h21 h22 h23
   obtain ⟨C₁, hC₁, h21⟩ := h21
   set c₀ := 1 / (4 + 64 * √C₁) with hc₀
@@ -328,7 +328,7 @@ theorem dissipation_of (h21 : MarginalMeans) (h22 : DiscrepancyCost)
   refine ⟨c₀ / (2 * C), by positivity, ?_⟩
   intro V _ _ G Δ hΔ hG hcard ν hν
   obtain ⟨hA, hs⟩ := hmain V G Δ hΔ hG ν hν
-  set A := diss (isingWeight (betaC Δ) G) ν with hAd
+  set A := diss (isingWeight (signedBeta Δ) G) ν with hAd
   set H := kl ν (isingLaw Δ G) with hH
   set n : ℝ := (Fintype.card V : ℝ) with hn
   have hn0 : 0 < n := by rw [hn]; exact_mod_cast hcard
@@ -350,8 +350,8 @@ theorem dissipation_of (h21 : MarginalMeans) (h22 : DiscrepancyCost)
     calc s ≤ 1 / 4 * 2 := mul_le_mul hc4 this (by positivity) (by norm_num)
       _ = 1 / 2 := by norm_num
   have hhalf : H / 2 ≤ pinEnt ν (isingLaw Δ G) s := by
-    choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (betaC Δ) G)
-      (gibbs_ising_pos (betaC Δ) G)
+    choose D hD hDe using hasDerivAt_pinEnt hν (gibbs_ising_isLaw (signedBeta Δ) G)
+      (gibbs_ising_pos (signedBeta Δ) G)
     have h1 := le_add_of_slope (L := 32 * √(n * C₁ * H)) hs0.le hD fun ρ h2 h3 => by
       have h4 := siteSum_le_sqrt hΔ hG hν hC₁ hcard
         (fun S τ => (h21 V G Δ hΔ hG S τ).1) hHpos h2 (by linarith : ρ ≤ 1)
@@ -380,8 +380,8 @@ theorem dissipation_of (h21 : MarginalMeans) (h22 : DiscrepancyCost)
   rw [e2, div_le_iff₀ hC]; linarith
 
 /-- **Lemma 1.2** from Lemmas 2.1, 2.2 and 2.3. -/
-theorem isingDissipation_of (h21 : MarginalMeans) (h22 : DiscrepancyCost)
-    (h23 : InfluenceAfterPinning) : IsingDissipation := by
+theorem isingDissipation_of [Interaction] (h21 : MarginalMeans) (h22 : DiscrepancyCost)
+    (h23 : InfluenceAfterPinning) : SignedDissipation := by
   obtain ⟨c, hc, h⟩ := dissipation_of h21 h22 h23
   refine ⟨c, hc, fun n Δ hΔ hn G hG ν hν => ?_⟩
   simpa using h (Fin n) G Δ hΔ hG (by simp; omega) ν hν

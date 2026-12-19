@@ -153,7 +153,7 @@ theorem coinE_one_pin (u : ℝ) {A : Finset V} {z : V} (hz : z ∉ A) :
   have h := coinE_chosen u A {z} (Finset.disjoint_singleton_right.2 hz)
   simpa using h
 
-theorem coinE_two_pins {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) {A : Finset V} {z w : V} (hz : z ∉ A)
+theorem coinE_two_pins {u : ℝ} (_h0 : 0 ≤ u) (h1 : u ≤ 1) {A : Finset V} {z w : V} (hz : z ∉ A)
     (hzw : w ≠ z) : coinE u univ (fun S => free A S * pin z S * pin w S) ≤ (1 - u) ^ A.card * u ^ 2 := by
   by_cases hw : w ∈ A
   · have : coinE u univ (fun S => free A S * pin z S * pin w S) = 0 := by

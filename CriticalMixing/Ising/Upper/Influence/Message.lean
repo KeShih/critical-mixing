@@ -5,14 +5,14 @@ import Mathlib.Algebra.Order.Chebyshev
 /-!
 # Truncated messages (Step 1)
 
-A `Choice` fixes boundary messages, one sign for each label and a local field at each node. `msg G b S c n x` is
+A `Choice` fixes boundary messages, one sign for each copy of a label and a local field at each node. `msg G b S c n x` is
 the message of the node `x` when the recursion starts from the boundary messages `n` levels below, and
 `top G b S c n x` is the half-log-odds at `x` with the boundary at depth `n + 1`.
 
 * `top_sens`: the dependence on the pinned set.
 * `top_boundary`: the boundary messages cost at most `√(32 / n)`.
 * `top_field`: the local fields cost at most their discounted sum.
-* `phi_top_single`: the effect of a single pin.
+* `SinglePin.lean` uses these bounds for one pin with possibly different signs on its copies.
 -/
 
 noncomputable section
@@ -30,8 +30,8 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} {d : ℕ}
 structure Choice (V : Type) where
   /-- the boundary messages -/
   bd : List V → ℝ
-  /-- the sign of a pinned label -/
-  sg : V → Bool
+  /-- the sign of a pinned copy -/
+  sg : List V → Bool
   /-- the local field at a free node -/
   fld : List V → ℝ
 
@@ -39,7 +39,7 @@ structure Choice (V : Type) where
 def msg (G : SimpleGraph V) (b : ℝ) (S : Finset V) (c : Choice V) : ℕ → List V → ℝ
   | 0, x => c.bd x
   | _ + 1, [] => 0
-  | n + 1, a :: l => if a ∈ S then spin (c.sg a) * Real.artanh b else
+  | n + 1, a :: l => if a ∈ S then spin (c.sg (a :: l)) * Real.artanh b else
       msgf b (c.fld (a :: l) + ∑ y ∈ ch G (a :: l), msg G b S c n (y :: a :: l))
 
 /-- The half-log-odds at a node, ignoring a pin at the node itself. -/
@@ -47,7 +47,7 @@ def top (G : SimpleGraph V) (b : ℝ) (S : Finset V) (c : Choice V) (n : ℕ) (x
   c.fld x + ∑ y ∈ ch G x, msg G b S c n (y :: x)
 
 theorem msg_of_mem {b : ℝ} {S : Finset V} (c : Choice V) (n : ℕ) {a : V} {l : List V} (h : a ∈ S) :
-    msg G b S c (n + 1) (a :: l) = spin (c.sg a) * Real.artanh b := by rw [msg, if_pos h]
+    msg G b S c (n + 1) (a :: l) = spin (c.sg (a :: l)) * Real.artanh b := by rw [msg, if_pos h]
 
 theorem msg_of_notMem {b : ℝ} {S : Finset V} (c : Choice V) (n : ℕ) {a : V} {l : List V}
     (h : a ∉ S) : msg G b S c (n + 1) (a :: l) = msgf b (top G b S c n (a :: l)) := by
@@ -165,7 +165,7 @@ theorem sum_sq_bound {k n : ℕ} (hd : 0 < d) {ι : Type*} (s : Finset ι) (hk :
     _ = 32 := by field_simp
 
 theorem msg_boundary (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (S : Finset V)
-    (bd bd' : List V → ℝ) (sg : V → Bool) (fld : List V → ℝ) (n : ℕ) : ∀ x, IsNode G x → 2 ≤ x.length →
+    (bd bd' : List V → ℝ) (sg : List V → Bool) (fld : List V → ℝ) (n : ℕ) : ∀ x, IsNode G x → 2 ≤ x.length →
     (d * |msg G (d : ℝ)⁻¹ S ⟨bd, sg, fld⟩ n x - msg G (d : ℝ)⁻¹ S ⟨bd', sg, fld⟩ n x|) ^ 2 * n ≤ 32 := by
   obtain ⟨hd', hb0, hb⟩ := inv_bounds hd
   induction n with
@@ -191,7 +191,7 @@ theorem msg_boundary (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (S : Fins
 
 /-- The boundary messages change the half-log-odds by at most `√(32 / n)`. -/
 theorem top_boundary (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (S : Finset V)
-    (bd bd' : List V → ℝ) (sg : V → Bool) (fld : List V → ℝ) {n : ℕ} (hn : 0 < n) {x : List V}
+    (bd bd' : List V → ℝ) (sg : List V → Bool) (fld : List V → ℝ) {n : ℕ} (hn : 0 < n) {x : List V}
     (hx : IsNode G x) (h2 : 2 ≤ x.length) {e : ℝ} (he0 : 0 ≤ e) (he : 32 ≤ e ^ 2 * n) :
     |top G (d : ℝ)⁻¹ S ⟨bd, sg, fld⟩ n x - top G (d : ℝ)⁻¹ S ⟨bd', sg, fld⟩ n x| ≤ e := by
   rw [top, top, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
@@ -203,7 +203,7 @@ theorem top_boundary (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (S : Fins
 
 /-! ### The local fields -/
 
-theorem field_aux (hd : 2 ≤ d) (S : Finset V) (bd : List V → ℝ) (sg : V → Bool)
+theorem field_aux (hd : 2 ≤ d) (S : Finset V) (bd : List V → ℝ) (sg : List V → Bool)
     (fld fld' : List V → ℝ) (n : ℕ) :
     (∀ x, |msg G (d : ℝ)⁻¹ S ⟨bd, sg, fld⟩ n x - msg G (d : ℝ)⁻¹ S ⟨bd, sg, fld'⟩ n x| ≤
       (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ n (fun y => |fld y - fld' y|) x) ∧
@@ -253,8 +253,8 @@ theorem msg_neg (hd : 2 ≤ d) (S : Finset V) (c : Choice V) (n : ℕ) : ∀ x,
     | cons a l =>
       by_cases h : a ∈ S
       · rw [msg_of_mem _ n h, msg_of_mem _ n h]
-        have : spin (c.neg.sg a) = -spin (c.sg a) := by
-          change spin (!c.sg a) = _; cases c.sg a <;> simp [spin]
+        have : spin (c.neg.sg (a :: l)) = -spin (c.sg (a :: l)) := by
+          change spin (!c.sg (a :: l)) = _; cases c.sg (a :: l) <;> simp [spin]
         rw [this]; ring
       · rw [msg_of_notMem _ n h, msg_of_notMem _ n h, ← msgf_neg hb0.le hb]
         congr 1
@@ -268,7 +268,7 @@ theorem top_neg (hd : 2 ≤ d) (S : Finset V) (c : Choice V) (n : ℕ) (x : List
 
 /-! ### A single positive pin without fields -/
 
-theorem msg_pos (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) (n : ℕ) : ∀ x,
+theorem msg_pos (hd : 2 ≤ d) {z : V} {sg : List V → Bool} (hz : ∀ t, sg (z :: t) = true) (n : ℕ) : ∀ x,
     0 ≤ msg G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, sg, fun _ => 0⟩ n x := by
   obtain ⟨hd', hb0, hb⟩ := inv_bounds hd
   induction n with
@@ -280,7 +280,7 @@ theorem msg_pos (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) (n :
     | cons a l =>
       by_cases h : a ∈ ({z} : Finset V)
       · rw [msg_of_mem _ n h]
-        have : sg a = true := by rw [Finset.mem_singleton.1 h]; exact hz
+        have : sg (a :: l) = true := by rw [Finset.mem_singleton.1 h]; exact hz _
         simp only [this, spin, if_true, one_mul]
         exact artanh_inv_nonneg hd
       · rw [msg_of_notMem _ n h]
@@ -288,14 +288,14 @@ theorem msg_pos (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) (n :
         rw [top, zero_add]
         exact Finset.sum_nonneg fun y _ => ih _
 
-theorem top_ge_msg (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) (n : ℕ) {x : List V} {y : V}
+theorem top_ge_msg (hd : 2 ≤ d) {z : V} {sg : List V → Bool} (hz : ∀ t, sg (z :: t) = true) (n : ℕ) {x : List V} {y : V}
     (hy : y ∈ ch G x) : msg G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, sg, fun _ => 0⟩ n (y :: x) ≤
       top G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, sg, fun _ => 0⟩ n x := by
   rw [top, zero_add]
   exact Finset.single_le_sum (f := fun y =>
     msg G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, sg, fun _ => 0⟩ n (y :: x)) (fun y _ => msg_pos hd hz n _) hy
 
-theorem tanh_msg_ge (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) (n : ℕ) :
+theorem tanh_msg_ge (hd : 2 ≤ d) {z : V} {sg : List V → Bool} (hz : ∀ t, sg (z :: t) = true) (n : ℕ) :
     ∀ (l : ℕ) (x : List V) (t : List V), l < n → z :: t ∈ desc G l x →
       ((d : ℝ)⁻¹) ^ (l + 1) ≤
         Real.tanh (msg G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, sg, fun _ => 0⟩ n x) := by
@@ -309,7 +309,7 @@ theorem tanh_msg_ge (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) 
     | cons a s =>
       by_cases h : a ∈ ({z} : Finset V)
       · rw [msg_of_mem _ n h]
-        have : sg a = true := by rw [Finset.mem_singleton.1 h]; exact hz
+        have : sg (a :: s) = true := by rw [Finset.mem_singleton.1 h]; exact hz _
         simp only [this, spin, if_true, one_mul]
         rw [Real.tanh_artanh ⟨by linarith, by linarith⟩]
         calc ((d : ℝ)⁻¹) ^ (l + 1) ≤ ((d : ℝ)⁻¹) ^ 1 :=
@@ -326,7 +326,7 @@ theorem tanh_msg_ge (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) 
           obtain ⟨c, hc, hy⟩ := hy
           exact (ih l _ t (by omega) hy).trans (tanh_mono' (top_ge_msg hd hz n hc))
 
-theorem tanh_top_ge (hd : 2 ≤ d) {z : V} {sg : V → Bool} (hz : sg z = true) {n l : ℕ} (h1 : 1 ≤ l)
+theorem tanh_top_ge (hd : 2 ≤ d) {z : V} {sg : List V → Bool} (hz : ∀ t, sg (z :: t) = true) {n l : ℕ} (h1 : 1 ≤ l)
     (hl : l ≤ n) {x t : List V} (hy : z :: t ∈ desc G l x) :
     ((d : ℝ)⁻¹) ^ l ≤ Real.tanh (top G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, sg, fun _ => 0⟩ n x) := by
   obtain ⟨l, rfl⟩ : ∃ k, l = k + 1 := ⟨l - 1, by omega⟩
@@ -359,37 +359,5 @@ theorem acc_field_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) {r : ℝ}
           r * acc G (d : ℝ)⁻¹ n (fun _ => 1) x := by rw [acc_add, acc_mul, acc_mul n r fun _ => 1]
     _ ≤ _ := add_le_add le_rfl (mul_le_mul_of_nonneg_left
         (acc_le_of_le_one (by omega) hG n (fun _ => le_rfl) hx h2) hr)
-
-/-- **The effect of one pin.** The factor at a nonroot node with a pinned descendant at depth `l` is close to
-`phi b (b ^ l)`, up to the missing children, the fields and the boundary. -/
-theorem phi_top_single (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) {r : ℝ} (hr : 0 ≤ r) {c : Choice V}
-    (hc : Adm G d r c) {n l : ℕ} (h1 : 1 ≤ l) (hl : l ≤ n) {x t : List V} {z : V} (hx : IsNode G x)
-    (h2 : 2 ≤ x.length) (hy : z :: t ∈ desc G l x) {e : ℝ} (he0 : 0 ≤ e) (he : 32 ≤ e ^ 2 * n) :
-    phi (d : ℝ)⁻¹ (Real.tanh (top G (d : ℝ)⁻¹ {z} c n x)) ≤ phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ l) +
-      4 * (e + (Real.artanh (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ (n + 1) (defi d G) x + r * (n + 1))) := by
-  obtain ⟨hd', hb0, hb⟩ := inv_bounds hd
-  wlog hz : c.sg z = true generalizing c
-  · have h := this hc.neg (by simpa [Choice.neg] using hz)
-    rwa [top_neg hd, Real.tanh_neg, phi_neg] at h
-  set c0 : Choice V := ⟨fun _ => 0, c.sg, fun _ => 0⟩ with hc0
-  have s1 : |top G (d : ℝ)⁻¹ {z} c n x - top G (d : ℝ)⁻¹ {z} ⟨fun _ => 0, c.sg, c.fld⟩ n x| ≤ e :=
-    top_boundary hd hG {z} c.bd (fun _ => 0) c.sg c.fld (by omega) hx h2 he0 he
-  have s2 := (field_aux (G := G) hd {z} (fun _ => 0) c.sg c.fld (fun _ => 0) n).2 x
-  simp only [sub_zero] at s2
-  have s3 := acc_field_le hd hG hr hc (n + 1) hx h2
-  push_cast at s3
-  have s4 : |top G (d : ℝ)⁻¹ {z} c n x - top G (d : ℝ)⁻¹ {z} c0 n x| ≤
-      e + (Real.artanh (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ (n + 1) (defi d G) x + r * (n + 1)) :=
-    (abs_sub_le _ _ _).trans (add_le_add s1 (s2.trans s3))
-  have s5 := phi_lip hb0.le hb (Real.abs_tanh_lt_one (top G (d : ℝ)⁻¹ {z} c n x)).le
-    (Real.abs_tanh_lt_one (top G (d : ℝ)⁻¹ {z} c0 n x)).le
-  have s6 := tanh_lip (top G (d : ℝ)⁻¹ {z} c n x) (top G (d : ℝ)⁻¹ {z} c0 n x)
-  have s7 := tanh_top_ge hd hz h1 hl hy
-  have hp0 : 0 ≤ ((d : ℝ)⁻¹) ^ l := by positivity
-  have hp1 : ((d : ℝ)⁻¹) ^ l ≤ 1 := pow_le_one₀ hb0.le (by linarith)
-  have s8 := phi_anti hb0.le hb (Real.abs_tanh_lt_one (top G (d : ℝ)⁻¹ {z} c0 n x)).le
-    (by rwa [abs_of_nonneg hp0]) (pow_le_pow_left₀ hp0 s7 2)
-  have s9 := (abs_le.1 s5).2
-  linarith
 
 end CriticalMixing.IsingUpper.Influence

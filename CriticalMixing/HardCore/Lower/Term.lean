@@ -57,7 +57,7 @@ lemma coef_mainT_nonneg {q r : ℕ} (hd : 2 ≤ d) : 0 ≤ Lam d ^ q * exp (main
 
 /-- **The term bound.** -/
 theorem term_bound (hd : 2 ≤ d) {m h k j : ℕ} (hm : m * (d + 1) = 2 * h) (hk : 2 * k ≤ m)
-    (hj : 2 * j ≤ k * (d + 1)) {A1 A0 X : ℝ} (hA1 : 0 ≤ A1) (hA0 : 0 ≤ A0)
+    (hj : 2 * j ≤ k * (d + 1)) {A1 A0 X : ℝ} (hA1 : 0 ≤ A1) (_hA0 : 0 ≤ A0)
     (h1 : coef d k (2 * j) ≤ A1 * (Lam d ^ k * exp (mainT d k (2 * j))))
     (h0 : coef d (m - k) (k * (d + 1) - 2 * j) ≤
       A0 * (Lam d ^ (m - k) * exp (-X) * exp (mainT d (m - k) (k * (d + 1) - 2 * j)))) :

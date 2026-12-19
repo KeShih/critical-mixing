@@ -36,7 +36,7 @@ theorem marg_eq {p : (V → Bool) → ℝ} (hp : IsLaw p) (i : V) :
   ring
 
 /-- A tilt of the occupation indicators by `h` is the field `h / 2` on the spins. -/
-theorem shared_tilt_critLaw (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool)
+theorem shared_tilt_critLaw [Interaction] (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool)
     (h : V → ℝ) :
     Shared.tilt (critLaw Δ G S τ 0) h = critLaw Δ G S τ fun i => h i / 2 := by
   have e1 := tilt_critLaw Δ G S τ (fun i => h i / 2) 1
@@ -54,7 +54,7 @@ theorem shared_tilt_critLaw (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : 
   rw [← Finset.sum_mul, mul_div_mul_right _ _ hc]
 
 /-- **Lemma 2.1** follows from the mean response and the cubic response lemma. -/
-theorem marginalMeans_of (hm : MeanResponse) (hc : Shared.CubicResponse) : MarginalMeans := by
+theorem marginalMeans_of [Interaction] (hm : MeanResponse) (hc : Shared.CubicResponse) : MarginalMeans := by
   obtain ⟨C, hC, hm⟩ := hm
   set K := C + 2 with hK
   have hK0 : 0 < K := by positivity

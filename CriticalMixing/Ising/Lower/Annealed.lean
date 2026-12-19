@@ -17,7 +17,7 @@ open Finset
 
 namespace CriticalMixing.IsingLower
 
-variable {s N : ℕ}
+variable {s N : ℕ} [base : LiftBase]
 
 /-- The sum of all two-point sums of a lift. -/
 def Rr (t : ℝ) (ρ : Lift s N) : ℝ := wsum (liftGraph ρ) t fun _ _ => 1
@@ -184,7 +184,7 @@ lemma small_le_wsum {t : ℝ} (ht : 0 ≤ t) {L : ℕ} (hL : 2 * L ≤ s * N) (�
     exact sum_nonneg fun u _ => by split_ifs <;> positivity
 
 /-- **Small even sets** are outweighed by the two-point sums. -/
-theorem small_le {Δ : ℕ} (hs : s = Δ + 1) (hN : 0 < N) {t : ℝ} (ht : 0 < t) (htΔ : t * Δ = 1 + t) {L : ℕ}
+theorem small_le {Δ : ℕ} (hs : s = baseSize Δ) (hN : 0 < N) {t : ℝ} (ht : 0 < t) (htΔ : t * Δ = 1 + t) {L : ℕ}
     (hL : 2 * L ≤ s * N) (hLt : t * L ^ 2 ≤ N) :
     (L * (s * N) / 4 : ℝ) * ∑ ρ : Lift s N, small t L ρ ≤ 3 * ∑ ρ : Lift s N, Rr t ρ := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
@@ -199,7 +199,7 @@ theorem small_le {Δ : ℕ} (hs : s = Δ + 1) (hN : 0 < N) {t : ℝ} (ht : 0 < t
     refine sum_le_sum fun ρ _ => ?_
     refine (small_le_wsum ht.le hL ρ).trans ((worm_ineq (Δ := Δ) ?_ ht htΔ L).trans ?_)
     · intro v
-      rw [liftGraph_degree, hs]; rfl
+      exact liftGraph_degree hs ρ v
     · refine add_le_add le_rfl (wsum_le_wsum ht.le fun F _ v => ?_)
       split_ifs <;> norm_num
   have h2 := hit_le (s := s) (N := N) ht.le L
@@ -261,7 +261,7 @@ theorem large_le {t : ℝ} (ht : 0 ≤ t) :
       · have hadj : (liftGraph ρ).Adj v w := by simpa using hD' hvw
         rw [if_pos hvw, if_pos ⟨hadj, hvw⟩, mul_one]
         simp only [φ]
-        rw [if_pos ⟨h.1, h.2 _ _ hadj.1⟩]
+        rw [if_pos ⟨h.1, h.2 _ _ hadj.1.ne⟩]
       · rw [if_neg hvw, if_neg fun h => hvw h.2, mul_zero]
     · refine sum_nonneg fun v _ => sum_nonneg fun w _ => ?_
       simp only [φ]
@@ -324,7 +324,7 @@ theorem large_le {t : ℝ} (ht : 0 ≤ t) :
       · by_cases h6 : (liftGraph ρ).Adj v w ∧ s(v, w) ∉ F
         · rw [if_pos h5, if_pos h6]
           simp only [φ]
-          refine if_neg fun h7 => hok ⟨⟨h6.1.1, h6.2⟩, ?_, h7.2⟩
+          refine if_neg fun h7 => hok ⟨⟨h6.1.1.ne, h6.2⟩, ?_, h7.2⟩
           exact (par_insert h6.1.ne h6.2).1 ((par_self v).2 h7.1)
         · rw [if_pos h5, if_neg h6]
       · rw [if_neg h5]
@@ -338,8 +338,8 @@ lemma Rr_nonneg {t : ℝ} (ht : 0 ≤ t) (ρ : Lift s N) : 0 ≤ Rr t ρ := by
   exact sum_nonneg fun _ _ => sum_nonneg fun _ _ => sum_nonneg fun _ _ => by split_ifs <;> positivity
 
 /-- Every even set is small, or large and good, or bad. -/
-lemma split_even [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1 / 2) (hst : s * t ≤ 2) (L : ℕ)
-    (ρ : Lift s N) : L * Zr t ρ ≤ L * small t L ρ + goodSum t ρ + L * (Zr t ρ / 4) := by
+lemma split_even [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1 / 2) (hst : s * t ≤ 3) (L : ℕ)
+    (ρ : Lift s N) : L * Zr t ρ ≤ L * small t L ρ + goodSum t ρ + L * (9 * Zr t ρ / 16) := by
   have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   refine le_trans ?_ (add_le_add le_rfl (mul_le_mul_of_nonneg_left (bad_le ht ht1 hst ρ) hL))
   rw [Zr, small, goodSum, mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
@@ -363,37 +363,40 @@ lemma split_even [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t �
   · rw [if_neg hg, if_pos hg]
     linarith
 
-lemma final_arith {L m Z S B R : ℝ} (hm : 0 ≤ m) (hR : 0 ≤ R) (h1 : L * m / 4 * S ≤ 3 * R)
-    (h2 : m * B ≤ 20 * R) (h3 : L * Z ≤ L * S + B + L * (Z / 4)) : L * m / 43 * Z ≤ R := by
+lemma final_arith {L m Z S B R : ℝ} (hm : 0 ≤ m) (_hR : 0 ≤ R) (h1 : L * m / 4 * S ≤ 3 * R)
+    (h2 : m * B ≤ 30 * R) (h3 : L * Z ≤ L * S + B + L * (9 * Z / 16)) : L * m / 96 * Z ≤ R := by
   have h4 := mul_le_mul_of_nonneg_left h3 hm
-  have e1 : m * (L * S + B + L * (Z / 4)) = 4 * (L * m / 4 * S) + m * B + m * (L * Z) / 4 := by ring
-  have e2 : L * m / 43 * Z = m * (L * Z) / 43 := by ring
+  have e1 : m * (L * S + B + L * (9 * Z / 16)) = 4 * (L * m / 4 * S) + m * B + 9 * m * (L * Z) / 16 := by ring
+  have e2 : L * m / 96 * Z = m * (L * Z) / 96 := by ring
   rw [e1] at h4
   rw [e2]
   linarith
 
 /-- **A lift with a large second moment.** -/
-theorem exists_lift {Δ : ℕ} (hs : s = Δ + 1) (hN : 0 < N) {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1 / 2)
+theorem exists_lift {Δ : ℕ} (hs : s = baseSize Δ) (hN : 0 < N) {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1 / 2)
     (htΔ : t * Δ = 1 + t) {L : ℕ} (hL : 2 * L ≤ s * N) (hLt : t * L ^ 2 ≤ N) :
-    ∃ ρ : Lift s N, (L * (s * N) / 43 : ℝ) * Zr t ρ ≤ Rr t ρ := by
+    ∃ ρ : Lift s N, (L * (s * N) / 96 : ℝ) * Zr t ρ ≤ Rr t ρ := by
+  have hp : 0 < Δ := Nat.pos_of_ne_zero fun h => by rw [h] at htΔ; simp only [Nat.cast_zero, mul_zero] at htΔ; linarith
+  have hb := baseSize_cases Δ
   have : Nonempty (Fin s × Fin N) := ⟨(⟨0, by omega⟩, ⟨0, hN⟩)⟩
-  have hst : (s : ℝ) * t ≤ 2 := by
-    rw [hs]; push_cast; linarith
+  have hst : (s : ℝ) * t ≤ 3 := by
+    rcases hb with hb | hb <;> rw [hs, hb] <;> push_cast <;> linarith
   have h1 := small_le hs hN ht htΔ hL hLt
   have h2 : N * ∑ ρ : Lift s N, goodSum t ρ ≤ 10 * t * ∑ ρ : Lift s N, Rr t ρ := large_le ht.le
   have hR0 : 0 ≤ ∑ ρ : Lift s N, Rr t ρ := sum_nonneg fun ρ _ => Rr_nonneg ht.le ρ
   have h3 : L * ∑ ρ : Lift s N, Zr t ρ ≤ L * ∑ ρ : Lift s N, small t L ρ + ∑ ρ : Lift s N, goodSum t ρ
-      + L * ((∑ ρ : Lift s N, Zr t ρ) / 4) := by
-    rw [sum_div, mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+      + L * (∑ ρ : Lift s N, 9 * Zr t ρ / 16) := by
+    rw [mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
     exact sum_le_sum fun ρ _ => split_even ht.le ht1 hst L ρ
-  have h4 : (s * N : ℝ) * ∑ ρ : Lift s N, goodSum t ρ ≤ 20 * ∑ ρ : Lift s N, Rr t ρ := by
+  rw [← sum_div, ← mul_sum] at h3
+  have h4 : (s * N : ℝ) * ∑ ρ : Lift s N, goodSum t ρ ≤ 30 * ∑ ρ : Lift s N, Rr t ρ := by
     generalize ∑ ρ : Lift s N, goodSum t ρ = B at h2 ⊢
     generalize ∑ ρ : Lift s N, Rr t ρ = R at h2 hR0 ⊢
     calc (s * N : ℝ) * B = s * (N * B) := by ring
       _ ≤ s * (10 * t * R) := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg s)
       _ = (s * t) * (10 * R) := by ring
-      _ ≤ 2 * (10 * R) := mul_le_mul_of_nonneg_right hst (by positivity)
-      _ = 20 * R := by ring
+      _ ≤ 3 * (10 * R) := mul_le_mul_of_nonneg_right hst (by positivity)
+      _ = 30 * R := by ring
   have h5 := final_arith (by positivity) hR0 h1 h4 h3
   rw [mul_sum] at h5
   obtain ⟨ρ, -, hρ⟩ := exists_le_of_sum_le univ_nonempty h5

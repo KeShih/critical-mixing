@@ -2,10 +2,10 @@ import CriticalMixing.HardCore.Upper.Entropy.MarginalEntropy
 import CriticalMixing.Shared.CompareField
 
 /-!
-# The consequence (5.6) of the field comparison below the critical activity
+# The consequence (5.6) of the field comparison in an activity window
 
 On the sites with `q_i ≤ B p_i` both one-site likelihood ratios are bounded, so for `R = K / r` every
-field in `Shared.fieldComparison` has size at most `r / 2`. The tilted law still has activities at most
+field in `Shared.fieldComparison` has size at most `r / 2`. In the subcritical case the tilted law has activities at most
 `e^{-r/2} λ_c`, where `SubcriticalInfluence` bounds the covariance row sums.
 -/
 
@@ -57,11 +57,20 @@ theorem ratio_log_le {p q B c u : ℝ} (hB : 0 < B) (hc : 0 < c) (hp : 0 < p) (h
   · rw [div_le_div_iff₀ (by positivity) (by linarith)]; nlinarith
   · rw [div_le_iff₀ (by linarith)]; nlinarith
 
-/-- **The consequence (5.6).** -/
-theorem weightedSplit (h₁ : LargeMarginals) (h₂ : SubcriticalInfluence) (h₃ : InfluenceBound)
-    (h₄ : MarginalBounds) : WeightedSplit := by
+/-- A covariance row bound for all tilts of size at most half the window controls the
+sum of marginal entropies. This applies from below and at the critical activity. -/
+theorem weighted_window (h₁ : LargeMarginals) (h₃ : InfluenceBound) (h₄ : MarginalBounds)
+    {C₁ : ℝ} (hC₁ : 0 < C₁) :
+  ∃ B C : ℝ, 2 < B ∧ 0 < C ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ)
+    (ℓ : V → ℝ) (ξ : (V → Bool) → ℝ) (r : ℝ), 0 < r → r ≤ 1 → Sys G d ℓ 1 →
+      (∀ h : V → ℝ, (∀ v, |h v| ≤ r / 2) → ∀ i,
+        Phi G unifOrd (fld ℓ h) (Fintype.card V) (∅, i) ≤ C₁ / r) →
+      SubLaw (hcW G ℓ) ξ →
+      let q := occ ξ; let p := occ (hc G ℓ); let D := kl ξ (hc G ℓ)
+      (∑ i with ℓ i ≠ 0 ∧ q i ≤ B * p i, (q i - p i) ^ 2 / ℓ i ≤ C / r * D) ∧
+      (∑ i with B * p i < q i, |q i - p i| ≤ C * D) ∧
+      ∑ i, berKL (q i) (p i) ≤ C / r * D := by
   obtain ⟨B, C₀, hB, hC₀, h₁⟩ := h₁
-  obtain ⟨_, C₁, _, hC₁, h₂⟩ := h₂
   obtain ⟨c, _, hcp, _, h₄⟩ := h₄
   have hB0 : 0 < B := by linarith
   set L : ℝ := Real.log (2 * (1 + B + 1 / c))
@@ -70,10 +79,9 @@ theorem weightedSplit (h₁ : LargeMarginals) (h₂ : SubcriticalInfluence) (h�
   set K : ℝ := C₁ + 2 * L with hK
   have hK0 : 0 < K := by positivity
   refine ⟨B, 8 * B * K + 2 * K + C₀, hB, by positivity, ?_⟩
-  intro V _ _ G d ℓ ξ r hr hr1 hS hξ q p D
+  intro V _ _ G d ℓ ξ r hr hr1 hS hΦ hξ q p D
   have hℓ := hS.nonneg
-  have hS1 : Sys G d ℓ 1 := hS.weaken (Real.exp_le_one_iff.2 (by linarith))
-  have hSe : Sys G d ℓ (Real.exp 1) := hS1.weaken (by linarith [Real.add_one_le_exp (1 : ℝ)])
+  have hSe : Sys G d ℓ (Real.exp 1) := hS.weaken (by linarith [Real.add_one_le_exp (1 : ℝ)])
   have hM := h₄ V G d ℓ hSe
   have hπ := hc_isLaw G hℓ
   have hp0 : ∀ i, 0 ≤ p i := ent_occ_nonneg hπ
@@ -85,7 +93,7 @@ theorem weightedSplit (h₁ : LargeMarginals) (h₂ : SubcriticalInfluence) (h�
   have hbn : ∀ i, 0 ≤ berKL (q i) (p i) := fun i =>
     bernKL_nonneg (hq0 i) (hq1 i) (hp0 i) (hp1 i).le (hpq i) fun h => absurd h (hp1 i).ne
   have hlarge : ∑ i with B * p i < q i, (berKL (q i) (p i) + |q i - p i|) ≤ C₀ * D :=
-    h₁ V G d ℓ ξ hS1 hξ
+    h₁ V G d ℓ ξ hS hξ
   let I : Finset V := univ.filter fun i => 0 < p i ∧ q i ≤ B * p i
   have hI : ∀ i ∈ I, 0 < p i ∧ q i ≤ B * p i := fun i hi => (Finset.mem_filter.1 hi).2
   have hR : 0 < K / r := by positivity
@@ -103,19 +111,11 @@ theorem weightedSplit (h₁ : LargeMarginals) (h₂ : SubcriticalInfluence) (h�
           have : r / 2 * (K / r) = K / 2 := by field_simp
           rw [this, hK]; linarith
         · rw [abs_zero]; positivity
-      have hSh : Sys G d (fld ℓ h) (Real.exp (-r / 2)) := by
-        refine ⟨hS.two_le, hS.degree_le, fld_nonneg hℓ h, fun v => ?_⟩
-        have h1 : Real.exp (h v) ≤ Real.exp (r / 2) := Real.exp_le_exp.2 (le_of_abs_le (hb v))
-        calc fld ℓ h v ≤ Real.exp (-r) * lamC d * Real.exp (r / 2) :=
-              mul_le_mul (hS.le v) h1 (Real.exp_pos _).le
-                (mul_nonneg (Real.exp_pos _).le (ent_lamC_pos hS.two_le).le)
-          _ = Real.exp (-r / 2) * lamC d := by
-              rw [mul_right_comm, ← Real.exp_add]; congr 2; ring
       have hi0 : ℓ i ≠ 0 := fun h0 => by
         have h1 := occ_le G hℓ i
         have h2 : 0 < occ (hc G ℓ) i := (hI i hi).1
         rw [h0] at h1; linarith
-      have hPhi := (h₂ V G d (fld ℓ h) unifOrd r hr hr1 hSh unifOrd_isOrd).2 (∅, i) (Fintype.card V)
+      have hPhi := hΦ h hb i
       have hinf := h₃ V G (fld ℓ h) unifOrd (fld_nonneg hℓ h) unifOrd_isOrd i
         (mul_ne_zero hi0 (Real.exp_ne_zero _))
       rw [tilt_hc G hℓ]
@@ -178,5 +178,25 @@ theorem weightedSplit (h₁ : LargeMarginals) (h₂ : SubcriticalInfluence) (h�
         8 * B * K / r * D + 2 * K / r * D + C₀ / r * D := by ring
     have h5 : 0 ≤ 8 * B * K / r * D := by positivity
     rw [e]; linarith
+
+/-- **The consequence (5.6).** -/
+theorem weightedSplit (h₁ : LargeMarginals) (h₂ : SubcriticalInfluence) (h₃ : InfluenceBound)
+    (h₄ : MarginalBounds) : WeightedSplit := by
+  obtain ⟨_, C₁, _, hC₁, h₂⟩ := h₂
+  obtain ⟨B, C, hB, hC, h⟩ := weighted_window h₁ h₃ h₄ hC₁
+  refine ⟨B, C, hB, hC, ?_⟩
+  intro V _ _ G d ℓ ξ r hr hr1 hS hξ
+  have hS1 : Sys G d ℓ 1 := hS.weaken (Real.exp_le_one_iff.2 (by linarith))
+  refine h V G d ℓ ξ r hr hr1 hS1 ?_ hξ
+  intro f hf i
+  have hSh : Sys G d (fld ℓ f) (Real.exp (-r / 2)) := by
+    refine ⟨hS.two_le, hS.degree_le, fld_nonneg hS.nonneg f, fun v => ?_⟩
+    have h1 : Real.exp (f v) ≤ Real.exp (r / 2) := Real.exp_le_exp.2 (le_of_abs_le (hf v))
+    calc fld ℓ f v ≤ Real.exp (-r) * lamC d * Real.exp (r / 2) :=
+          mul_le_mul (hS.le v) h1 (Real.exp_pos _).le
+            (mul_nonneg (Real.exp_pos _).le (ent_lamC_pos hS.two_le).le)
+      _ = Real.exp (-r / 2) * lamC d := by
+          rw [mul_right_comm, ← Real.exp_add]; congr 2; ring
+  exact (h₂ V G d (fld ℓ f) unifOrd r hr hr1 hSh unifOrd_isOrd).2 (∅, i) (Fintype.card V)
 
 end CriticalMixing.HardCoreUpper

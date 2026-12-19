@@ -98,7 +98,7 @@ def testEnv (G : SimpleGraph V) (d : ℕ) (t : ℝ) (lam : V → ℝ) (F : Finse
 
 theorem testEnv_ok (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hQ : Nontop G Q) :
     (testEnv G d t lam F Q).OK :=
-  ⟨hd, hG, hQ, fun u hu h => h.1 hu⟩
+  ⟨hd, hG, hQ, fun _u hu h => h.1 hu⟩
 
 /-- The mass in `CandidateLemma` is the success probability of the proposal. -/
 theorem regMass_eq_mass (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hQ : Nontop G Q) :

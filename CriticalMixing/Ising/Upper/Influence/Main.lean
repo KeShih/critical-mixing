@@ -23,24 +23,27 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} {d : ℕ} {ε ρ C : ℝ} {N
 
 /-- A node is bad if it is heavy or, when side branches are used, if it has too many missing children below it. -/
 def BadN (G : SimpleGraph V) (d N D L : ℕ) (h η : ℝ) (u : V) (y : List V) : Prop :=
-  Heavy G d N h u y ∨ (1 ≤ L ∧ η < acc G (d : ℝ)⁻¹ (D + 1) (defi d G) y)
+  Heavy G d N h u y ∨ (1 ≤ L ∧ η < acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) y)
 
 /-- The nodes that are not bad are clean and respond to one pin. -/
 theorem good_path (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scale d ε ρ N D L) {h : ℝ} {m : ℕ}
     {x : List V} (hx : x ∈ desc G m [u]) :
-    Good G d (16 * ρ) D L (28 * ε ^ 2) (BadN G d N D L h (ε ^ 2 / 2) u) x := by
+    Good G d (16 * ρ) D L (28 * ε ^ 2) (BadN G d N D L h (ε ^ 3 / 16) u) x := by
   obtain ⟨hd', hb0, hb⟩ := inv_bounds hd
   have h0 := hs.eps_pos
   have hρ0 : 0 ≤ ρ := by rw [hs.rho_eq]; positivity
   have hn := isNode_of_mem_level hx
-  have hnb : ∀ i, 1 ≤ L → ¬BadN G d N D L h (ε ^ 2 / 2) u (pre x i) →
-      acc G (d : ℝ)⁻¹ (D + 1) (defi d G) (pre x i) ≤ ε ^ 2 / 2 := fun i hL hB =>
+  have hnb : ∀ i, 1 ≤ L → ¬BadN G d N D L h (ε ^ 3 / 16) u (pre x i) →
+      acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) (pre x i) ≤ ε ^ 3 / 16 := fun i hL hB =>
     not_lt.1 fun h' => hB (Or.inr ⟨hL, h'⟩)
-  refine ⟨hn, fun i hi hB => ?_, fun i hi hB l z t h1 hl hy => ?_⟩
-  · obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.1 hi
+  have hsmall : ε ^ 3 / 16 ≤ ε ^ 2 / 4 := by nlinarith [mul_le_mul_of_nonneg_right hs.eps_le (sq_nonneg ε)]
+  have hclean : ∀ i ∈ Icc 1 (x.length - 1), ¬BadN G d N D L h (ε ^ 3 / 16) u (pre x i) →
+      Clean d G (2 * L) (pre x i) := by
+    intro i hi hB
+    obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.1 hi
     rcases Nat.eq_zero_or_pos L with hL | hL
     · rw [hL]; trivial
-    · refine clean_of_acc hd hG (2 * L) (D + 1) _ (hn.pre (by omega))
+    · refine clean_of_acc hd hG (2 * L) (2 * (D + 1)) _ (hn.pre (by omega))
         (by rw [length_pre (by omega)]; omega) (by have := hs.L_le_D; omega)
         ((hnb i hL hB).trans_lt ?_)
       have h2 : ε ≤ ((d : ℝ)⁻¹) ^ L := by
@@ -49,46 +52,61 @@ theorem good_path (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scale 
         rw [mul_comm, pow_mul]; exact pow_le_pow_left₀ h0.le h2 2
       have h4 : 0 < ε ^ 2 := by positivity
       linarith
+  refine ⟨hn, hclean, fun i hi hB l z t h1 hl hy => ?_⟩
   · obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.1 hi
     have hlen : 2 ≤ (pre x i).length := by rw [length_pre (by omega)]; omega
     have hnode := hn.pre (by omega : i < x.length)
     have h2 := Gf_single (r := 16 * ρ) hd hG (by positivity) h1
-      (by have := hs.L_le_D; omega : l ≤ D) hnode hlen hy (e := 6 * ε ^ 2) (by positivity)
+      (by have := hs.L_le_D; omega : l ≤ D) hnode hlen ((hclean i hi hB).mono (by omega)) hy (e := 6 * ε ^ 2) (by positivity)
       (by have := hs.D_ge; nlinarith)
     refine h2.trans (add_le_add le_rfl ?_)
     have h3 := hnb i (by omega) hB
+    have hacc : ∀ k, k ≤ 2 * (D + 1) →
+        acc G (d : ℝ)⁻¹ k (defi d G) (pre x i) ≤ ε ^ 3 / 16 := by
+      intro k hk
+      refine (acc_le_acc hb0.le hk ?_).trans h3
+      intro j y hmem
+      exact defi_nonneg hG (isNode_of_mem_desc hnode hmem)
+        (by rw [(suffix_of_mem_desc hmem).2]; omega)
     have h4 := acc_defi_nonneg hG (D + 1) hnode hlen
     have h5 : Real.artanh (d : ℝ)⁻¹ ≤ 1 := (artanh_le_two_mul hb0.le hb).trans (by linarith)
-    have h6 := mul_le_mul h5 h3 h4 zero_le_one
+    have h6 := mul_le_mul h5 ((hacc (D + 1) (by omega)).trans hsmall) h4 zero_le_one
     have h7 := hs.field_le
-    have h8 : 0 ≤ ε ^ 2 := sq_nonneg ε
+    have h8 : (d : ℝ) ^ l ≤ 1 / ε :=
+      (pow_le_pow_right₀ (by linarith) hl).trans hs.pow_le
+    have h9 : 4 * (d : ℝ) ^ l * acc G (d : ℝ)⁻¹ (l + D + 1) (defi d G) (pre x i) ≤
+        ε ^ 2 / 4 := by
+      calc _ ≤ 4 * (1 / ε) * (ε ^ 3 / 16) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left h8 (by norm_num))
+              (hacc _ (by have := hs.L_le_D; omega)) (acc_defi_nonneg hG _ hnode hlen) (by positivity)
+        _ = _ := by field_simp; ring
     linarith
 
 /-- The total weight of the bad nodes. -/
 theorem sum_bad_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scale d ε ρ N D L) (hC : 0 ≤ C)
     (hQ : ∑ v, Shared.pathWeight G d N u v ^ 2 ≤ C * (1 + Real.log (N + 1))) :
     ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l *
-      ∑ x ∈ desc G l [u], (if BadN G d N D L (ε ^ 8) (ε ^ 2 / 2) u x then 1 else 0) ≤
+      ∑ x ∈ desc G l [u], (if BadN G d N D L (ε ^ 8) (ε ^ 3 / 16) u x then 1 else 0) ≤
         (17 * C + 8) / ε ^ 9 := by
   obtain ⟨hd', hb0, hb⟩ := inv_bounds hd
   have h0 := hs.eps_pos
-  have hη : 0 < ε ^ 2 / 2 := by positivity
+  have hη : 0 < ε ^ 3 / 16 := by positivity
   set q : ℝ := if 1 ≤ L then 1 else 0 with hq
   have hq0 : 0 ≤ q := by rw [hq]; split_ifs <;> norm_num
   have h1 : ∀ l ∈ Icc 1 N, ∀ x ∈ desc G l [u],
-      (if BadN G d N D L (ε ^ 8) (ε ^ 2 / 2) u x then (1 : ℝ) else 0) ≤
+      (if BadN G d N D L (ε ^ 8) (ε ^ 3 / 16) u x then (1 : ℝ) else 0) ≤
         (if Heavy G d N (ε ^ 8) u x then 1 else 0) +
-          q / (ε ^ 2 / 2) * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x := by
+          q / (ε ^ 3 / 16) * acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x := by
     intro l hl x hx
-    have h2 := acc_defi_nonneg hG (D + 1) (isNode_of_mem_level hx)
+    have h2 := acc_defi_nonneg hG (2 * (D + 1)) (isNode_of_mem_level hx)
       (by rw [length_of_mem_level hx]; have := (Finset.mem_Icc.1 hl).1; omega)
-    have h3 : 0 ≤ q / (ε ^ 2 / 2) * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x := by positivity
+    have h3 : 0 ≤ q / (ε ^ 3 / 16) * acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x := by positivity
     have h4 : (0 : ℝ) ≤ if Heavy G d N (ε ^ 8) u x then 1 else 0 := by split_ifs <;> norm_num
-    by_cases hB : BadN G d N D L (ε ^ 8) (ε ^ 2 / 2) u x
+    by_cases hB : BadN G d N D L (ε ^ 8) (ε ^ 3 / 16) u x
     · rw [if_pos hB]
       rcases hB with hB | ⟨hL, hB⟩
       · rw [if_pos hB]; linarith
-      · have h5 : 1 ≤ q / (ε ^ 2 / 2) * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x := by
+      · have h5 : 1 ≤ q / (ε ^ 3 / 16) * acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x := by
           rw [hq, if_pos hL, one_div, inv_mul_eq_div, le_div_iff₀ hη]; linarith
         linarith
     · rw [if_neg hB]; linarith
@@ -110,19 +128,19 @@ theorem sum_bad_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scale
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [Shared.pathWeight_comm G d N v u]
     split_ifs <;> simp
-  have h3 := sum_acc_defi_le (by omega : 1 ≤ d) hG u (D + 1) N
+  have h3 := sum_acc_defi_le (by omega : 1 ≤ d) hG u (2 * (D + 1)) N
   have h4 : ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
-      (if BadN G d N D L (ε ^ 8) (ε ^ 2 / 2) u x then (1 : ℝ) else 0) ≤
-      C * (1 + Real.log (N + 1)) / ε ^ 8 + q / (ε ^ 2 / 2) * ((D + 1) * (d + 1)) := by
+      (if BadN G d N D L (ε ^ 8) (ε ^ 3 / 16) u x then (1 : ℝ) else 0) ≤
+      C * (1 + Real.log (N + 1)) / ε ^ 8 + q / (ε ^ 3 / 16) * ((2 * (D + 1)) * (d + 1)) := by
     calc _ ≤ ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
           ((if Heavy G d N (ε ^ 8) u x then (1 : ℝ) else 0) +
-            q / (ε ^ 2 / 2) * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x) :=
+            q / (ε ^ 3 / 16) * acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x) :=
           Finset.sum_le_sum fun l hl => mul_le_mul_of_nonneg_left
             (Finset.sum_le_sum fun x hx => h1 l hl x hx) (by positivity)
       _ = ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
             (if Heavy G d N (ε ^ 8) u x then (1 : ℝ) else 0) +
-          q / (ε ^ 2 / 2) * ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
-            acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x := by
+          q / (ε ^ 3 / 16) * ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
+            acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x := by
           rw [Finset.mul_sum, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun l _ => ?_
           rw [Finset.sum_add_distrib, ← Finset.mul_sum]; ring
@@ -252,7 +270,7 @@ namespace CriticalMixing.IsingUpper
 
 open Influence in
 /-- **Influence after pinning**, Lemma 2.3 at low densities (2.10), with exponent `1 / 14`. -/
-theorem influenceAfterPinning : InfluenceAfterPinning := by
+theorem influenceAfterPinning [Interaction] : InfluenceAfterPinning := by
   intro M
   obtain ⟨C, hC, hPS⟩ := Shared.pathSquare
   obtain ⟨ε₀, hε0, hε1, hsmall⟩ := exists_small (κ := 1 / (1 + 557056 * C)) (by positivity) M

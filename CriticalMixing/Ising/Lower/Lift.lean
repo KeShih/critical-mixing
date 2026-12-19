@@ -4,10 +4,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 
 /-!
-# Random lifts of the complete graph
+# Random lifts of complete and complete bipartite graphs
 
 `Lift s N` is the finite set of families `ρ x y ∈ Perm (Fin N)` with `ρ y x = (ρ x y)⁻¹`. The graph `liftGraph ρ` on
-`Fin s × Fin N` joins `(x, i)` to `(y, ρ x y i)` for `x ≠ y`. It is simple and `(s - 1)`-regular.
+`Fin s × Fin N` joins `(x, i)` to `(y, ρ x y i)` when the corresponding fibres are adjacent in the base graph.
 
 For a fixed edge set `F`, all values of `ρ x y i` that are not matched by `F` are equally likely among the `ρ` with
 `F ⊆ E(liftGraph ρ)`. This gives the two counting bounds `count_hit` and `count_close`.
@@ -28,33 +28,92 @@ abbrev Lift (s N : ℕ) := {ρ : Fin s → Fin s → Equiv.Perm (Fin N) // ∀ x
 
 instance : Nonempty (Lift s N) := ⟨⟨fun _ _ => 1, fun _ _ => by simp⟩⟩
 
-/-- The `N`-lift of the complete graph on `s` vertices given by `ρ`. -/
+/-- Use every pair of distinct fibres, or just pairs across the two halves. -/
+class LiftBase where
+  bipartite : Bool
+
+variable [base : LiftBase]
+
+def side (x : Fin s) : Bool := decide (x.val < s / 2)
+
+def adjacent (x y : Fin s) : Prop :=
+  if base.bipartite then side x ≠ side y else x ≠ y
+
+instance (x y : Fin s) : Decidable (adjacent x y) := by
+  unfold adjacent
+  split <;> infer_instance
+
+lemma adjacent.ne {x y : Fin s} (h : adjacent x y) : x ≠ y := by
+  rintro rfl
+  simp [adjacent] at h
+
+lemma adjacent.symm {x y : Fin s} (h : adjacent x y) : adjacent y x := by
+  unfold adjacent at *
+  split at h <;> rename_i h' <;> simp [h', h.symm]
+
+def baseSize (Δ : ℕ) : ℕ := if base.bipartite then 2 * Δ else Δ + 1
+
+lemma baseSize_cases (Δ : ℕ) : baseSize Δ = 2 * Δ ∨ baseSize Δ = Δ + 1 := by
+  unfold baseSize
+  split <;> simp
+
+lemma base_degree {Δ : ℕ} (hs : s = baseSize Δ) (x : Fin s) :
+    #{y : Fin s | adjacent x y} = Δ := by
+  by_cases hb : base.bipartite = true
+  · have he : s = 2 * Δ := by simpa [baseSize, hb] using hs
+    have hhalf : s / 2 = Δ := by omega
+    have ht : ∀ y, adjacent x y ↔
+        (x.val < Δ ∧ Δ ≤ y.val) ∨ (Δ ≤ x.val ∧ y.val < Δ) := by
+      intro y
+      simp only [adjacent, hb, if_true, side, hhalf]
+      by_cases h : x.val < Δ <;> by_cases h' : y.val < Δ <;> simp [h, h'] <;> omega
+    let f : Fin Δ → Fin s := fun i => ⟨if x.val < Δ then i.val + Δ else i.val, by split <;> omega⟩
+    rw [← Fintype.card_fin Δ, ← card_univ]
+    refine (card_bij (fun i _ => f i) ?_ ?_ ?_).symm
+    · intro i _
+      simp only [mem_filter, mem_univ, true_and, ht, f]
+      split <;> omega
+    · intro i _ j _ h
+      apply Fin.ext
+      have h' := congrArg Fin.val h
+      simp only [f] at h'
+      split at h' <;> omega
+    · intro y hy
+      simp only [mem_filter, mem_univ, true_and, ht] at hy
+      refine ⟨⟨if x.val < Δ then y.val - Δ else y.val, by split <;> omega⟩, mem_univ _, Fin.ext ?_⟩
+      simp only [f]
+      split <;> omega
+  · have he : s = Δ + 1 := by simpa [baseSize, hb] using hs
+    have hf : (univ.filter fun y : Fin s => adjacent x y) = univ.erase x := by
+      ext y
+      simp [adjacent, hb, ne_comm]
+    rw [hf, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin, he, Nat.add_sub_cancel]
+
+/-- Lift the chosen regular base using the matchings in `ρ`. -/
 def liftGraph (ρ : Lift s N) : SimpleGraph (Fin s × Fin N) where
-  Adj p q := p.1 ≠ q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2
+  Adj p q := adjacent p.1 q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2
   symm := ⟨fun p q h => ⟨h.1.symm, by rw [ρ.2 p.1 q.1, ← h.2]; simp⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
+  loopless := ⟨fun _ h => h.1.ne rfl⟩
 
 instance (ρ : Lift s N) : DecidableRel (liftGraph ρ).Adj := fun p q =>
-  inferInstanceAs (Decidable (p.1 ≠ q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2))
+  inferInstanceAs (Decidable (adjacent p.1 q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2))
 
 lemma liftGraph_adj (ρ : Lift s N) (p q : Fin s × Fin N) :
-    (liftGraph ρ).Adj p q ↔ p.1 ≠ q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2 := Iff.rfl
+    (liftGraph ρ).Adj p q ↔ adjacent p.1 q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2 := Iff.rfl
 
-theorem liftGraph_degree (ρ : Lift s N) (p : Fin s × Fin N) : (liftGraph ρ).degree p = s - 1 := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have : #((univ : Finset (Fin s)).erase p.1) = s - 1 := by
-    rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
-  rw [← this]
+theorem liftGraph_degree {Δ : ℕ} (hs : s = baseSize Δ) (ρ : Lift s N) (p : Fin s × Fin N) :
+    (liftGraph ρ).degree p = Δ := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, ← base_degree hs p.1]
   symm
   refine card_bij (fun y _ => (y, ρ.1 p.1 y p.2)) ?_ ?_ ?_
   · intro y hy
     rw [SimpleGraph.mem_neighborFinset, liftGraph_adj]
-    exact ⟨(ne_of_mem_erase hy).symm, rfl⟩
+    exact ⟨(mem_filter.1 hy).2, rfl⟩
   · intro a _ b _ h
     exact (Prod.ext_iff.1 h).1
   · intro q hq
     rw [SimpleGraph.mem_neighborFinset, liftGraph_adj] at hq
-    exact ⟨q.1, mem_erase.2 ⟨hq.1.symm, mem_univ _⟩, Prod.ext rfl hq.2⟩
+    exact ⟨q.1, mem_filter.2 ⟨mem_univ _, hq.1⟩, Prod.ext rfl hq.2⟩
 
 /-- Compose the matching between the fibres `x` and `y` with `g` on the side of `y`. -/
 def twist {x y : Fin s} (hxy : x ≠ y) (g : Equiv.Perm (Fin N)) (ρ : Lift s N) : Lift s N :=
@@ -97,7 +156,7 @@ instance (F : Finset (Sym2 (Fin s × Fin N))) (x y : Fin s) : DecidablePred (Fre
   fun _ => Fintype.decidableForallFintype
 
 lemma subset_edges_iff (ρ : Lift s N) (F : Finset (Sym2 (Fin s × Fin N))) :
-    F ⊆ (liftGraph ρ).edgeFinset ↔ ∀ p q, s(p, q) ∈ F → p.1 ≠ q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2 := by
+    F ⊆ (liftGraph ρ).edgeFinset ↔ ∀ p q, s(p, q) ∈ F → adjacent p.1 q.1 ∧ ρ.1 p.1 q.1 p.2 = q.2 := by
   constructor
   · intro h p q hpq
     exact SimpleGraph.mem_edgeSet _ |>.1 (SimpleGraph.mem_edgeFinset.1 (h hpq))
@@ -123,7 +182,7 @@ lemma twist_swap_subset {x y : Fin s} (hxy : x ≠ y) {F : Finset (Sym2 (Fin s �
   · by_cases h2 : a = y ∧ b = x
     · obtain ⟨rfl, rfl⟩ := h2
       obtain ⟨h3, h4⟩ := key l k (by rwa [Sym2.eq_swap])
-      simp [twist, hab, Equiv.swap_apply_of_ne_of_ne h3 h4, hl]
+      simp [twist, hab.ne, Equiv.swap_apply_of_ne_of_ne h3 h4, hl]
     · simpa [twist, h1, h2] using hl
 
 /-- The number of lifts whose graph contains `F`. -/
@@ -235,12 +294,15 @@ theorem count_close {F : Finset (Sym2 (Fin s × Fin N))} {v w : Fin s × Fin N} 
   obtain ⟨x, i⟩ := v
   obtain ⟨y, j⟩ := w
   simp only at hvw hgood
+  by_cases hbase : adjacent x y
+  swap
+  · simp [liftGraph_adj, hbase]
   have h0 : #{ρ : Lift s N | F ⊆ (liftGraph ρ).edgeFinset ∧ (liftGraph ρ).Adj (x, i) (y, j)}
       = cnt F x y i j := by
     unfold cnt
     congr 1
     ext ρ
-    simp [liftGraph_adj, hvw]
+    simp [liftGraph_adj, hbase]
   rw [h0]
   by_cases hi : ∀ j', s((x, i), (y, j')) ∉ F
   · by_cases hj : Free F x y j
@@ -279,7 +341,7 @@ theorem count_hit (F : Finset (Sym2 (Fin s × Fin N))) (w : Fin s × Fin N) :
   refine sum_le_sum fun y _ => ?_
   by_cases hxy : x = y
   · subst hxy
-    rw [sum_eq_zero fun j _ => card_eq_zero.2 (filter_eq_empty_iff.2 fun ρ _ h => h.2.1.1.1 rfl)]
+    rw [sum_eq_zero fun j _ => card_eq_zero.2 (filter_eq_empty_iff.2 fun ρ _ h => h.2.1.1.1.ne rfl)]
     simp
   by_cases hi : ∀ j, s((x, i), (y, j)) ∉ F
   · refine le_trans (Nat.mul_le_mul_left _ ?_) (sum_cnt_le hxy hi {j | 1 ≤ deg F (y, j)} ?_)

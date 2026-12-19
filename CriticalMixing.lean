@@ -1,3 +1,9 @@
 import CriticalMixing.Statement
 import CriticalMixing.Ising.Main
 import CriticalMixing.HardCore.Main
+import CriticalMixing.Verification.Dense
+import CriticalMixing.Verification.Connected
+import CriticalMixing.Verification.Bipartite
+import CriticalMixing.Verification.Inhomogeneous
+import CriticalMixing.Verification.Dissipation
+import CriticalMixing.Optimal

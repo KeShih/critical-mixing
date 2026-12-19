@@ -234,7 +234,7 @@ theorem Scale.exponent (h : Scale d ε ρ N D L) {C κ Q : ℝ} (hC : 0 ≤ C) (
 
 /-- The total weight of the bad nodes. -/
 theorem Scale.bad_le (h : Scale d ε ρ N D L) {C : ℝ} (hC : 0 ≤ C) (hd : (d : ℝ) ≤ 1 / ε) :
-    C * (1 + Real.log (N + 1)) / ε ^ 8 + (D + 1) * (d + 1) / (ε ^ 2 / 2) ≤ (17 * C + 8) / ε ^ 9 := by
+    C * (1 + Real.log (N + 1)) / ε ^ 8 + (2 * (D + 1)) * (d + 1) / (ε ^ 3 / 16) ≤ (17 * C + 8) / ε ^ 9 := by
   have h0 := h.eps_pos
   have hε := h.eps_le
   have h1 : C * (1 + Real.log (N + 1)) / ε ^ 8 ≤ C * (17 / ε) / ε ^ 8 := by
@@ -243,12 +243,12 @@ theorem Scale.bad_le (h : Scale d ε ρ N D L) {C : ℝ} (hC : 0 ≤ C) (hd : (d
     have h3 : 1 ≤ 1 / ε := by rw [le_div_iff₀ h0]; linarith
     have h4 : 2 / ε = 1 / ε + 1 / ε := by ring
     rw [h4]; linarith
-  have h5 : ((D : ℝ) + 1) * (d + 1) / (ε ^ 2 / 2) ≤ 2 / ε ^ 4 * (2 / ε) / (ε ^ 2 / 2) := by
+  have h5 : (2 * ((D : ℝ) + 1)) * (d + 1) / (ε ^ 3 / 16) ≤ (2 * (2 / ε ^ 4)) * (2 / ε) / (ε ^ 3 / 16) := by
     gcongr; exact h.D_le
-  have h6 : 2 / ε ^ 4 * (2 / ε) / (ε ^ 2 / 2) = 8 * ε ^ 2 / ε ^ 9 := by field_simp; ring
+  have h6 : (2 * (2 / ε ^ 4)) * (2 / ε) / (ε ^ 3 / 16) = 128 * ε / ε ^ 9 := by field_simp; ring
   have h7 : C * (17 / ε) / ε ^ 8 = 17 * C / ε ^ 9 := by field_simp
-  have h8 : 8 * ε ^ 2 / ε ^ 9 ≤ 8 / ε ^ 9 := by
-    gcongr; linarith [pow_le_eps h0 hε (k := 2) (by norm_num)]
+  have h8 : 128 * ε / ε ^ 9 ≤ 8 / ε ^ 9 := by
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
   rw [add_div]; linarith
 
 /-- The exponential is below every power. -/

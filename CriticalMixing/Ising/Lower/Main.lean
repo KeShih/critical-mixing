@@ -5,8 +5,8 @@ import CriticalMixing.Ising.Lower.Observable
 /-!
 # A slow observable for the critical Ising model
 
-`isingSlow` proves the interface `IsingSlow` with constant `1 / 688`. The graph is a suitable lift of `K_{Δ+1}` with
-`⌊n / (Δ + 1)⌋` sheets together with isolated vertices, and the observable is the sum of the spins on the lift.
+We lift `K_{Δ+1}` for the ferromagnetic model and `K_{Δ,Δ}` for the antiferromagnetic
+model. In the latter case the resulting graph admits a spin flip on one side.
 -/
 
 noncomputable section
@@ -39,16 +39,17 @@ lemma tanh_betaC {Δ : ℕ} (hΔ : 3 ≤ Δ) : Real.tanh (betaC Δ) = 1 / ((Δ :
 lemma rpow_three_halves {x : ℝ} (hx : 0 < x) : x ^ (3 / 2 : ℝ) = x * √x := by
   rw [Real.sqrt_eq_rpow, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hx, Real.rpow_one]
 
-end IsingLower
 
-open IsingLower
+open scoped Classical
 
-/-- **A slow observable for the critical Ising model** at every degree and size. -/
-theorem isingSlow : IsingSlow := by
-  classical
-  refine ⟨1 / 688, by norm_num, fun n Δ hΔ hn => ?_⟩
-  -- the parameters
-  obtain ⟨s, hs⟩ : ∃ s, s = Δ + 1 := ⟨_, rfl⟩
+/-- A regular lift with a large second moment. Isolated vertices fill any unused sites. -/
+theorem good_lift [base : LiftBase] {n Δ : ℕ} (hΔ : 3 ≤ Δ) (hn : baseSize Δ ≤ n) :
+    ∃ (s N : ℕ) (ρ : Lift s N) (ι : (Fin s × Fin N) ↪ Fin n), Nonempty (Fin s × Fin N) ∧
+      (∀ z, (liftGraph ρ).degree z = Δ) ∧
+      √(n : ℝ) * (s * N) / 576 ≤
+        variance (gibbs (isingWeight (betaC Δ) ((liftGraph ρ).map ι))) (obs ι) := by
+  obtain ⟨s, hs⟩ : ∃ s, s = baseSize Δ := ⟨_, rfl⟩
+  have hcases := baseSize_cases Δ
   obtain ⟨N, hNdef⟩ : ∃ N, N = n / s := ⟨_, rfl⟩
   obtain ⟨d, rfl⟩ : ∃ d, Δ = d + 1 := ⟨Δ - 1, by omega⟩
   have hs0 : 0 < s := by omega
@@ -68,18 +69,20 @@ theorem isingSlow : IsingSlow := by
     by_contra h
     push Not at h
     have h1 : (s * N) * (s * N) < (2 * L) * (2 * L) := Nat.mul_lt_mul'' h h
-    have h2 : 4 * d ≤ s * s := by rw [hs]; nlinarith [sq_nonneg ((d : ℤ) - 2)]
+    have h2 : 4 * d ≤ s * s := by
+      have : d + 2 ≤ s := by omega
+      nlinarith
     have h3 : 4 * (N * d) ≤ (s * N) * (s * N) := by
       calc 4 * (N * d) = N * (4 * d) := by ring
         _ ≤ N * (s * s) := Nat.mul_le_mul_left _ h2
         _ ≤ N * N * (s * s) := Nat.mul_le_mul_right _ (Nat.le_mul_self N)
         _ = _ := by ring
     nlinarith
-  have hnL : n ≤ 16 * (L * L) := by
+  have hnL : n ≤ 36 * (L * L) := by
     have h1 : (L + 1) * (L + 1) ≤ 4 * (L * L) := by nlinarith
     have h2 : s ≤ s * N := Nat.le_mul_of_pos_right _ hN
-    have h3 : s * N ≤ 2 * (N * d) := by
-      calc s * N ≤ (2 * d) * N := Nat.mul_le_mul_right _ (by omega)
+    have h3 : s * N ≤ 3 * (N * d) := by
+      calc s * N ≤ (3 * d) * N := Nat.mul_le_mul_right _ (by omega)
         _ = _ := by ring
     omega
   have hd : (2 : ℝ) ≤ d := by exact_mod_cast (by omega : 2 ≤ d)
@@ -101,29 +104,57 @@ theorem isingSlow : IsingSlow := by
   -- the graph and the observable
   have hcard : Fintype.card (Fin s × Fin N) ≤ Fintype.card (Fin n) := by simpa using hsN
   obtain ⟨ι⟩ := Function.Embedding.nonempty_of_card_le hcard
-  have z₀ : Fin s × Fin N := (⟨0, hs0⟩, ⟨0, hN⟩)
-  have : Nonempty (Fin s × Fin N) := ⟨z₀⟩
-  have hdeg : ∀ v, (liftGraph ρ).degree v = d + 1 := by
-    intro v; rw [liftGraph_degree, hs]; rfl
-  refine ⟨(liftGraph ρ).map ι, ?_, obs ι, dirichlet_obs_pos (isingWeight_pos _ _) ι z₀, ?_⟩
-  · convert maxDegree_map (liftGraph ρ) hdeg ι
-  have hvar : (L * (s * N) / 43 : ℝ) ≤
+  refine ⟨s, N, ρ, ι, ⟨(⟨0, hs0⟩, ⟨0, hN⟩)⟩, liftGraph_degree hs ρ, ?_⟩
+  have : Nonempty (Fin s × Fin N) := ⟨(⟨0, hs0⟩, ⟨0, hN⟩)⟩
+  have hvar : (L * (s * N) / 96 : ℝ) ≤
       variance (gibbs (isingWeight (betaC (d + 1)) ((liftGraph ρ).map ι))) (obs ι) := by
     rw [variance_ising, ← ht, ← Rr_eq]
     exact (le_div_iff₀ (Zr_pos ht0.le ρ)).2 hρ
   refine le_trans ?_ hvar
+  have hsqrt : √(n : ℝ) ≤ 6 * L := by
+    rw [Real.sqrt_le_left (by positivity)]
+    have : (n : ℝ) ≤ 36 * (L * L) := by exact_mod_cast hnL
+    linarith
+  calc √(n : ℝ) * (s * N) / 576 ≤ (6 * L) * (s * N) / 576 := by gcongr
+    _ = L * (s * N) / 96 := by ring
+
+theorem slow_lift [base : LiftBase] {n Δ : ℕ} (hΔ : 3 ≤ Δ) (hn : baseSize Δ ≤ n) :
+    ∃ G : SimpleGraph (Fin n), G.maxDegree = Δ ∧
+      (base.bipartite = true → ∃ c : Fin n → Bool, ∀ u v, G.Adj u v → c u ≠ c v) ∧
+      ∃ f : (Fin n → Bool) → ℝ, 0 < dirichlet (isingWeight (betaC Δ) G) f ∧
+        1 / 2304 * (n : ℝ) ^ (3 / 2 : ℝ) * dirichlet (isingWeight (betaC Δ) G) f ≤
+          variance (gibbs (isingWeight (betaC Δ) G)) f := by
+  obtain ⟨s, N, ρ, ι, hne, hdeg, hvar⟩ := good_lift hΔ hn
+  obtain ⟨z₀⟩ := hne
+  have : Nonempty (Fin s × Fin N) := ⟨z₀⟩
+  refine ⟨(liftGraph ρ).map ι, ?_, ?_, obs ι, dirichlet_obs_pos (isingWeight_pos _ _) ι z₀, ?_⟩
+  · convert maxDegree_map (liftGraph ρ) hdeg ι
+  · intro hb
+    refine ⟨Function.extend ι (fun z => side z.1) (fun _ => false), ?_⟩
+    intro u v huv
+    rw [SimpleGraph.map_adj] at huv
+    obtain ⟨x, y, hxy, rfl, rfl⟩ := huv
+    rw [ι.injective.extend_apply, ι.injective.extend_apply]
+    simpa only [adjacent, hb, if_true] using (liftGraph_adj ρ x y).mp hxy |>.1
+  refine le_trans ?_ hvar
+  have hcases := baseSize_cases Δ
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hdir := dirichlet_obs_le (isingWeight_pos (betaC (d + 1)) ((liftGraph ρ).map ι)) ι
+  have hdir := dirichlet_obs_le (isingWeight_pos (betaC Δ) ((liftGraph ρ).map ι)) ι
   rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Fintype.card_fin] at hdir
   push_cast at hdir
-  have hsqrt : √(n : ℝ) ≤ 4 * L := by
-    rw [Real.sqrt_le_left (by positivity)]
-    have : (n : ℝ) ≤ 16 * (L * L) := by exact_mod_cast hnL
-    linarith
-  have hdir0 := (dirichlet_obs_pos (isingWeight_pos (betaC (d + 1)) ((liftGraph ρ).map ι)) ι z₀).le
+  have hdir0 := (dirichlet_obs_pos (isingWeight_pos (betaC Δ) ((liftGraph ρ).map ι)) ι z₀).le
   rw [rpow_three_halves hn0]
-  calc 1 / 688 * ((n : ℝ) * √n) * dirichlet (isingWeight (betaC (d + 1)) ((liftGraph ρ).map ι)) (obs ι)
-      ≤ 1 / 688 * ((n : ℝ) * (4 * L)) * (4 * (s * N) / n) := by gcongr
-    _ = L * (s * N) / 43 := by field_simp; norm_num
+  calc 1 / 2304 * ((n : ℝ) * √n) * dirichlet (isingWeight (betaC Δ) ((liftGraph ρ).map ι)) (obs ι)
+      ≤ 1 / 2304 * ((n : ℝ) * √(n : ℝ)) * (4 * (s * N) / n) := by gcongr
+    _ = √(n : ℝ) * (s * N) / 576 := by field_simp; ring
+
+end IsingLower
+
+/-- A slow observable at the ferromagnetic critical point. -/
+theorem isingSlow : IsingSlow := by
+  let base : IsingLower.LiftBase := ⟨false⟩
+  refine ⟨1 / 2304, by norm_num, fun n Δ hΔ hn => ?_⟩
+  obtain ⟨G, hG, _, hf⟩ := IsingLower.slow_lift hΔ (n := n) (by change Δ + 1 ≤ n; omega)
+  exact ⟨G, hG, hf⟩
 
 end CriticalMixing

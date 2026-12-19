@@ -77,6 +77,8 @@ def Good (D : Finset (Sym2 (Fin s × Fin N))) (c : Sym2 (Fin s)) : Prop := N ≤
 instance (D : Finset (Sym2 (Fin s × Fin N))) (c : Sym2 (Fin s)) : Decidable (Good D c) :=
   inferInstanceAs (Decidable (_ ≤ _))
 
+variable [base : LiftBase]
+
 lemma card_cls_edges_le (ρ : Lift s N) {x y : Fin s} (hxy : x ≠ y) :
     #(cls (liftGraph ρ).edgeFinset s(x, y)) ≤ N := by
   have : cls (liftGraph ρ).edgeFinset s(x, y) ⊆ univ.image fun i => s((x, i), (y, ρ.1 x y i)) := by
@@ -195,10 +197,10 @@ lemma bad_one [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 
   field_simp
 
 /-- **Tail bound**: bad even sets carry at most a quarter of the weight. -/
-theorem bad_le [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1 / 2) (hst : s * t ≤ 2)
+theorem bad_le [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1 / 2) (hst : s * t ≤ 3)
     (ρ : Lift s N) :
     ∑ D ∈ (liftGraph ρ).edgeFinset.powerset,
-        (if Evn D ∧ ¬ (∀ x y, x ≠ y → Good D s(x, y)) then t ^ #D else 0) ≤ Zr t ρ / 4 := by
+        (if Evn D ∧ ¬ (∀ x y, x ≠ y → Good D s(x, y)) then t ^ #D else 0) ≤ 9 * Zr t ρ / 16 := by
   have hZ := (Zr_pos ht ρ).le
   calc _ ≤ ∑ D ∈ (liftGraph ρ).edgeFinset.powerset, ∑ x, ∑ y,
           (if x ≠ y then (if Evn D ∧ ¬ Good D s(x, y) then t ^ #D else 0) else 0) := by
@@ -231,7 +233,7 @@ theorem bad_le [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤
     _ = (s * t) ^ 2 / 16 * Zr t ρ := by
         simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
-    _ ≤ 2 ^ 2 / 16 * Zr t ρ := by gcongr
-    _ = Zr t ρ / 4 := by ring
+    _ ≤ 3 ^ 2 / 16 * Zr t ρ := by gcongr
+    _ = 9 * Zr t ρ / 16 := by ring
 
 end CriticalMixing.IsingLower

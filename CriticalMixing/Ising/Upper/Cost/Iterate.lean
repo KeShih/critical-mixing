@@ -220,9 +220,9 @@ theorem tanh_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ Real.tanh x := by
   exact div_nonneg (by linarith) (Real.cosh_pos x).le
 
 /-- **One observation** multiplies the bound by `1 + γ K H`. -/
-theorem controls_edge {J J' : Sym2 V → ℝ} {q l : ℝ} {u v : V}
-    (hl : 0 ≤ l) (huv : G.Adj u v) (hJ : ∀ e, 0 ≤ J e ∧ J e ≤ q)
-    (h1 : ∀ e, e ≠ s(u, v) → J' e = J e) (h2 : J' s(u, v) = J s(u, v) - l) {U : Matrix V V ℝ}
+theorem controls_edge [Interaction] {J J' : Sym2 V → ℝ} {q l : ℝ} {u v : V}
+    (hl : 0 ≤ l) (huv : G.Adj u v) (hJ : ∀ e, |J e| ≤ q)
+    (h1 : ∀ e, e ≠ s(u, v) → J' e = J e) (h2 : J' s(u, v) = J s(u, v) - signJ * l) {U : Matrix V V ℝ}
     (hU0 : Nonneg U) (hU : Controls G S τ J' U) :
     Controls G S τ J (U + Step.mat G Sᶜ ⟨Real.tanh q, (Real.exp (4 * l) - 1) / 4, s(u, v)⟩ * U) := by
   intro g ξ hξ hs i
@@ -245,7 +245,7 @@ theorem controls_edge {J J' : Sym2 V → ℝ} {q l : ℝ} {u v : V}
   have hξ' : ∀ y σ, 0 ≤ ξ' y σ := fun y σ => mul_nonneg (obs_nonneg t0 t1 u v y σ) (hξ σ)
   have hdev : ∀ y j, |dev (ξ' y) (π' y) j| ≤ ∑ k, U j k * Y y k := fun y j =>
     hU _ _ (hξ' y) (fun σ h => by simp [ξ', hs σ h]) j
-  have hA0 : Nonneg A := Step.mat_nonneg G _ (tanh_nonneg ((hJ s(u, v)).1.trans (hJ s(u, v)).2)) hγ0
+  have hA0 : Nonneg A := Step.mat_nonneg G _ (tanh_nonneg ((abs_nonneg _).trans (hJ s(u, v)))) hγ0
   have hent : ∀ j, ∑ y, siteEnt (pinWeight J' G S τ (obsField t u v g y)) (ξ' y) j ≤
       siteEnt w ξ j := fun j => by
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun y _ => ?_))
@@ -274,16 +274,16 @@ theorem controls_edge {J J' : Sym2 V → ℝ} {q l : ℝ} {u v : V}
     rw [hmass, ← Real.sqrt_mul (Finset.sum_nonneg fun σ _ => hξ σ)]
     exact Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (hent j)
       (Finset.sum_nonneg fun σ _ => hξ σ))
-  have step := dev_obs (S := S) (τ := τ) (g := g) t0 t1 huv h1 h2 (fun a b => (cov a b).1) ξ i
+  have step := dev_obs (S := S) (τ := τ) (g := g) t0 t1 huv h1 h2 ξ i
   rw [hγ] at step
-  have bound : ∀ y, |dev (ξ' y) (π' y) i| + γ * (scov (pinLaw J G S τ g) i u +
-      scov (pinLaw J G S τ g) i v) * (|dev (ξ' y) (π' y) u| + |dev (ξ' y) (π' y) v|) ≤
+  have bound : ∀ y, |dev (ξ' y) (π' y) i| + γ * (|scov (pinLaw J G S τ g) i u| +
+      |scov (pinLaw J G S τ g) i v|) * (|dev (ξ' y) (π' y) u| + |dev (ξ' y) (π' y) v|) ≤
         ∑ k, (U + A * U) i k * Y y k := fun y => by
-    have b1 : γ * (scov (pinLaw J G S τ g) i u + scov (pinLaw J G S τ g) i v) *
+    have b1 : γ * (|scov (pinLaw J G S τ g) i u| + |scov (pinLaw J G S τ g) i v|) *
         (|dev (ξ' y) (π' y) u| + |dev (ξ' y) (π' y) v|) ≤ ∑ j, A i j * |dev (ξ' y) (π' y) j| := by
       rw [hA, mat_apply G Sᶜ _ _ huv.ne fun j => |dev (ξ' y) (π' y) j|]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (add_le_add (cov i u).2 (cov i v).2) hγ0) (by positivity)
+        (add_le_add (cov i u) (cov i v)) hγ0) (by positivity)
     have b2 : ∑ j, A i j * |dev (ξ' y) (π' y) j| ≤ ∑ k, (A * U) i k * Y y k := by
       calc ∑ j, A i j * |dev (ξ' y) (π' y) j| ≤ ∑ j, A i j * ∑ k, U j k * Y y k :=
             Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hdev y j) (hA0 i j)

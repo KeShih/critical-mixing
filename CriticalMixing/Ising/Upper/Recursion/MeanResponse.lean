@@ -35,28 +35,49 @@ theorem tanh_betaC {Δ : ℕ} (h : 3 ≤ Δ) : Real.tanh (betaC Δ) = ((Δ : ℝ
     rw [this]; ring
   rw [e, Real.tanh_artanh ⟨by linarith, h2⟩]
 
+lemma artanh_negate (x : ℝ) : Real.artanh (-x) = -Real.artanh x := by
+  have h : (1 + -x) / (1 - -x) = ((1 + x) / (1 - x))⁻¹ := by
+    rw [← sub_eq_add_neg, sub_neg_eq_add, inv_div]
+  unfold Real.artanh
+  rw [h, Real.sqrt_inv, Real.log_inv]
+
+lemma tanh_signed [Interaction] (x : ℝ) :
+    Real.tanh (signJ * x) = signJ * Real.tanh x := by
+  rcases signJ_cases with h | h <;> simp [h, Real.tanh_neg]
+
+lemma tanh_signedBeta [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) :
+    Real.tanh (signedBeta Δ) = signJ * ((Δ : ℝ) - 1)⁻¹ := by
+  rw [signedBeta, tanh_signed, tanh_betaC hΔ]
+
+lemma abs_msg_sub [Interaction] (t x y : ℝ) :
+    |Real.artanh (signJ * t * x) - Real.artanh (signJ * t * y)| =
+    |Real.artanh (t * x) - Real.artanh (t * y)| := by
+  rcases signJ_cases with h | h
+  · simp [h]
+  · rw [h, neg_one_mul, neg_mul, neg_mul, artanh_negate, artanh_negate, neg_sub_neg, abs_sub_comm]
+
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {S : Finset V} {τ : V → Bool}
   {Δ : ℕ} {a : V → ℝ} {s : ℝ}
 
 /-- The scaled difference of the messages sent by a node. -/
-def msgDiff (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) (a : V → ℝ) (l : List V) : ℝ :=
-  ((Δ : ℝ) - 1) * |Real.artanh (((Δ : ℝ) - 1)⁻¹ * nodeMean (fun _ => betaC Δ) G S τ a l) -
-    Real.artanh (((Δ : ℝ) - 1)⁻¹ * nodeMean (fun _ => betaC Δ) G S τ 0 l)|
+def msgDiff [Interaction] (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) (a : V → ℝ) (l : List V) : ℝ :=
+  ((Δ : ℝ) - 1) * |Real.artanh (((Δ : ℝ) - 1)⁻¹ * nodeMean (fun _ => signedBeta Δ) G S τ a l) -
+    Real.artanh (((Δ : ℝ) - 1)⁻¹ * nodeMean (fun _ => signedBeta Δ) G S τ 0 l)|
 
 /-- The half-log-odds at a free node move by at most the field and the messages of the children. -/
-theorem abs_artanh_sub_le (hΔ : 3 ≤ Δ) (ha : ∀ i, |a i| ≤ s) {v : V} (hv : v ∉ S) (p : List V) :
-    |Real.artanh (nodeMean (fun _ => betaC Δ) G S τ a (v :: p)) -
-      Real.artanh (nodeMean (fun _ => betaC Δ) G S τ 0 (v :: p))| ≤
+theorem abs_artanh_sub_le [Interaction] (hΔ : 3 ≤ Δ) (ha : ∀ i, |a i| ≤ s) {v : V} (hv : v ∉ S) (p : List V) :
+    |Real.artanh (nodeMean (fun _ => signedBeta Δ) G S τ a (v :: p)) -
+      Real.artanh (nodeMean (fun _ => signedBeta Δ) G S τ 0 (v :: p))| ≤
       s + ((Δ : ℝ) - 1)⁻¹ * ∑ w ∈ children G (v :: p), msgDiff Δ G S τ a (w :: v :: p) := by
   have h3 : (3 : ℝ) ≤ Δ := by exact_mod_cast hΔ
   have h1 : (0 : ℝ) < Δ - 1 := by linarith
-  rw [artanh_nodeMean hv, artanh_nodeMean hv, tanh_betaC hΔ, Pi.zero_apply]
+  rw [artanh_nodeMean hv, artanh_nodeMean hv, tanh_signedBeta hΔ, Pi.zero_apply]
   rw [show ∀ x y z w : ℝ, x + y + z - (0 + y + w) = x + (z - w) by intros; ring,
     ← Finset.sum_sub_distrib]
   refine (abs_add_le _ _).trans (add_le_add (ha v) ((Finset.abs_sum_le_sum_abs _ _).trans ?_))
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun w _ => le_of_eq ?_
-  rw [msgDiff]; field_simp
+  rw [msgDiff, abs_msg_sub]; field_simp
 
 /-- The nonroot nodes of all recursions. -/
 def innerNodes (G : SimpleGraph V) : Finset (List V) :=
@@ -75,7 +96,7 @@ theorem mem_innerNodes {v w : V} {p : List V} :
     simp only [List.length_cons] at this; omega
 
 /-- Every message difference satisfies `D ^ 3 ≤ 16 s`. -/
-theorem msgDiff_cube_le (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hs : 0 ≤ s) (ha : ∀ i, |a i| ≤ s)
+theorem msgDiff_cube_le [Interaction] (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hs : 0 ≤ s) (ha : ∀ i, |a i| ≤ s)
     {l : List V} (hl : l ∈ innerNodes G) : msgDiff Δ G S τ a l ^ 3 ≤ 16 * s := by
   have h3 : (3 : ℝ) ≤ Δ := by exact_mod_cast hΔ
   have h1 : (0 : ℝ) < Δ - 1 := by linarith
@@ -115,8 +136,8 @@ theorem msgDiff_cube_le (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hs : 0 ≤ s
           List.isChain_cons_cons.2 ⟨h.1.symm, hc⟩⟩
       · rw [nsmul_eq_mul]; exact mul_le_mul_of_nonneg_right hk (h0 _)
     have h4 := cubic_contraction (d := (Δ : ℝ) - 1) (by linarith)
-      (abs_nodeMean_lt (J := fun _ => betaC Δ) (G := G) (τ := τ) (g := a) hw (v :: p))
-      (abs_nodeMean_lt (J := fun _ => betaC Δ) (G := G) (τ := τ) (g := 0) hw (v :: p))
+      (abs_nodeMean_lt (J := fun _ => signedBeta Δ) (G := G) (τ := τ) (g := a) hw (v :: p))
+      (abs_nodeMean_lt (J := fun _ => signedBeta Δ) (G := G) (τ := τ) (g := 0) hw (v :: p))
     have h5 := abs_artanh_sub_le (G := G) (τ := τ) hΔ ha hw (v :: p)
     have h6 : ((Δ : ℝ) - 1)⁻¹ * ∑ y ∈ children G (w :: v :: p),
         msgDiff Δ G S τ a (y :: w :: v :: p) ≤ D := by
@@ -125,7 +146,7 @@ theorem msgDiff_cube_le (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ) (hs : 0 ≤ s
     linarith
 
 /-- **The mean response**, the second bound of Lemma 2.1, with the constant `6`. -/
-theorem meanResponse : MeanResponse := by
+theorem meanResponse [Interaction] : MeanResponse := by
   refine ⟨6, by norm_num, fun V _ _ G Δ hΔ hG S τ a s ha i => ?_⟩
   have hs : 0 ≤ s := (abs_nonneg _).trans (ha i)
   have hr : 0 ≤ s ^ (1 / 3 : ℝ) := Real.rpow_nonneg hs _

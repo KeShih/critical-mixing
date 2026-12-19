@@ -1,4 +1,4 @@
-import CriticalMixing.Core.Interfaces
+import CriticalMixing.Ising.Sign
 import CriticalMixing.Shared.Paths
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
@@ -13,7 +13,7 @@ configuration `τ : V → Bool` to the pinned set `S` matters.
 
 | Paper | Lean |
 |---|---|
-| `t = 1 / (Δ - 1)`, `b = β_c(Δ)` | `1 / ((Δ : ℝ) - 1)`, `betaC Δ` |
+| `t = 1 / (Δ - 1)`, `b = ±β_c(Δ)` | `1 / ((Δ : ℝ) - 1)`, `signedBeta Δ` |
 | `π_a`, pins `(S, τ)`, field `a` | `critLaw Δ G S τ a` |
 | `μ_{J,g}`, edge couplings `J`, pins | `pinLaw J G S τ g` |
 | `ξ = ν(· | X_S = τ)` | `pinned S ν τ` |
@@ -64,8 +64,8 @@ def pinLaw (J : Sym2 V → ℝ) (G : SimpleGraph V) (S : Finset V) (τ : V → B
     (V → Bool) → ℝ := gibbs (pinWeight J G S τ a)
 
 /-- The critical Ising law with pins `τ` on `S` and fields `a`, which is `π_a` in the paper. -/
-def critLaw (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) (a : V → ℝ) :
-    (V → Bool) → ℝ := pinLaw (fun _ => betaC Δ) G S τ a
+def critLaw [Interaction] (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) (a : V → ℝ) :
+    (V → Bool) → ℝ := pinLaw (fun _ => signedBeta Δ) G S τ a
 
 /-- The mean of the spin at `i`. -/
 def smean (p : (V → Bool) → ℝ) (i : V) : ℝ := ∑ σ, p σ * spin (σ i)
@@ -88,7 +88,7 @@ def pinned (S : Finset V) (p : (V → Bool) → ℝ) (τ σ : V → Bool) : ℝ 
 
 /-- The mean discrepancy `ζ_i = ξ X_i - π X_i` for the pins `τ` on `S`. It vanishes for `i ∈ S`
 whenever `ν(X_S = τ_S) > 0`. -/
-def disc (Δ : ℕ) (G : SimpleGraph V) (ν : (V → Bool) → ℝ) (S : Finset V) (τ : V → Bool) (i : V) :
+def disc [Interaction] (Δ : ℕ) (G : SimpleGraph V) (ν : (V → Bool) → ℝ) (S : Finset V) (τ : V → Bool) (i : V) :
     ℝ := smean (pinned S ν τ) i - smean (critLaw Δ G S τ 0) i
 
 /-- The probability of the pinned set `S` when each site is pinned independently with

@@ -87,7 +87,7 @@ theorem pinLaw_pos (h : Agree S σ τ) : 0 < pinLaw J G S τ a σ :=
 theorem pinLaw_eq_zero (h : ¬ Agree S σ τ) : pinLaw J G S τ a σ = 0 := by
   simp [pinLaw, gibbs, pinWeight, h]
 
-theorem critLaw_isLaw {Δ : ℕ} : IsLaw (critLaw Δ G S τ a) := pinLaw_isLaw
+theorem critLaw_isLaw [Interaction] {Δ : ℕ} : IsLaw (critLaw Δ G S τ a) := pinLaw_isLaw
 
 theorem isingWeight_eq (β : ℝ) (G : SimpleGraph V) (σ : V → Bool) :
     isingWeight β G σ = Real.exp (energy (fun _ => β) G σ) := by

@@ -9,7 +9,7 @@ current vertex is the head, so the nonroot nodes of a path `l` are the lists `l.
 
 * `cov_div_var_eq_sum_paths`: `Cov(X_u, X_v) / Var(X_u)` is the sum of `pathProd` over the simple paths
   between `u` and `v` in the free set.
-* `sum_cov_div_var`: the sum over `v`.
+* `sum_abs_cov_div_var` bounds the absolute row sum by the sum of absolute path weights.
 * `pathProd_const`: for a constant coupling, `pathProd l = t ^ |l| ∏ φ(M)` over the nonroot nodes.
 -/
 
@@ -136,12 +136,16 @@ theorem cov_div_var_eq_sum_paths {u : V} (hu : u ∉ S) (v : V) :
   simp
 
 /-- The derivative formula, summed over the endpoint. -/
-theorem sum_cov_div_var {u : V} (hu : u ∉ S) :
-    ∑ v, scov (pinLaw J G S τ g) u v / svar (pinLaw J G S τ g) u =
-      ∑ j ∈ range (Fintype.card V), ∑ l ∈ nodesIn G Sᶜ u j, pathProd J G S τ g l := by
+theorem sum_abs_cov_div_var {u : V} (hu : u ∉ S) :
+    ∑ v, |scov (pinLaw J G S τ g) u v / svar (pinLaw J G S τ g) u| ≤
+      ∑ j ∈ range (Fintype.card V), ∑ l ∈ nodesIn G Sᶜ u j, |pathProd J G S τ g l| := by
   simp_rw [cov_div_var_eq_sum_paths hu]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun j _ => sum_pathsIn u j _
+  calc _ ≤ ∑ v, ∑ j ∈ range (Fintype.card V), ∑ l ∈ pathsIn G Sᶜ v u j, |pathProd J G S τ g l| := by
+          exact Finset.sum_le_sum fun v _ => (Finset.abs_sum_le_sum_abs _ _).trans
+            (Finset.sum_le_sum fun j _ => Finset.abs_sum_le_sum_abs _ _)
+    _ = _ := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun j _ => sum_pathsIn u j (fun l => |pathProd J G S τ g l|)
 
 /-! ### Bounds for the factors -/
 
@@ -161,25 +165,25 @@ theorem tanh_le_tanh' {a b : ℝ} (h : a ≤ b) : Real.tanh a ≤ Real.tanh b :=
 theorem tanh_nonneg' {a : ℝ} (h : 0 ≤ a) : 0 ≤ Real.tanh a := by
   simpa using tanh_le_tanh' h
 
-/-- For couplings in `[0, q]` the product of the factors is between zero and `(tanh q) ^ |l|`. -/
-theorem pathProd_mem {q : ℝ} (hJ : ∀ e, 0 ≤ J e ∧ J e ≤ q) (l : List V) :
-    0 ≤ pathProd J G S τ g l ∧ pathProd J G S τ g l ≤ Real.tanh q ^ (l.length - 1) := by
+/-- Take absolute values along each path before summing over paths. -/
+theorem abs_pathProd_le {q : ℝ} (hJ : ∀ e, |J e| ≤ q) (l : List V) :
+    |pathProd J G S τ g l| ≤ Real.tanh q ^ (l.length - 1) := by
   induction l with
   | nil => simp [pathProd]
   | cons w p ih =>
     cases p with
     | nil => simp [pathProd]
     | cons v p =>
-      have h1 := tanh_nonneg' (hJ s(v, w)).1
-      have h2 := tanh_le_tanh' (hJ s(v, w)).2
+      have h2 : |Real.tanh (J s(v, w))| ≤ Real.tanh q := by
+        obtain ⟨hlo, hhi⟩ := abs_le.mp (hJ s(v, w))
+        exact abs_le.mpr ⟨by simpa only [Real.tanh_neg] using tanh_le_tanh' hlo, tanh_le_tanh' hhi⟩
       have h3 := phi_mem (Real.abs_tanh_lt_one (J s(v, w)))
         (abs_nodeMean_le (J := J) (G := G) (S := S) (τ := τ) (g := g) (w :: v :: p))
-      have h4 : 0 ≤ nodeWeight J G S τ g (w :: v :: p) := mul_nonneg h1 h3.1
-      have h5 : nodeWeight J G S τ g (w :: v :: p) ≤ Real.tanh q :=
-        (mul_le_of_le_one_right h1 h3.2).trans h2
-      refine ⟨mul_nonneg h4 ih.1, ?_⟩
-      rw [pathProd, show (w :: v :: p).length - 1 = (v :: p).length - 1 + 1 by simp, pow_succ']
-      exact mul_le_mul h5 ih.2 ih.1 (h1.trans h2)
+      have h5 : |nodeWeight J G S τ g (w :: v :: p)| ≤ Real.tanh q := by
+        rw [nodeWeight, abs_mul, abs_of_nonneg h3.1]
+        exact (mul_le_of_le_one_right (abs_nonneg _) h3.2).trans h2
+      rw [pathProd, abs_mul, show (w :: v :: p).length - 1 = (v :: p).length - 1 + 1 by simp, pow_succ']
+      exact mul_le_mul h5 ih (abs_nonneg _) ((abs_nonneg _).trans h2)
 
 /-- For a constant coupling, the product over the nonroot nodes `l.drop i` of the path. -/
 theorem pathProd_const (b : ℝ) (l : List V) :

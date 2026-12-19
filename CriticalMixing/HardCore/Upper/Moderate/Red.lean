@@ -43,7 +43,7 @@ lemma Sz.cand_eq (h : Sz G d t) {F F' : Finset V} {Q : St V} (hQ : Nontop G Q)
     cand G d t F Q = cand G d t F' Q :=
   (h.regular hQ h1).cand_eq_univ.trans (h.regular hQ h2).cand_eq_univ.symm
 
-lemma wS_nonneg (h0 : 0 ≤ del t) (h1 : del t ≤ 1) (s : Bool) : 0 ≤ wS d t s := by
+lemma wS_nonneg (_h0 : 0 ≤ del t) (h1 : del t ≤ 1) (s : Bool) : 0 ≤ wS d t s := by
   unfold wS aa
   have : 0 ≤ 1 - del t := by linarith
   positivity

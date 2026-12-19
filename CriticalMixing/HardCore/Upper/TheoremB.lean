@@ -110,9 +110,26 @@ theorem half_le {H N C c₀ : ℝ} (hH : 0 ≤ H) (hN : 1 ≤ N) (hC : 0 < C) (h
     _ = C * c₀ * (2 * H) := by rw [Real.mul_self_sqrt hH]; ring
     _ ≤ H / 2 := by nlinarith
 
-/-- **Theorem B from Proposition 3.2**, for vertex-dependent activities. -/
-theorem generalDissipation_of (h0 : EntropyCurve) (h4 : RoughDecay) (h5 : SharpDecay)
-    (h6 : FixedTimeEntropy) : GeneralDissipation := by
+def InitialDecay (B : ℝ → ℝ → ℝ) : Prop :=
+  ∃ C T : ℝ, 0 < C ∧ 0 < T ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ)
+    (lam : V → ℝ) (ν : (V → Bool) → ℝ), Sys G d lam 1 → SubLaw (hcW G lam) ν →
+    ∀ t D : ℝ, 0 < t → t ≤ T → HasDerivAt (FF G lam ν) D t →
+      -D ≤ C * B (NN V d) (FF G lam ν t)
+
+def DissipationAt (R : ℝ → ℝ → ℝ) : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ)
+    (lam : V → ℝ) (ν : (V → Bool) → ℝ), Sys G d lam 1 → SubLaw (hcW G lam) ν →
+      c * kl ν (hc G lam) * R (NN V d) (kl ν (hc G lam)) ≤ diss (hcW G lam) ν
+
+/-- The same integrating factor applies to each initial derivative estimate.
+The function R is the pin density scale at which half the entropy remains. -/
+theorem dissipationAt_of {B R : ℝ → ℝ → ℝ}
+    (hB : ∀ N, 1 ≤ N → ∀ x y, 0 ≤ x → x ≤ y → B N x ≤ B N y)
+    (hR : ∀ N H, 1 ≤ N → 0 < H → 0 < R N H ∧ R N H ≤ 1)
+    (hhalf : ∀ N H C c : ℝ, 1 ≤ N → 0 < H → 0 < C → 0 < c → 4 * C * c ≤ 1 →
+      C * B N H * (c * R N H) ≤ H / 2)
+    (h0 : EntropyCurve) (h4 : InitialDecay B) (h5 : SharpDecay) (h6 : FixedTimeEntropy) :
+    DissipationAt R := by
   obtain ⟨_, T₀, _, hT₀, hT₀4, h0⟩ := h0
   obtain ⟨C₁, T₁, hC₁, hT₁, h4⟩ := h4
   obtain ⟨C₂, T₂, hC₂, hT₂, h5⟩ := h5
@@ -156,20 +173,21 @@ theorem generalDissipation_of (h0 : EntropyCurve) (h4 : RoughDecay) (h5 : SharpD
     nonneg_of_mul_nonneg_right ((hnn T hT.le hTT₀).trans h6) hC₃
   rcases hH.eq_or_lt with hH0 | hHpos
   · rw [← hH0, mul_zero, zero_mul]; exact hdiss
-  set x := min 1 √(H / N)
-  have hx0 : 0 < x := lt_min one_pos (Real.sqrt_pos.2 (by positivity))
+  set x := R N H
+  obtain ⟨hx0,hx1⟩ := hR N H hN hHpos
   set s := c₀ * x
   have hs0 : 0 < s := mul_pos hc₀ hx0
-  have hsT : s ≤ T := (mul_le_of_le_one_right hc₀.le (min_le_left _ _)).trans (min_le_left _ _)
-  have hloss : F 0 - F s ≤ C₁ * (H + √(N * H)) * s := by
+  have hsT : s ≤ T := (mul_le_of_le_one_right hc₀.le hx1).trans (min_le_left _ _)
+  have hloss : F 0 - F s ≤ C₁ * B N H * s := by
     refine loss_le hs0.le (hcont.mono (Set.Icc_subset_Icc_right (hsT.trans hTT₀))) ?_
     intro t a b
     have hb : t ≤ T := b.le.trans hsT
     obtain ⟨D, hD, _⟩ := hder.2 t a (hb.trans hTT₀)
     have hFt := hle t a.le (hb.trans hTT₀)
-    exact ⟨D, hD, (h4 t D a (hb.trans hTT₁) hD).trans (by gcongr)⟩
+    exact ⟨D, hD, (h4 t D a (hb.trans hTT₁) hD).trans
+      (mul_le_mul_of_nonneg_left (hB N hN _ H (hnn t a.le (hb.trans hTT₀)) hFt) hC₁.le)⟩
   have hhalf : H / 2 ≤ F s := by
-    have := half_le hH hN hC₁ hc₀ hc₀C
+    have : C₁ * B N H * s ≤ H / 2 := hhalf N H C₁ c₀ hN hHpos hC₁ hc₀ hc₀C
     rw [hF0] at hloss
     linarith
   have hmul := mul_curve_le hC₂.le hs0 hsT (by linarith) (hnn s hs0.le (hsT.trans hTT₀))
@@ -182,6 +200,20 @@ theorem generalDissipation_of (h0 : EntropyCurve) (h4 : RoughDecay) (h5 : SharpD
       s * (H / 2) / (T * C₃ * Real.exp C₂) := by simp only [s]; field_simp
   rw [e, div_le_iff₀ (by positivity)]
   linarith
+
+/-- Nonlinear entropy dissipation for vertex-dependent activities. -/
+theorem generalDissipation_of (h0 : EntropyCurve) (h4 : RoughDecay) (h5 : SharpDecay)
+    (h6 : FixedTimeEntropy) : GeneralDissipation := by
+  refine dissipationAt_of (B := fun N H => H + √(N * H)) (R := fun N H => min 1 √(H / N))
+    ?_ ?_ ?_ h0 h4 h5 h6
+  · intro N hN x y hx hxy
+    have : 0 ≤ N := by linarith
+    gcongr
+  · intro N H hN hH
+    have : 0 < N := by linarith
+    exact ⟨lt_min one_pos (Real.sqrt_pos.2 (by positivity)), min_le_left _ _⟩
+  · intro N H C c hN hH hC hc hcC
+    exact half_le hH.le hN hC hc hcC
 
 theorem lambdaC_succ (d : ℕ) : lambdaC (d + 1) = lamC d := by
   simp only [lambdaC, lamC, Nat.add_sub_cancel]

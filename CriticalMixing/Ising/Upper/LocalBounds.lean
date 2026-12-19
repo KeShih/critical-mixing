@@ -56,32 +56,33 @@ theorem abs_bond (σ : V → Bool) (e : Sym2 V) : |bond σ e| = 1 := by
   | _ u v => simp [bond, abs_mul, abs_spin]
 
 open scoped Classical in
-theorem abs_energy_le (G : SimpleGraph V) {Δ : ℕ} (hG : G.maxDegree ≤ Δ) {b : ℝ} (hb : 0 ≤ b)
-    (σ : V → Bool) : |energy (fun _ => b) G σ| ≤ b * (Fintype.card V * Δ / 2) := by
-  have h1 : |energy (fun _ => b) G σ| ≤ b * G.edgeFinset.card := by
+theorem abs_energy_le (G : SimpleGraph V) {Δ : ℕ} (hG : G.maxDegree ≤ Δ) (b : ℝ)
+    (σ : V → Bool) : |energy (fun _ => b) G σ| ≤ |b| * (Fintype.card V * Δ / 2) := by
+  have h1 : |energy (fun _ => b) G σ| ≤ |b| * G.edgeFinset.card := by
     unfold energy
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    simp_rw [abs_mul, abs_bond, abs_of_nonneg hb, mul_one]
+    simp_rw [abs_mul, abs_bond, mul_one]
     rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
   have h2 : 2 * G.edgeFinset.card ≤ Fintype.card V * Δ := by
     rw [← G.sum_degrees_eq_twice_card_edges]
     refine (Finset.sum_le_card_nsmul _ _ Δ fun v _ => (G.degree_le_maxDegree v).trans hG).trans ?_
     simp
   have h3 : (2 : ℝ) * G.edgeFinset.card ≤ Fintype.card V * Δ := by exact_mod_cast h2
-  refine h1.trans (mul_le_mul_of_nonneg_left (by linarith) hb)
+  refine h1.trans (mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg b))
 
 open scoped Classical in
-/-- Flipping one spin changes the energy by at most `2 b Δ`. -/
-theorem energy_flip_le (G : SimpleGraph V) {Δ : ℕ} (hG : G.maxDegree ≤ Δ) {b : ℝ} (hb : 0 ≤ b)
+/-- Flipping one spin changes the energy by at most `2 |b| Δ`. -/
+theorem energy_flip_le (G : SimpleGraph V) {Δ : ℕ} (hG : G.maxDegree ≤ Δ) (b : ℝ)
     {σ σ' : V → Bool} {i : V} (h : ∀ v, v ≠ i → σ' v = σ v) :
-    energy (fun _ => b) G σ ≤ energy (fun _ => b) G σ' + 2 * (Δ * b) := by
+    energy (fun _ => b) G σ ≤ energy (fun _ => b) G σ' + 2 * (Δ * |b|) := by
   have h1 : ∀ e ∈ G.edgeFinset, b * bond σ e - b * bond σ' e ≤
-      if e ∈ G.incidenceFinset i then 2 * b else 0 := by
+      if e ∈ G.incidenceFinset i then 2 * |b| else 0 := by
     intro e he
     split_ifs with hi
-    · have a1 := (abs_le.1 (abs_bond σ e).le).2
-      have a2 := (abs_le.1 (abs_bond σ' e).le).1
-      nlinarith
+    · have a1 := le_abs_self (b * bond σ e)
+      have a2 := neg_le_abs (b * bond σ' e)
+      rw [abs_mul, abs_bond, mul_one] at a1 a2
+      linarith
     · have : bond σ e = bond σ' e := by
         induction e with
         | _ u v =>
@@ -98,7 +99,7 @@ theorem energy_flip_le (G : SimpleGraph V) {Δ : ℕ} (hG : G.maxDegree ≤ Δ) 
       rw [← G.card_incidenceFinset_eq_degree i]
       exact Finset.card_le_card fun e he => (Finset.mem_filter.1 he).2
     exact_mod_cast this.trans ((G.degree_le_maxDegree i).trans hG)
-  have h4 := mul_le_mul_of_nonneg_right h3 (by linarith : 0 ≤ 2 * b)
+  have h4 := mul_le_mul_of_nonneg_right h3 (by positivity : 0 ≤ 2 * |b|)
   unfold energy
   linarith
 
@@ -120,12 +121,12 @@ theorem flip_flip (i : V) : Function.Involutive (flip i) := fun σ => by
   · simp [flip_ne h]
 
 open scoped Classical in
-theorem critLaw_flip_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
+theorem critLaw_flip_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
     {S : Finset V} {i : V} (hi : i ∉ S) (τ σ : V → Bool) :
     critLaw Δ G S τ 0 σ ≤ 27 * critLaw Δ G S τ 0 (flip i σ) := by
-  have hZ : (0 : ℝ) < ∑ σ, pinWeight (fun _ => betaC Δ) G S τ 0 σ := sum_pinWeight_pos
-  suffices pinWeight (fun _ => betaC Δ) G S τ 0 σ ≤
-      27 * pinWeight (fun _ => betaC Δ) G S τ 0 (flip i σ) by
+  have hZ : (0 : ℝ) < ∑ σ, pinWeight (fun _ => signedBeta Δ) G S τ 0 σ := sum_pinWeight_pos
+  suffices pinWeight (fun _ => signedBeta Δ) G S τ 0 σ ≤
+      27 * pinWeight (fun _ => signedBeta Δ) G S τ 0 (flip i σ) by
     unfold critLaw pinLaw gibbs
     rw [mul_div_assoc']
     exact div_le_div_of_nonneg_right this hZ.le
@@ -135,18 +136,19 @@ theorem critLaw_flip_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.
     unfold pinWeight
     rw [if_pos h, if_pos h']
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-    have h1 := energy_flip_le G hG (betaC_nonneg hΔ) (σ := σ) (σ' := flip i σ)
+    have h1 := energy_flip_le G hG (signedBeta Δ) (σ := σ) (σ' := flip i σ)
       fun v hv => flip_ne hv σ
-    calc Real.exp (energy (fun _ => betaC Δ) G σ)
-        ≤ Real.exp (Real.log 27 + energy (fun _ => betaC Δ) G (flip i σ)) :=
+    rw [abs_signedBeta, abs_of_nonneg (betaC_nonneg hΔ)] at h1
+    calc Real.exp (energy (fun _ => signedBeta Δ) G σ)
+        ≤ Real.exp (Real.log 27 + energy (fun _ => signedBeta Δ) G (flip i σ)) :=
           Real.exp_le_exp.2 (by linarith [deg_mul_betaC_le hΔ])
       _ = _ := by rw [Real.exp_add, Real.exp_log (by norm_num)]
-  · have := pinWeight_nonneg (J := fun _ => betaC Δ) (G := G) (S := S) (τ := τ) (a := 0) (flip i σ)
+  · have := pinWeight_nonneg (J := fun _ => signedBeta Δ) (G := G) (S := S) (τ := τ) (a := 0) (flip i σ)
     conv_lhs => unfold pinWeight
     rw [if_neg h]; linarith
 
 open scoped Classical in
-theorem abs_smean_critLaw_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
+theorem abs_smean_critLaw_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
     {S : Finset V} {i : V} (hi : i ∉ S) (τ : V → Bool) :
     |smean (critLaw Δ G S τ 0) i| ≤ 13 / 14 := by
   set p := critLaw Δ G S τ 0 with hp
@@ -176,7 +178,7 @@ theorem abs_smean_critLaw_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG
 
 open scoped Classical in
 /-- Every free spin has variance at least `1 / 8` when there is no field. -/
-theorem svar_critLaw_ge {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
+theorem svar_critLaw_ge [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
     {S : Finset V} {i : V} (hi : i ∉ S) (τ : V → Bool) :
     1 / 8 ≤ 1 - smean (critLaw Δ G S τ 0) i ^ 2 := by
   have h := abs_le.1 (abs_smean_critLaw_le hΔ hG hi τ)
@@ -184,13 +186,14 @@ theorem svar_critLaw_ge {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.
 
 open scoped Classical in
 /-- The relative entropy with respect to the critical Ising law is at most linear. -/
-theorem kl_ising_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
+theorem kl_ising_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
     {ν : (V → Bool) → ℝ} (hν : IsLaw ν) :
-    kl ν (gibbs (isingWeight (betaC Δ) G)) ≤ 3 * Fintype.card V := by
+    kl ν (gibbs (isingWeight (signedBeta Δ) G)) ≤ 3 * Fintype.card V := by
   set n : ℝ := (Fintype.card V : ℝ) with hn
   have hn0 : 0 ≤ n := by positivity
   have hb := betaC_nonneg hΔ
-  have hE := abs_energy_le G hG hb
+  have hE := abs_energy_le G hG (signedBeta Δ)
+  rw [abs_signedBeta, abs_of_nonneg hb] at hE
   have hlog27 : Real.log 27 ≤ 4 := by
     rw [Real.log_le_iff_le_exp (by norm_num)]
     have := Real.exp_one_gt_d9
@@ -201,8 +204,8 @@ theorem kl_ising_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxD
   have hB : betaC Δ * (n * Δ / 2) ≤ n := by
     have := mul_le_mul_of_nonneg_left ((deg_mul_betaC_le hΔ).trans hlog27) hn0
     nlinarith
-  have hZ : ∑ σ : V → Bool, isingWeight (betaC Δ) G σ ≤ Real.exp (2 * n) := by
-    calc ∑ σ : V → Bool, isingWeight (betaC Δ) G σ ≤ ∑ _σ : V → Bool, Real.exp n := by
+  have hZ : ∑ σ : V → Bool, isingWeight (signedBeta Δ) G σ ≤ Real.exp (2 * n) := by
+    calc ∑ σ : V → Bool, isingWeight (signedBeta Δ) G σ ≤ ∑ _σ : V → Bool, Real.exp n := by
           refine Finset.sum_le_sum fun σ _ => ?_
           rw [isingWeight_eq]
           exact Real.exp_le_exp.2 ((le_abs_self _).trans ((hE σ).trans hB))
@@ -213,16 +216,16 @@ theorem kl_ising_le {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxD
           simp
       _ ≤ Real.exp n * Real.exp n := by gcongr; nlinarith
       _ = Real.exp (2 * n) := by rw [← Real.exp_add]; ring_nf
-  have hμ : ∀ σ, -(3 * n) ≤ Real.log (gibbs (isingWeight (betaC Δ) G) σ) := by
+  have hμ : ∀ σ, -(3 * n) ≤ Real.log (gibbs (isingWeight (signedBeta Δ) G) σ) := by
     intro σ
-    have hZ0 : 0 < ∑ σ : V → Bool, isingWeight (betaC Δ) G σ :=
+    have hZ0 : 0 < ∑ σ : V → Bool, isingWeight (signedBeta Δ) G σ :=
       Finset.sum_pos (fun σ _ => isingWeight_pos _ G σ) univ_nonempty
     rw [gibbs, Real.log_div (isingWeight_pos _ G σ).ne' hZ0.ne', isingWeight_eq, Real.log_exp]
     have h1 := (Real.log_le_log hZ0 hZ).trans_eq (Real.log_exp _)
     have h2 := (abs_le.1 ((hE σ).trans hB)).1
     linarith
   unfold kl
-  calc ∑ σ, ν σ * Real.log (ν σ / gibbs (isingWeight (betaC Δ) G) σ)
+  calc ∑ σ, ν σ * Real.log (ν σ / gibbs (isingWeight (signedBeta Δ) G) σ)
       ≤ ∑ σ, ν σ * (3 * n) := by
         refine Finset.sum_le_sum fun σ _ => ?_
         rcases (hν.nonneg σ).eq_or_lt with h0 | h0

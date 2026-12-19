@@ -255,7 +255,7 @@ theorem tilt_pinLaw (J : Sym2 V → ℝ) (G : SimpleGraph V) (S : Finset V) (τ 
   rw [← Finset.sum_div, pinLaw, gibbs]
   field_simp
 
-theorem tilt_critLaw (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) (a : V → ℝ)
+theorem tilt_critLaw [Interaction] (Δ : ℕ) (G : SimpleGraph V) (S : Finset V) (τ : V → Bool) (a : V → ℝ)
     (u : ℝ) : tilt (critLaw Δ G S τ 0) (lin a) u = critLaw Δ G S τ fun i => u * a i := by
   unfold critLaw; rw [tilt_pinLaw]; simp
 

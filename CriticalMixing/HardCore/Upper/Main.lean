@@ -25,8 +25,8 @@ noncomputable section
 
 namespace CriticalMixing.HardCoreUpper
 
-/-- **Theorem B of the hard-core paper** with the rate `min 1 √(H / N)`. -/
-theorem hardCoreDissipationWeak : HardCoreDissipationWeak := by
+/-- The three estimates on the entropy curve, common to both dissipation bounds. -/
+theorem entropyEstimates : RoughDecay ∧ SharpDecay ∧ FixedTimeEntropy := by
   have hwalk : WalkContraction := walkContraction weitzRecursion squaredContraction
   have hsub : SubcriticalInfluence := subcriticalInfluence weitzRecursion squaredContraction
   have hinf : InfluenceBound := influenceBound_unconditional
@@ -44,9 +44,16 @@ theorem hardCoreDissipationWeak : HardCoreDissipationWeak := by
     badRowCost (blockTests hmod hhigh) (secondRoundMean h56 posteriorBridge hinf hsub marginalBounds)
       (occupationDeficit nonlinearTilt marginalBounds) h56 staticWalkSums posteriorBridge hlarge hinf
       hsub marginalBounds
-  exact hardCoreDissipationWeak_of_interfaces marginalBounds hinf h51
-    (roughDecay h51 entropyCurve posteriorBridge)
-    (fixedTimeEntropy h53 posteriorBridge dataProcessing)
-    (leadingConstant weitzRecursion squaredContraction) h74
+  exact ⟨roughDecay h51 entropyCurve posteriorBridge,
+    sharpDecay_of (leadingConstant weitzRecursion squaredContraction) h74 h51 hinf marginalBounds,
+    fixedTimeEntropy h53 posteriorBridge dataProcessing⟩
+
+/-- The nonlinear estimate allows site-dependent activities. -/
+theorem generalDissipation : GeneralDissipation :=
+  generalDissipation_of entropyCurve entropyEstimates.1 entropyEstimates.2.1 entropyEstimates.2.2
+
+/-- Entropy dissipation in the range needed for the mixing bound. -/
+theorem hardCoreDissipationWeak : HardCoreDissipationWeak :=
+  hardCoreDissipationWeak_of generalDissipation
 
 end CriticalMixing.HardCoreUpper

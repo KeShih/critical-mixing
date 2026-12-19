@@ -123,7 +123,7 @@ variable {Δ : ℕ} {G : SimpleGraph V} {S I : Finset V} {τ : V → Bool} {ξ :
   {ρ α C C₁ : ℝ}
 
 /-- The dual bound for a small tilt supported on the good sites. -/
-theorem dual_quad (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hα : α ≤ 1 / 3) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁)
+theorem dual_quad [Interaction] (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hα : α ≤ 1 / 3) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁)
     (hξ : IsLaw ξ) (hsupp : ∀ σ, ¬ Agree S σ τ → ξ σ = 0)
     (hv : ∀ i ∈ I, 1 / 8 ≤ 1 - smean (critLaw Δ G S τ 0) i ^ 2)
     (hmean : ∀ (a : V → ℝ) (s : ℝ), (∀ i, |a i| ≤ s) → ∀ i,
@@ -192,7 +192,7 @@ theorem dual_quad (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hα : α ≤ 1 / 3) (hC : 0 
   linarith
 
 /-- The total divergence at the good sites, for fixed pins at low density. -/
-theorem sum_klB_low (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hα0 : 0 < α) (hα : α ≤ 1 / 3) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁)
+theorem sum_klB_low [Interaction] (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hα0 : 0 < α) (hα : α ≤ 1 / 3) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁)
     (hξ : IsLaw ξ) (hsupp : ∀ σ, ¬ Agree S σ τ → ξ σ = 0)
     (hv : ∀ i ∈ I, 1 / 8 ≤ 1 - smean (critLaw Δ G S τ 0) i ^ 2)
     (htail : ∀ ε : ℝ, 0 < ε → ∑ i with ε < |smean ξ i - smean (critLaw Δ G S τ 0) i|,

@@ -1,4 +1,4 @@
-import CriticalMixing.Ising.Upper.Influence.Message
+import CriticalMixing.Ising.Upper.Influence.SinglePin
 
 /-!
 # The local factor `G_x(S)` (Step 1)
@@ -116,23 +116,27 @@ theorem Gf_sens (hd : 2 ≤ d) (S S' : Finset V) (x : List V) :
 /-- **One pin**, for the local factor. -/
 theorem Gf_single (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hr : 0 ≤ r) {l : ℕ} (h1 : 1 ≤ l)
     (hl : l ≤ D) {x t : List V} {z : V} (hx : IsNode G x) (h2 : 2 ≤ x.length)
-    (hy : z :: t ∈ desc G l x) {e : ℝ} (he0 : 0 ≤ e) (he : 32 ≤ e ^ 2 * D) :
+    (hcl : Clean d G l x) (hy : z :: t ∈ desc G l x) {e : ℝ} (he0 : 0 ≤ e) (he : 32 ≤ e ^ 2 * D) :
     Gf G d r D {z} x ≤ phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ l) +
-      4 * (e + (Real.artanh (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x + r * (D + 1))) := by
+      4 * (e + (Real.artanh (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x + r * (D + 1)) +
+        4 * d ^ l * acc G (d : ℝ)⁻¹ (l + D + 1) (defi d G) x) := by
   obtain ⟨-, hb0, hb⟩ := inv_bounds hd
   have hp0 : 0 ≤ ((d : ℝ)⁻¹) ^ l := by positivity
   have hphi : 0 ≤ phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ l) := phi_nonneg hb0.le hb
     (by rw [abs_of_nonneg hp0]; exact pow_le_one₀ hb0.le (by linarith))
   have h3 := mul_nonneg (artanh_inv_nonneg hd) (acc_defi_nonneg hG (D + 1) hx h2)
   have h4 : 0 ≤ r * ((D : ℝ) + 1) := by positivity
+  have h5 := mul_nonneg (by positivity : 0 ≤ 4 * (d : ℝ) ^ l)
+    (acc_defi_nonneg hG (l + D + 1) hx h2)
   have hR : 0 ≤ phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ l) +
-      4 * (e + (Real.artanh (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x + r * (D + 1))) := by
+      4 * (e + (Real.artanh (d : ℝ)⁻¹ * acc G (d : ℝ)⁻¹ (D + 1) (defi d G) x + r * (D + 1)) +
+        4 * d ^ l * acc G (d : ℝ)⁻¹ (l + D + 1) (defi d G) x) := by
     linarith
-  match x, hx, h2, hy, hR with
-  | a :: s, hx, h2, hy, hR =>
+  match x, hx, h2, hcl, hy, hR with
+  | a :: s, hx, h2, hcl, hy, hR =>
     by_cases h : a ∈ ({z} : Finset V)
     · rw [Gf_of_mem h]; exact hR
     · rw [Gf_of_notMem h]
-      exact Real.iSup_le (fun c => phi_top_single hd hG hr c.2 h1 hl hx h2 hy he0 he) hR
+      exact Real.iSup_le (fun c => phi_top_single hd hG hr c.2 h1 hl hx h2 hcl hy he0 he) hR
 
 end CriticalMixing.IsingUpper.Influence

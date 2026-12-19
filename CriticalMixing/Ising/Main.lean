@@ -1,31 +1,26 @@
-import CriticalMixing.Core.IsingReduction
-import CriticalMixing.Ising.Lower.Main
-import CriticalMixing.Ising.Upper.Cost.Main
-import CriticalMixing.Ising.Upper.Influence.Main
-import CriticalMixing.Ising.Upper.Recursion.MeanResponse
-import CriticalMixing.Ising.Upper.Reduction
-import CriticalMixing.Ising.Upper.Response
-import CriticalMixing.Shared.CompareResponse
+import CriticalMixing.Ising.Dense.Lower
+import CriticalMixing.Ising.Dense.Upper
 
-/-!
-# The critical Ising model
-
-`isingMixing` is the final theorem: on `n`-vertex graphs of maximum degree `Δ ≥ 3`, the worst-case mixing
-time of the critical Ising model is `Θ(n^{3/2})` with absolute constants.
--/
+/-! # Optimal mixing for both signs of the zero-field Ising model -/
 
 namespace CriticalMixing
+open scoped Classical ENNReal
 
-open IsingUpper
-
-/-- Lemma 2.1 of the Ising paper, in the form used by the reduction. -/
-theorem marginalMeans : MarginalMeans := marginalMeans_of meanResponse Shared.cubicResponse
-
-/-- **Entropy dissipation for the critical Ising model.** -/
-theorem isingDissipation : IsingDissipation :=
-  isingDissipation_of marginalMeans discrepancyCost influenceAfterPinning
-
-/-- **Optimal mixing of the critical Ising model.** -/
+/-- Ferromagnetic mixing in the inverse temperature parametrization. -/
 theorem isingMixing : IsingMixing := isingMixing_of isingDissipation isingSlow
+
+/-- Ferromagnetic mixing in the edge activity parametrization. -/
+theorem ferroIsingMixing : FerromagneticIsingMixing := by
+  obtain ⟨c, C, hc, hC, h⟩ := isingMixing
+  refine ⟨c, C, hc, hC, fun n Δ hΔ hn => ?_⟩
+  simpa only [worstMix, Ising.tmix_ferro hΔ] using h n Δ hΔ hn
+
+/-- The worst-case order for the reciprocal critical activity, including dense graphs. -/
+theorem antiIsingMixing : AntiferromagneticIsingMixing := by
+  obtain ⟨C, hC, h⟩ := IsingDense.sharp_upper
+  refine ⟨1 / 8192, C, by norm_num, hC, fun n Δ hΔ hn => ⟨?_, ?_⟩⟩
+  · obtain ⟨G, hG, _, hslow⟩ := antiOptimalLower hΔ hn
+    exact hslow.trans (tmix_le_worstMix (isingPoly (antiC Δ)) hG)
+  · exact iSup₂_le fun G hG => h n Δ hΔ hn G hG.le
 
 end CriticalMixing

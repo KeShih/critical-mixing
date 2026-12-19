@@ -110,7 +110,7 @@ lemma quad_linear {s a : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a) :
     linarith
 
 /-- The quartic exponent dominates a linear one. -/
-lemma quartic_linear {s : ℝ} (hs : 0 ≤ s) : s - 1 ≤ s ^ 4 := by
+lemma quartic_linear {s : ℝ} (_hs : 0 ≤ s) : s - 1 ≤ s ^ 4 := by
   rcases le_total s 1 with h | h
   · have : 0 ≤ s ^ 4 := by positivity
     linarith

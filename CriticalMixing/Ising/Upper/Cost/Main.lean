@@ -56,17 +56,17 @@ theorem procF_nonneg (G : SimpleGraph V) {d : ℝ} (hd : 2 ≤ d) (N : ℕ) (F :
     Step.mat_nonneg G _ (steps_nonneg hd le_rfl p hp).1 (steps_nonneg hd le_rfl p hp).2
 
 /-- The discrepancies for a fixed pinned set, averaged over the pins, see (4.2). -/
-theorem disc_sq_le {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN : 0 < N)
+theorem disc_sq_le [Interaction] {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN : 0 < N)
     {ν : (V → Bool) → ℝ} (hν : IsLaw ν) (S : Finset V) (i : V) :
     ∑ τ, ν τ * disc Δ G ν S τ i ^ 2 ≤
-      4 * (∑ j, procF G ((Δ : ℝ) - 1) N Sᶜ i j * √(siteEnt (isingWeight (betaC Δ) G) ν j)) ^ 2 := by
+      4 * (∑ j, procF G ((Δ : ℝ) - 1) N Sᶜ i j * √(siteEnt (isingWeight (signedBeta Δ) G) ν j)) ^ 2 := by
   have hd : (2 : ℝ) ≤ (Δ : ℝ) - 1 := by
     have : (3 : ℝ) ≤ Δ := by exact_mod_cast hΔ
     linarith
   set U := procF G ((Δ : ℝ) - 1) N Sᶜ with hU
   have hU0 : Nonneg U := procF_nonneg G hd N _
   let b : (V → Bool) → V → ℝ := fun τ j =>
-    if ν τ = 0 then 0 else siteEnt (pinWeight (fun _ => betaC Δ) G S τ 0) (pinned S ν τ) j
+    if ν τ = 0 then 0 else siteEnt (pinWeight (fun _ => signedBeta Δ) G S τ 0) (pinned S ν τ) j
   have hb : ∀ τ j, 0 ≤ b τ j := fun τ j => by
     simp only [b]
     split_ifs with h
@@ -75,9 +75,9 @@ theorem disc_sq_le {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN
         (margin_pos (S := S) hν.nonneg (lt_of_le_of_ne (hν.nonneg τ) (Ne.symm h)))
       exact siteEnt_nonneg' pinWeight_isWeight hl.nonneg
         (fun σ h => pinned_eq_zero fun h' => (pinWeight_pos h').ne' h) j
-  have hA : ∀ j, ∑ τ, ν τ * b τ j ≤ siteEnt (isingWeight (betaC Δ) G) ν j := fun j => by
+  have hA : ∀ j, ∑ τ, ν τ * b τ j ≤ siteEnt (isingWeight (signedBeta Δ) G) ν j := fun j => by
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun τ _ => ?_))
-      (siteEnt_pins hν.nonneg (betaC Δ) G S j)
+      (siteEnt_pins hν.nonneg (signedBeta Δ) G S j)
     by_cases h : ν τ = 0 <;> simp [b, h]
   have h1 : ∀ τ, ν τ * disc Δ G ν S τ i ^ 2 ≤ 4 * (ν τ * (∑ j, U i j * √(b τ j)) ^ 2) := fun τ => by
     rcases (hν.nonneg τ).eq_or_lt with h0 | h0
@@ -85,11 +85,11 @@ theorem disc_sq_le {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN
     have hl := pinned_isLaw hν.nonneg (margin_pos (S := S) hν.nonneg h0)
     have h2 := controls_crit (G := G) (S := S) (τ := τ) hΔ hN 0 (pinned S ν τ) hl.nonneg
       (fun σ h => pinned_eq_zero h) i
-    have h3 : dev (pinned S ν τ) (pinLaw (fun _ => betaC Δ) G S τ 0) i = disc Δ G ν S τ i := by
+    have h3 : dev (pinned S ν τ) (pinLaw (fun _ => signedBeta Δ) G S τ 0) i = disc Δ G ν S τ i := by
       simp only [dev, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hl.sum_eq_one, one_mul]
       rfl
     rw [h3, hl.sum_eq_one, ← hU] at h2
-    have h4 : ∑ j, U i j * (2 * √(1 * siteEnt (pinWeight (fun _ => betaC Δ) G S τ 0)
+    have h4 : ∑ j, U i j * (2 * √(1 * siteEnt (pinWeight (fun _ => signedBeta Δ) G S τ 0)
         (pinned S ν τ) j)) = 2 * ∑ j, U i j * √(b τ j) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -106,20 +106,20 @@ theorem disc_sq_le {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) {N : ℕ} (hN
   exact mul_le_mul_of_nonneg_left (sum_sq_sqrt_le hν.nonneg (hU0 i) hb hA) (by norm_num)
 
 /-- **The weighted bound** (4.3): `I S` is the set of sites that are counted. -/
-theorem weighted_bound {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ)
+theorem weighted_bound [Interaction] {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ) (hG : G.maxDegree ≤ Δ)
     {ν : (V → Bool) → ℝ} (hν : IsLaw ν) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     (I : Finset V → Finset V) {s c₀ : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) (hc : 0 ≤ c₀)
     (hb : ∀ (i : V) (W : Finset V) (k : ℕ), k + 1 ≤ W.card →
       ∑ S, (if i ∈ I S then bern ρ S else 0) * (if W ⊆ Sᶜ then 1 else 0) ≤ c₀ * s ^ k) :
     ∑ S, bern ρ S * ∑ τ, ν τ * ∑ i ∈ I S, disc Δ G ν S τ i ^ 2 ≤
       4 * Real.exp 216 * (216).factorial * c₀ / (1 - s) ^ 216 *
-        diss (isingWeight (betaC Δ) G) ν := by
+        diss (isingWeight (signedBeta Δ) G) ν := by
   obtain ⟨d, rfl⟩ : ∃ d, Δ = d + 1 := ⟨Δ - 1, by omega⟩
   have hd : 2 ≤ d := by omega
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hdeg : ∀ v, G.degree v ≤ d + 1 := fun v => (G.degree_le_maxDegree v).trans hG
   set N := 36 * (Fintype.card V + 1) with hN
-  set w := isingWeight (betaC (d + 1)) G with hw
+  set w := isingWeight (signedBeta (d + 1)) G with hw
   have hA0 : ∀ j, 0 ≤ siteEnt w ν j := fun j =>
     siteEnt_nonneg' (isingWeight_isWeight _ G) hν.nonneg
       (fun σ h => absurd h (isingWeight_pos _ G σ).ne') j
@@ -185,10 +185,10 @@ end Cost
 open Cost
 
 /-- **Lemma 2.2 of the Ising paper**, endpoint and exceptional sites, for the mean discrepancies. -/
-theorem discrepancyCost : DiscrepancyCost := by
+theorem discrepancyCost [Interaction] : DiscrepancyCost := by
   refine ⟨4 * Real.exp 216 * (216).factorial * 2 ^ 216, 432, by positivity, ?_⟩
   intro V _ _ G Δ hΔ hG ν hν ρ hρ
-  have hdiss : 0 ≤ diss (isingWeight (betaC Δ) G) ν := Finset.sum_nonneg fun j _ =>
+  have hdiss : 0 ≤ diss (isingWeight (signedBeta Δ) G) ν := Finset.sum_nonneg fun j _ =>
     siteEnt_nonneg' (isingWeight_isWeight _ G) hν.nonneg
       (fun σ h => absurd h (isingWeight_pos _ G σ).ne') j
   set K : ℝ := 4 * Real.exp 216 * (216).factorial with hK
