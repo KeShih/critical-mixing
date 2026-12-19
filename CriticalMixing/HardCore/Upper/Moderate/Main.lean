@@ -65,7 +65,7 @@ theorem Moderate.good_of_EQ (hW : WalkContraction) (hS : Sys G d lam 1) (hsz : S
     unfold Reg at hreg
     linarith
   have h1 := many_regular (ρ₀ := ρ₀) hW hS' (by positivity : 0 < κ₁ * del t ^ 220)
-    (mul_le_one₀ hκ1 (by positivity) h220) hL (mB t) 0 Q hQ
+    ((mul_le_of_le_one_left (by positivity) hκ1).trans h220) hL (mB t) 0 Q hQ
   refine le_trans ?_ h1
   have h2 : loss G ρ₀ ℓ (mB t + KB t + 3) Q ≤ 3 * al t := by
     have h3 : 1 - (aa d - 1000 * del t) * al t < Z G (detOrd ρ₀) ℓ (mB t + KB t + 3) Q := hZ

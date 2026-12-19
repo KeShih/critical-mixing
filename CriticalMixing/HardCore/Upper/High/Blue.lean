@@ -53,10 +53,10 @@ theorem big_mass (hδ : 0 < del t) (hm : 1 ≤ mB t) (hQ : Nontop G Q)
     by_cases hg : GoodP G t ℓ Q l
     swap
     · simp [hg]
-    rw [if_pos (⟨hQ, hg⟩ : Nontop G Q ∧ GoodP G t ℓ Q l)]
+    rw [ite_eq_left (⟨hQ, hg⟩ : Nontop G Q ∧ GoodP G t ℓ Q l)]
     by_cases hb : BigP G t ℓ Q X l
-    · rw [if_neg fun h => h.2 hb, mul_zero]; exact le_max_right _ _
-    rw [if_pos ⟨hg, hb⟩, mul_one]
+    · rw [ite_eq_right fun h => h.2 hb, mul_zero]; exact le_max_right _ _
+    rw [ite_eq_left ⟨hg, hb⟩, mul_one]
     refine le_trans ?_ (le_max_left _ _)
     have h3 : ((occU G t ℓ Q X l).card : ℝ) < (1 - 8 * del t) * mB t :=
       not_le.1 fun h => hb ⟨hg, h⟩
@@ -70,7 +70,7 @@ theorem big_mass (hδ : 0 < del t) (hm : 1 ≤ mB t) (hQ : Nontop G Q)
       rw [e1, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_filter,
         ← Finset.sum_filter_add_sum_filter_not univ (· ∈ nbr G (jB t) (mB t) Q.2 l),
         Finset.sum_eq_zero (s := univ.filter fun z => z ∉ nbr G (jB t) (mB t) Q.2 l) fun z hz => by
-          rw [if_neg fun h => (Finset.mem_filter.1 hz).2 h.1, zero_mul], add_zero,
+          rw [ite_eq_right fun h => (Finset.mem_filter.1 hz).2 h.1, zero_mul], add_zero,
         Finset.filter_mem_eq_inter, Finset.univ_inter]
       refine Finset.sum_congr rfl fun z hz => ?_
       by_cases hz0 : ℓ z = 0 <;> simp [hz, hz0]
@@ -190,7 +190,7 @@ theorem hit_le_score {r : ℝ} (hj : 1 ≤ jB t) (hTe : ∀ l, l.length = mB t �
   have hB : hq.choose ∈ B := (Finset.mem_union.1 hSB').resolve_left fun hS =>
     not_SL_of_red (A := Q.1) (lam := lam) (r := r) hj hlen hmem hS hb.1.1.1
   refine le_trans ?_ (Finset.single_le_sum hnn hB)
-  rw [if_pos ⟨IL_one hb.1.1, hmk⟩]
+  rw [ite_eq_left ⟨IL_one hb.1.1, hmk⟩]
 
 end Tests
 
@@ -223,7 +223,7 @@ theorem avg_miss (u : ℝ) (A : Finset V) : ∀ T ⊆ A,
           exact ⟨⟨fun h => hz (h ▸ hB h4), h3⟩, h4⟩
         · rintro ⟨⟨-, h3⟩, h4⟩
           exact ⟨h3, h4⟩
-      rw [if_pos h1, h2, mul_zero, zero_add]
+      rw [ite_eq_left h1, h2, mul_zero, zero_add]
     · have hT' : T ⊆ A := fun x hx =>
         (Finset.mem_insert.1 (hT hx)).resolve_left fun h => hzT (h ▸ hx)
       rw [← ih T hT']
@@ -247,18 +247,18 @@ theorem hit_mean_ge {m N : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hN : 
   refine av_mono fun l hl => ?_
   by_cases hP : P l
   swap
-  · simp only [hP, false_and, if_false, mul_zero, avg_const, le_refl]
+  · simp only [hP, false_and, ite_false, mul_zero, avg_const, le_refl]
   obtain ⟨h1, h2⟩ := hT l hl hP
   have h3 : avg u A (fun B => if P l ∧ (Te l ∩ B).Nonempty then (1 : ℝ) else 0) = 1 - (1 - u) ^ N := by
     rw [← h2, ← avg_miss u A _ h1, eq_sub_iff_add_eq, ← avg_add]
     refine (avg_congr fun B _ => ?_).trans (avg_const u 1 A)
     by_cases h : (Te l ∩ B).Nonempty <;> simp [hP, h]
-  rw [h3, if_pos hP, mul_one]
+  rw [h3, ite_eq_left hP, mul_one]
   have hy : 0 ≤ u * N := mul_nonneg hu0 (Nat.cast_nonneg N)
   have h4 : (1 - u) ^ N ≤ Real.exp (-(u * N)) := by
     calc (1 - u) ^ N ≤ Real.exp (-u) ^ N :=
           pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg u) N
-      _ = _ := by rw [← Real.exp_nat_mul]; congr 1; ring
+      _ = _ := by rw [← Real.exp_natCast_mul]; congr 1; ring
   have h5 := exp_le_quad (x := -(u * N)) (by rw [abs_neg, abs_of_nonneg hy]; exact hN)
   nlinarith
 
@@ -300,7 +300,7 @@ theorem hit_tail {c : ℝ} (hc0 : 0 < c) (hdev : ∀ (A : Finset V) (u b s : ℝ
           exact ⟨x, Finset.mem_inter.2 ⟨h3, Finset.mem_erase.2
             ⟨hxz, (Finset.mem_insert.1 h4).resolve_left hxz⟩⟩⟩
       by_cases h3 : (Te l ∩ insert z B).Nonempty <;> by_cases h4 : (Te l ∩ B.erase z).Nonempty <;>
-        by_cases h5 : z ∈ Te l <;> simp only [hPl, h3, h4, h5, true_and, if_true, if_false] <;>
+        by_cases h5 : z ∈ Te l <;> simp only [hPl, h3, h4, h5, true_and, ite_true, ite_false] <;>
         first | exact absurd (h1 h4) h3 | exact absurd (h2 h3 h5) h4 | norm_num
     refine ⟨av_mono fun l _ => ?_, av_mono fun l _ => (key l).2⟩
     refine le_trans ?_ (key l).1
@@ -312,7 +312,7 @@ theorem hit_tail {c : ℝ} (hc0 : 0 < c) (hdev : ∀ (A : Finset V) (u b s : ℝ
     calc _ ≤ av d m (fun l => (N : ℝ) * if P l then (1 : ℝ) else 0) := by
           refine av_mono fun l hl => ?_
           by_cases hPl : P l
-          · simp only [hPl, true_and, if_true, mul_one]
+          · simp only [hPl, true_and, ite_true, mul_one]
             rw [Finset.sum_boole, ← hT l hl hPl]
             refine Nat.cast_le.2 (Finset.card_le_card fun z hz => (Finset.mem_filter.1 hz).2)
           · simp [hPl]

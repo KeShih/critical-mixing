@@ -27,7 +27,7 @@ lemma cold_ge (hd : 1 ≤ d) {k : ℕ} (hk : k ≤ 2 * d) :
       have := Real.add_one_le_exp (1 / (d : ℝ))
       rwa [show 1 / (d : ℝ) + 1 = ((d : ℝ) + 1) / d by field_simp; ring] at this
     calc (((d : ℝ) + 1) / d) ^ d ≤ Real.exp (1 / d) ^ d := by gcongr
-      _ = Real.exp 1 := by rw [← Real.exp_nat_mul]; congr 1; field_simp
+      _ = Real.exp 1 := by rw [← Real.exp_natCast_mul]; congr 1; field_simp
       _ ≤ 3 := by linarith [Real.exp_one_lt_d9]
   have h3 : 1 / 3 ≤ ((d : ℝ) / ((d : ℝ) + 1)) ^ d := by
     have e : (d : ℝ) / ((d : ℝ) + 1) = (((d : ℝ) + 1) / d)⁻¹ := by rw [inv_div]
@@ -75,7 +75,7 @@ lemma mean_lowBound_ge (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hc : P
   have hd' : (0 : ℝ) < d := by positivity
   by_cases hip : i = p
   · subst hip
-    simp only [lowBound, if_true]
+    simp only [lowBound, ite_true]
     have hw : c i ∉ rivals G c j i := fun hm => (Finset.mem_filter.1 hm).2 i hpj.le rfl
     have e : ∑ h, setLaw (hotLaw d) h *
         (1 / 24 * (if h (c i) = true ∧ ∀ v ∈ rivals G c j i, h v = false then (1 : ℝ) else 0)) =
@@ -87,7 +87,7 @@ lemma mean_lowBound_ge (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hc : P
     have h2 := first_le hd
     calc 1 / (d : ℝ) * (1 * (1 / 324)) = 1 / 24 * (1 / (d : ℝ) * (2 / 3) * (1 / 9)) := by ring
       _ ≤ _ := by gcongr
-  · simp only [lowBound, if_neg hip, mul_one]
+  · simp only [lowBound, ite_eq_right hip, mul_one]
     have hm : 1 / (d : ℝ) * endLoss j i ≤ ∑ h, setLaw (hotLaw d) h * hotProb G S c p i h := by
       refine le_trans ?_ (mean_unif_cand_ge (hS _).1 (tgt_mem hc hp hpj hi hip))
       by_cases he : i = 0 ∨ i = j
@@ -144,9 +144,9 @@ lemma mean_prob_ge (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hc : PathC
     _ ≤ (1 / (d : ℝ)) ^ (j - 1) * ((∏ i ∈ restIdx j p, endLoss j i) * (1 / 324)) := by gcongr
     _ = ∏ i ∈ restIdx j p, 1 / (d : ℝ) * (endLoss j i * if i = p then 1 / 324 else 1) := by
         rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_const, hcard,
-          Finset.prod_ite_eq', if_pos m3]
+          Finset.prod_ite_eq', ite_eq_left m3]
     _ ≤ ∏ i ∈ restIdx j p, ∑ h, setLaw (hotLaw d) h * lowBound G d S c j p i h := by
-        refine Finset.prod_le_prod (fun i _ => ?_) fun i hi =>
+        refine Finset.prod_le_prod₀ (fun i _ => ?_) fun i hi =>
           mean_lowBound_ge hS hd hG hc hp hpj (hrest i hi)
         have := (endLoss_pos j i).le
         split_ifs <;> positivity

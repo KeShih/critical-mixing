@@ -15,6 +15,8 @@ fails with probability at most `2 δ ^ 220`.
 
 noncomputable section
 
+set_option maxRecDepth 4096
+
 set_option linter.unusedSectionVars false
 
 open Finset CriticalMixing.HardCoreUpper.Candidates

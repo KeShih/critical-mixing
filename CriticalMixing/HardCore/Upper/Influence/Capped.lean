@@ -210,7 +210,7 @@ theorem RR_le (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1) : ∀ (s : ℕ) (Q : St V), Non
         have hq0 := qQ_nonneg (G := G) (d := d) hS.nonneg (child G ρ Q u)
         rw [hcap, one_mul]
         by_cases h3 : |d * pr G ℓ (child G ρ Q u) - 1| ≤ δ
-        · rw [RR, if_pos h3, mul_zero]
+        · rw [RR, ite_eq_left h3, mul_zero]
           exact div_nonneg (mul_nonneg hθ hM) hd'.le
         · have h4 := h3
           rw [abs_le, not_and_or, not_le, not_le] at h4
@@ -223,7 +223,7 @@ theorem RR_le (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1) : ∀ (s : ℕ) (Q : St V), Non
                   (RR_nonneg hS.nonneg hΩ _ _) (by positivity)
               _ = _ := by ring
           · have h5 : RR G d Ω ℓ δ (2 * s + 1) (child G ρ Q u) ≤ (1 - c * δ ^ 2) * M := by
-              rw [RR, if_neg h3]
+              rw [RR, ite_eq_right h3]
               exact TT_high_le hc hS hΩ hF hδ hM ih hu' (by linarith)
             calc _ ≤ 1 / d * ((1 - c * δ ^ 2) * M) := mul_le_mul (qQ_le hd _) h5
                   (RR_nonneg hS.nonneg hΩ _ _) (by positivity)
@@ -270,7 +270,7 @@ theorem capped_expand (hW : WeitzRecursion) {τ β Γ : ℝ} (hτ : 0 ≤ τ) (h
     | succ k =>
     by_cases hl : Live ℓ Q
     swap
-    · rw [Phi, if_neg hl, mul_zero, mul_zero]; exact hpos
+    · rw [Phi, ite_eq_right hl, mul_zero, mul_zero]; exact hpos
     -- one step of the capped recursion
     have hexp : capQ G d ℓ Q * Phi G Ω ℓ (k + 1) Q = capQ G d ℓ Q +
         TT G d Ω ℓ (fun Q' => capQ G d ℓ Q' * Phi G Ω ℓ k Q') Q := by
@@ -305,7 +305,7 @@ theorem capped_expand (hW : WeitzRecursion) {τ β Γ : ℝ} (hτ : 0 ≤ τ) (h
       have e1 := TT_lin (G := G) (d := d) (Ω := Ω) (ℓ := ℓ) (RR G d Ω ℓ δ n)
         (fun Q' => ∑ j ∈ range (n + 1), (TT G d Ω ℓ)^[j] E Q') 1 1 Q
       simp only [one_mul] at e1
-      rw [hSdef, e1, TT_sum, RR, if_neg hstop, Finset.sum_range_succ' _ (n + 1)]
+      rw [hSdef, e1, TT_sum, RR, ite_eq_right hstop, Finset.sum_range_succ' _ (n + 1)]
       simp only [Function.iterate_succ_apply', Function.iterate_zero, id_eq]
       linarith [hE0 Q]
     have h5 := mul_le_mul_of_nonneg_left hTS hΓ
@@ -403,7 +403,7 @@ theorem top_coeff_le (hW : WeitzRecursion) (hc : 0 ≤ c) (hS : Sys G d ℓ 1) (
         2 * ((∑ u ∈ G.neighborFinset Q.2, if Live ℓ (child G ρ Q u) then
           (uw G d Ω ℓ)^[j] f (child G ρ Q u) else 0) / d) := by
       intro ρ
-      rw [sum_slots Q _ fun u hu => if_neg (child_dead hu)]
+      rw [sum_slots Q _ fun u hu => ite_eq_right (child_dead hu)]
       have h3 : ∑ u ∈ slots G Q, b ρ u ^ 2 ≤ ∑ u ∈ slots G Q, if Live ℓ (child G ρ Q u) then
           (uw G d Ω ℓ)^[j] f (child G ρ Q u) else 0 := by
         refine Finset.sum_le_sum fun u hu => ?_

@@ -58,13 +58,13 @@ lemma deg_insert {v w : W} (hvw : v ≠ w) {F : Finset (Sym2 W)} (he : s(v, w) �
   rw [filter_insert]
   by_cases h1 : z = v
   · subst h1
-    rw [if_pos (by simp), card_insert_of_notMem (by simp [he])]
+    rw [ite_eq_left (by simp), card_insert_of_notMem (by simp [he])]
     simp [hvw]
   · by_cases h2 : z = w
     · subst h2
-      rw [if_pos (by simp), card_insert_of_notMem (by simp [he])]
+      rw [ite_eq_left (by simp), card_insert_of_notMem (by simp [he])]
       simp [h1]
-    · rw [if_neg (by simp [h1, h2])]
+    · rw [ite_eq_right (by simp [h1, h2])]
       simp [h1, h2]
 
 /-- Adding the edge `vw` moves the end `v` to `w`. -/
@@ -137,14 +137,14 @@ theorem expansion (ι : W ↪ V) (E : Finset (Sym2 W)) (hE : ∀ e ∈ E, ¬ e.I
     refine sum_congr rfl fun F hF => ?_
     rw [prod_mul_distrib, prod_es _ _ fun e he => hE e (mem_powerset.1 hF he)]
     simp_rw [pow_add, prod_mul_distrib, pow_ite, pow_one, pow_zero]
-    simp only [prod_ite_eq', mem_univ, if_true, Function.comp]
+    simp only [prod_ite_eq', mem_univ, ite_true, Function.comp]
     ring
   simp_rw [h]
   rw [sum_comm, mul_sum]
   refine sum_congr rfl fun F _ => ?_
   rw [← mul_sum, sum_spin_pow_emb ι]
   by_cases hP : Par F u v
-  · rw [if_pos hP, if_pos (show ∀ z, _ from hP), mul_comm]
-  · rw [if_neg hP, if_neg (show ¬ ∀ z, _ from hP)]; simp
+  · rw [ite_eq_left hP, ite_eq_left (show ∀ z, _ from hP), mul_comm]
+  · rw [ite_eq_right hP, ite_eq_right (show ¬ ∀ z, _ from hP)]; simp
 
 end CriticalMixing.IsingLower

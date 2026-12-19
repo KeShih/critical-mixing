@@ -30,13 +30,13 @@ lemma sum_prod_indep {ι : Type} (κ : V → Λ → ℝ) (h1 : ∀ v, ∑ a, κ 
     intro i hi
     have h : ∃ k ∈ I, c k = c i := ⟨i, hi, rfl⟩
     funext a
-    simp only [g, dif_pos h]
+    simp only [g, dite_eq_left h]
     rw [hc h.choose_spec.1 hi h.choose_spec.2]
   have hg1 : ∀ v ∉ I.image c, g v = fun _ => 1 := by
     intro v hv
     funext a
     have h : ¬ ∃ i ∈ I, c i = v := by simpa using hv
-    simp only [g, dif_neg h]
+    simp only [g, dite_eq_right h]
   have e1 : ∀ ω : V → Λ, ∏ i ∈ I, f i (ω (c i)) = ∏ v, g v (ω v) := by
     intro ω
     rw [← Finset.prod_subset (Finset.subset_univ (I.image c))

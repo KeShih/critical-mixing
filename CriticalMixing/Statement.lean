@@ -1,6 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Data.ENNReal.Real
+import Mathlib.Basic.ENNReal.Real
 import Mathlib.Data.Matrix.Mul
 
 /-!

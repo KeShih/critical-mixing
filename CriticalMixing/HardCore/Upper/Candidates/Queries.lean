@@ -93,7 +93,7 @@ theorem pr_mem_Icc (G : SimpleGraph V) (hℓ : ∀ v, 0 ≤ ℓ v) (Q : St V) :
 
 theorem pr_eq_zero (hW : WeitzRecursion) (hℓ : ∀ v, 0 ≤ ℓ v) {G : SimpleGraph V} {Q : St V}
     (ρ : Ord V) (h : Q.2 ∈ Q.1) : pr G ℓ Q = 0 := by
-  rw [hW V G ℓ hℓ ρ Q, cut, if_pos h, par_zero]
+  rw [hW V G ℓ hℓ ρ Q, cut, ite_eq_left h, par_zero]
 
 theorem pr_le_qMax (hW : WeitzRecursion) (hℓ : ∀ v, 0 ≤ ℓ v) {d : ℕ} (hd : 2 ≤ d)
     (hℓ' : ∀ v, ℓ v ≤ lamC d) {G : SimpleGraph V} (ρ : Ord V) (Q : St V) :
@@ -155,7 +155,7 @@ theorem val_rec (hW : WeitzRecursion) (hℓ : ∀ v, 0 ≤ ℓ v) {u : V} {p : L
 /-- The activity at the label of a successful proposal. -/
 theorem cut_qry (hD : ∀ u ∈ E.U, ¬E.D u) {u : V} {p : List V} (h : E.Good (u :: p)) :
     cut ℓ (E.qry ρ₀ (u :: p)).1 (E.qry ρ₀ (u :: p)).2 = ℓ u := by
-  rw [qry_snd h.2, cut, if_neg (notMem_qry hD h)]
+  rw [qry_snd h.2, cut, ite_eq_right (notMem_qry hD h)]
 
 
 

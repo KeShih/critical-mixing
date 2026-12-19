@@ -161,7 +161,7 @@ theorem abs_smean_lt_one (J : Sym2 V → ℝ) (G : SimpleGraph V) (τ : V → Bo
   have key : ∀ b : Bool, 0 < ∑ σ, pinLaw J G S τ g σ * if σ v = b then 1 else 0 := fun b => by
     refine Finset.sum_pos' (fun σ _ => mul_nonneg (hp.nonneg σ) (by split_ifs <;> norm_num))
       ⟨Function.update τ v b, mem_univ _, ?_⟩
-    rw [Function.update_self, if_pos rfl, mul_one]
+    rw [Function.update_self, ite_eq_left rfl, mul_one]
     exact pinLaw_pos ((agree_update hv τ b).2 (Agree.refl S τ))
   have h1 := key true
   have h2 := key false
@@ -185,7 +185,7 @@ theorem abs_switch_term (J : Sym2 V → ℝ) {q : ℝ} (hq : ∀ e, |J e| ≤ q)
     simpa [h1, h2, List.mem_of_mem_take h1] using hq _
   · by_cases h2 : x ∈ l.drop (k + 1)
     · simpa [h1, h2, List.mem_of_mem_drop h2] using hq _
-    · simp only [h1, h2, if_false, sub_zero, abs_zero]
+    · simp only [h1, h2, ite_false, sub_zero, abs_zero]
       split_ifs <;> [exact h0; exact le_rfl]
 
 /-- Each earlier vertex adjacent to `x` contributes at most `q` to the shift at `x`. The current vertex
@@ -208,8 +208,8 @@ theorem abs_shift_le_card (J : Sym2 V → ℝ) (G : SimpleGraph V) {q : ℝ} (hq
     have h3 : (if x ∈ kids G (y :: p) then q else 0) ≤ if G.Adj y x then q else 0 := by
       have h0 : 0 ≤ q := (abs_nonneg _).trans (hq s(y, x))
       by_cases h : x ∈ kids G (y :: p)
-      · rw [if_pos h, if_pos (cut_adj.1 (mem_kids.1 h)).1]
-      · rw [if_neg h]; split_ifs <;> [exact h0; exact le_rfl]
+      · rw [ite_eq_left h, ite_eq_left (cut_adj.1 (mem_kids.1 h)).1]
+      · rw [ite_eq_right h]; split_ifs <;> [exact h0; exact le_rfl]
     rw [e, List.toFinset_cons, Finset.filter_insert]
     refine (abs_add_le _ _).trans ((add_le_add h1 (h2.trans h3)).trans ?_)
     split_ifs with h
@@ -224,7 +224,7 @@ theorem shift_self (J : Sym2 V → ℝ) (G : SimpleGraph V) {v w : V} {p : List 
   have hk := List.idxOf_lt_length_of_mem hw'
   obtain ⟨-, -, h3, h4⟩ := switch_aux (kids_nodup (G := G) (v :: p)) hk w
   rw [List.getElem_idxOf hk] at h3 h4
-  simp only [shift, switchField, if_neg h3, if_neg h4]; ring
+  simp only [shift, switchField, ite_eq_right h3, ite_eq_right h4]; ring
 
 /-- **The shift bound.** At a nonroot node the total artificial field at the current vertex is at most
 `q (d - k)`, where `k` is the number of its children and the degrees are at most `d + 1`. -/

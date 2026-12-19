@@ -329,8 +329,8 @@ theorem highScores (h1 : TreeComparison) (h2 : WeitzRecursion) (h3 : WalkContrac
               refine le_trans ?_ (le_abs_self _)
               have : W B ≤ ∑ z ∈ B, score G d (jB t) (mB t) Q (obs X (S ∪ B) E) z := h7
               linarith
-            rw [if_pos h6, if_pos h8]
-          · rw [if_neg h6]; split_ifs <;> norm_num
+            rw [ite_eq_left h6, ite_eq_left h8]
+          · rw [ite_eq_right h6]; split_ifs <;> norm_num
       _ ≤ _ := htail
       _ ≤ 2 * Real.exp (-(c / (3 * C) * (del t ^ 3 * θ * (mB t : ℝ) ^ 2))) := by
           refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg ?_)) (by norm_num)

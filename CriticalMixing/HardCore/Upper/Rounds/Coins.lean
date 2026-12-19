@@ -25,12 +25,12 @@ def avg (u : ℝ) (A : Finset V) (f : Finset V → ℝ) : ℝ := ∑ B ∈ A.pow
 
 theorem bern_insert_left {z : V} {A B : Finset V} (hz : z ∉ A) (hB : B ⊆ A) (u : ℝ) :
     bern u (insert z A) B = (1 - u) * bern u A B := by
-  rw [bern, Finset.prod_insert hz, if_neg fun h => hz (hB h)]
+  rw [bern, Finset.prod_insert hz, ite_eq_right fun h => hz (hB h)]
   rfl
 
 theorem bern_insert_both {z : V} {A B : Finset V} (hz : z ∉ A) (u : ℝ) :
     bern u (insert z A) (insert z B) = u * bern u A B := by
-  rw [bern, Finset.prod_insert hz, if_pos (Finset.mem_insert_self z B)]
+  rw [bern, Finset.prod_insert hz, ite_eq_left (Finset.mem_insert_self z B)]
   congr 1
   refine Finset.prod_congr rfl fun v hv => ?_
   have : v ≠ z := fun h => hz (h ▸ hv)
@@ -233,13 +233,13 @@ theorem coinDeviation : CoinDeviation := by
   refine avg_mono h0 h1 fun B _ => ?_
   change (if s ≤ |f B - avg u A f| then (1 : ℝ) else 0) ≤ _
   by_cases h : s ≤ |f B - avg u A f|
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     rcases le_abs.1 h with h' | h'
-    · rw [if_pos (by linarith : s ≤ 1 * (f B - avg u A f))]
+    · rw [ite_eq_left (by linarith : s ≤ 1 * (f B - avg u A f))]
       split_ifs <;> norm_num
-    · rw [if_pos (by linarith : s ≤ -1 * (f B - avg u A f))]
+    · rw [ite_eq_left (by linarith : s ≤ -1 * (f B - avg u A f))]
       split_ifs <;> norm_num
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     split_ifs <;> norm_num
 
 end CriticalMixing.HardCoreUpper.Rounds

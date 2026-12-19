@@ -92,7 +92,7 @@ theorem recData (hB : PosteriorBridge) (hL : LargeMarginals) (hM : MarginalBound
           refine Finset.sum_eq_zero fun σ hσ => ?_
           have h7 := h6 σ hσ
           split_ifs with h8
-          · rw [if_pos h8] at h7
+          · rw [ite_eq_left h8] at h7
             exact hsub.supp σ ((hc_eq_zero G hSℓ.nonneg σ).1 h7)
           · rfl
         rw [hz, ← h0, mul_zero] at h1
@@ -156,20 +156,20 @@ theorem bad_le {Ω : V → Ord V → ℝ} {t : ℝ} (hΩ : IsOrd Ω) (h0 : 0 < t
     mul_nonneg (by positivity) (mul_nonneg (bw_nonneg hS.nonneg ν r L Y i) (hpr i))
   by_cases hi : act G lam r Y i ≠ 0
   swap
-  · rw [if_neg fun h => hi h.1, if_neg fun h => hi h.1, zero_add]; exact hlast
+  · rw [ite_eq_right fun h => hi h.1, ite_eq_right fun h => hi h.1, zero_add]; exact hlast
   obtain ⟨p0, p1⟩ := hp01 i hi
   have hq := occ_mem hξ i
   by_cases hbad : BadRow G d Ω t (act G lam r Y) i
   swap
-  · rw [if_neg fun h => hbad h.2]
+  · rw [ite_eq_right fun h => hbad h.2]
     refine add_nonneg ?_ hlast
     split_ifs
     · exact chi_nonneg hq.1 hq.2 p0 p1
     · exact le_rfl
-  rw [if_pos ⟨hi, hbad⟩]
+  rw [ite_eq_left ⟨hi, hbad⟩]
   by_cases hlg : L * occ (post (hc G lam) r Y) i < occ (post ν r Y) i
-  · rw [if_pos ⟨hi, hlg⟩]; exact le_add_of_nonneg_right hlast
-  · rw [if_neg fun h => hlg h.2, zero_add]
+  · rw [ite_eq_left ⟨hi, hlg⟩]; exact le_add_of_nonneg_right hlast
+  · rw [ite_eq_right fun h => hlg h.2, zero_add]
     have h3 : 0 < act G lam r Y i := ((act_sys hS r Y).nonneg i).lt_of_ne (Ne.symm hi)
     have hl : 0 < lam i := h3.trans_le (act_le hS hr.le Y i)
     have hact : lam i / 3 ≤ act G lam r Y i := by
@@ -186,7 +186,7 @@ theorem bad_le {Ω : V → Ord V → ℝ} {t : ℝ} (hΩ : IsOrd Ω) (h0 : 0 < t
       rw [inv_pow, inv_mul_eq_div, le_div_iff₀ (by positivity), one_mul]
       exact hbad.le
     have hbwi : bw G lam ν r L Y i = disc ν (hc G lam) r Y i ^ 2 / lam i :=
-      if_pos ⟨hi, not_lt.1 hlg⟩
+      ite_eq_left ⟨hi, not_lt.1 hlg⟩
     calc berKL (occ (post ν r Y) i) (occ (post (hc G lam) r Y) i) ≤
           disc ν (hc G lam) r Y i ^ 2 / var1 (post (hc G lam) r Y) i := chi_le hq.1 hq.2 p0 p1
       _ ≤ disc ν (hc G lam) r Y i ^ 2 / (c₁ * (lam i / 3)) := by
@@ -296,9 +296,9 @@ theorem row_split {G : SimpleGraph V} {d : ℕ} {Ω : V → Ord V → ℝ} {t P 
   have key : b i * (if E Q then 1 else 0) ≤ b i * (if Cs Q then 1 else 0) + H i + N i Q := by
     by_cases hE : E Q
     · by_cases hC : Cs Q
-      · rw [if_pos hE, if_pos hC]; linarith [hH i, hN i Q]
-      · rw [if_pos hE, if_neg hC]; linarith [h i Q hQ hE hC]
-    · rw [if_neg hE, mul_zero]
+      · rw [ite_eq_left hE, ite_eq_left hC]; linarith [hH i, hN i Q]
+      · rw [ite_eq_left hE, ite_eq_right hC]; linarith [h i Q hQ hE hC]
+    · rw [ite_eq_right hE, mul_zero]
       have : 0 ≤ b i * (if Cs Q then (1 : ℝ) else 0) :=
         mul_nonneg (hb i) (by split_ifs <;> norm_num)
       linarith [hH i, hN i Q]

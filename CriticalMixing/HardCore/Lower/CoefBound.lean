@@ -84,7 +84,7 @@ theorem coef_sharp (hd : 2 ≤ d) (q r : ℕ) {z b : ℝ} (hz : 0 < z) (hb : 0 <
       calc ‖(1 + (z : ℂ) * Complex.exp (x * Complex.I)) ^ (d + 1) + (lam d : ℂ)‖ ^ q
           ≤ (S * Real.exp (-(prox d z * x ^ 2))) ^ q := by gcongr
         _ = S ^ q * Real.exp (-(q * prox d z * x ^ 2)) := by
-            rw [mul_pow, ← Real.exp_nat_mul]; congr 2; ring
+            rw [mul_pow, ← Real.exp_natCast_mul]; congr 2; ring
         _ ≤ S ^ q * Real.exp (-b * x ^ 2) := by
             gcongr
             have := mul_le_mul_of_nonneg_right hb' (sq_nonneg x)

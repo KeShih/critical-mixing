@@ -58,7 +58,7 @@ theorem dfc_flip (p : V → ℝ) {c : V → ℝ} (hc : ∀ z, 0 ≤ c z) (X : V 
       -(c v * if X v = true then 1 else 0) := by
     unfold dfc
     rw [← Finset.sum_sub_distrib, Finset.sum_eq_single v]
-    · simp only [Function.update_self, Bool.false_eq_true, if_false]; ring
+    · simp only [Function.update_self, Bool.false_eq_true, ite_false]; ring
     · intro z _ hz; simp [Function.update_of_ne hz]
     · intro h; exact absurd (Finset.mem_univ v) h
   rw [e, abs_neg, abs_mul, abs_of_nonneg (hc v)]

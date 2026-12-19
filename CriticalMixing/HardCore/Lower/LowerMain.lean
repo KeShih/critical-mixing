@@ -229,18 +229,18 @@ theorem lowerAvg : LowerAvg := by
         exact Finset.sum_congr (by ext T; simp [Finset.mem_powersetCard, hS']) fun _ _ => rfl
       · intro S hS
         have hS' := (Finset.mem_filter.mp hS).2
-        exact Finset.sum_eq_zero fun T _ => if_neg fun h => hS' h.1
+        exact Finset.sum_eq_zero fun T _ => ite_eq_right fun h => hS' h.1
     rw [Finset.sum_congr rfl e1, Finset.sum_comm, ← Fintype.sum_prod_type'
       (f := fun S T : Finset (Fin (mm d ν)) => if T.card + μ ^ 3 ≤ S.card then A S T else 0)]
     refine Finset.sum_le_sum fun p _ => ?_
     by_cases hex : ∃ x ∈ I, p.1.card = kk x ∧ p.2.card = ll x
     · obtain ⟨x, hx, hx1, hx2⟩ := hex
       rw [Finset.sum_eq_single x]
-      · rw [if_pos ⟨hx1, hx2⟩, if_pos]
+      · rw [ite_eq_left ⟨hx1, hx2⟩, ite_eq_left]
         obtain ⟨y1, y2⟩ := hI x hx
         rw [hx1, hx2]; simp only [kk, ll]; omega
       · intro y hy hyx
-        refine if_neg fun h => hyx ?_
+        refine ite_eq_right fun h => hyx ?_
         obtain ⟨y1, y2⟩ := hI x hx
         obtain ⟨z1, z2⟩ := hI y hy
         have a1 : kk x = kk y := hx1.symm.trans h.1
@@ -249,7 +249,7 @@ theorem lowerAvg : LowerAvg := by
         exact Prod.ext (by omega) (by omega)
       · exact fun h => absurd hx h
     · push Not at hex
-      rw [Finset.sum_eq_zero fun x hx => if_neg fun h => hex x hx h.1 h.2]
+      rw [Finset.sum_eq_zero fun x hx => ite_eq_right fun h => hex x hx h.1 h.2]
       split_ifs
       · exact hA0 _ _
       · exact le_rfl

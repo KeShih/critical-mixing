@@ -84,7 +84,7 @@ theorem later_step (h : Split P q p r a s t) (hr : r ≠ []) (hzc : zc P q = p) 
   · rcases List.suffix_cons_iff.1 hu with h1 | h1
     · simp at h1
     · exact h1
-  · rw [zc_cons P i (by rw [h.q_eq]; simp), hzc, if_neg]
+  · rw [zc_cons P i (by rw [h.q_eq]; simp), hzc, ite_eq_right]
     rw [h.q_eq] at hi
     rw [h.p_eq]
     cases r <;> simpa using hi

@@ -171,7 +171,7 @@ theorem eff_tiltW (hℓ : ∀ v, 0 ≤ ℓ v)
       eff G (tiltW G ℓ g) Q ≤ cut ℓ Q.1 Q.2 * Real.exp b := by
   by_cases hQ : Q.2 ∈ Q.1
   · simp [eff, cut, hQ]
-  rw [cut, if_neg hQ]
+  rw [cut, ite_eq_right hQ]
   refine eff_bounds (tiltW_indepWeight hℓ g) hQ (fun σ h0 hσ => ?_) fun σ h0 hσ => ?_
   · have hu := hcW_update G ℓ hσ
     have hw := (hcW_indepWeight G hℓ).nonneg σ
@@ -213,7 +213,7 @@ theorem eff_tiltW_log (hℓ : ∀ v, 0 ≤ ℓ v)
 
 theorem po_deleted (w : (V → Bool) → ℝ) {Q : St V} (hQ : Q.2 ∈ Q.1) : po w Q = 0 := by
   have h0 : oz w Q.1 Q.2 = 0 := Finset.sum_eq_zero fun σ _ => by
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨h1, h2⟩
     rw [h1 _ hQ] at h2
     exact absurd h2 (by decide)
@@ -276,11 +276,11 @@ theorem nontop_change {c : ℝ} (hc : 0 < c) (H : SupBound c) {d : ℕ} (hS : Sy
       |msg d (po (tiltW G ℓ g) Q') - msg d (pr G ℓ Q')| ≤ f Q₀ := fun Q' hQ' => by
     have := hQ₀ Q'
     simp only [hf] at this
-    rwa [if_pos hQ'] at this
+    rwa [ite_eq_left hQ'] at this
   refine (hall Q hQ).trans ?_
   by_cases hN : Nontop G Q₀
   swap
-  · have : f Q₀ = 0 := by simp only [hf]; rw [if_neg hN]
+  · have : f Q₀ = 0 := by simp only [hf]; rw [ite_eq_right hN]
     rw [this]; positivity
   set s := G.neighborFinset Q₀.2 \ Q₀.1 with hs
   set q₁ : V → ℝ := fun u => po (tiltW G ℓ g) (child G ρ Q₀ u)
@@ -306,7 +306,7 @@ theorem nontop_change {c : ℝ} (hc : 0 < c) (H : SupBound c) {d : ℕ} (hS : Sy
   refine cubic_bound hc hf0 hβ hβ1 (Δ := |msg d (par (cut ℓ Q₀.1 Q₀.2) s q₁) -
     msg d (par (cut ℓ Q₀.1 Q₀.2) s q₂)|) ?_ (by rw [sq_abs]; exact h2)
   have e : f Q₀ = |msg d (po (tiltW G ℓ g) Q₀) - msg d (pr G ℓ Q₀)| := by
-    simp only [hf]; rw [if_pos hN]
+    simp only [hf]; rw [ite_eq_left hN]
   rw [e, r1, r2]
   exact (abs_sub_le _ (msg d (par (cut ℓ Q₀.1 Q₀.2) s q₁)) _).trans (by linarith)
 

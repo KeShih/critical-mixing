@@ -166,7 +166,7 @@ theorem suppLaw_single {w : (V → Bool) → ℝ} {σ : V → Bool} (h : w σ �
     rw [Pi.single_apply]; split_ifs <;> norm_num
   sum_eq_one := by simp
   supp τ hτ := by
-    rw [Pi.single_apply, if_neg]
+    rw [Pi.single_apply, ite_eq_right]
     rintro rfl; exact h hτ
 
 /-- Started from a feasible configuration the chain stays a law on feasible configurations. -/

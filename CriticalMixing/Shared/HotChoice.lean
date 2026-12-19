@@ -62,7 +62,7 @@ lemma cand_nonempty (hd : 2 ≤ d) (hS : S.card = d + 1) (h : V → Bool) (u : V
   · rw [← Finset.card_pos]
     have := Finset.pred_card_le_card_erase (s := S) (a := u)
     omega
-  · exact Finset.nonempty_iff_ne_empty.2 h0
+  · exact Finset.ne_empty_iff_nonempty.1 h0
 
 lemma sum_table (hd : 2 ≤ d) (hS : S.card = d + 1) (h : V → Bool) :
     ∑ r : V → V, ∏ u, unif (cand S N h u) (r u) = 1 :=
@@ -112,7 +112,7 @@ lemma unif_cand_eq (hN : N ⊆ S) {u t : V} (ht : t ∈ N.erase u) (h : V → Bo
   unfold cand
   split_ifs with h0
   · have : ¬ h t = true := fun e => by rw [h0] at hmem; exact absurd (hmem.2 e) (by simp)
-    rw [unif, if_pos htS, hotShare, if_neg this]
+    rw [unif, ite_eq_left htS, hotShare, ite_eq_right this]
     ring
   · rw [unif, hotShare]
     simp only [hmem]
@@ -161,8 +161,8 @@ lemma unif_cand_mono (hN : N ⊆ S) {u t : V} (ht : t ∈ N.erase u) {h h' : V �
       by_cases e : v = t
       · rw [e]; exact hh
       · exact h2 v hv e hv'
-    rw [cand, if_neg (Finset.ne_empty_of_mem m1), cand, if_neg (Finset.ne_empty_of_mem m2),
-      unif, if_pos m1, unif, if_pos m2]
+    rw [cand, ite_eq_right (Finset.ne_empty_of_mem m1), cand, ite_eq_right (Finset.ne_empty_of_mem m2),
+      unif, ite_eq_left m1, unif, ite_eq_left m2]
     have hp : (0 : ℝ) < (hot (N.erase u) h').card := by exact_mod_cast Finset.card_pos.2 ⟨t, m2⟩
     exact one_div_le_one_div_of_le hp (by exact_mod_cast Finset.card_le_card hsub)
   · by_cases h0 : hot (N.erase u) h = ∅
@@ -175,21 +175,21 @@ lemma unif_cand_mono (hN : N ⊆ S) {u t : V} (ht : t ∈ N.erase u) {h h' : V �
         rw [h0] at this
         simp at this
       have e1 : unif (cand S N h u) t = 1 / ((S.erase u).card : ℝ) := by
-        rw [cand, if_pos h0, unif, if_pos htS]
+        rw [cand, ite_eq_left h0, unif, ite_eq_left htS]
       rw [e1]
       by_cases hh' : h' t = true
       · have m2 := (hmem h').2 hh'
         have e : hot (N.erase u) h' = {t} :=
           Finset.Subset.antisymm hsub (Finset.singleton_subset_iff.2 m2)
-        rw [cand, if_neg (Finset.ne_empty_of_mem m2), e, unif, if_pos (Finset.mem_singleton_self t),
+        rw [cand, ite_eq_right (Finset.ne_empty_of_mem m2), e, unif, ite_eq_left (Finset.mem_singleton_self t),
           Finset.card_singleton]
         exact one_div_le_one_div_of_le (by norm_num) (by simpa using hK)
       · have e : hot (N.erase u) h' = ∅ := by
           rcases Finset.subset_singleton_iff.1 hsub with e | e
           · exact e
           · exact absurd ((hmem h').1 (by rw [e]; simp)) hh'
-        rw [cand, if_pos e, unif, if_pos htS]
-    · rw [cand, if_neg h0, unif, if_neg fun m => hh ((hmem h).1 m)]
+        rw [cand, ite_eq_left e, unif, ite_eq_left htS]
+    · rw [cand, ite_eq_right h0, unif, ite_eq_right fun m => hh ((hmem h).1 m)]
       exact unif_nonneg _ _
 
 omit [Fintype V] in
@@ -206,7 +206,7 @@ lemma unif_cand_eq_one {u t : V} (ht : t ∈ N.erase u) {h : V → Bool} (h1 : h
       exact Bool.false_ne_true hv'
     · rintro rfl
       exact ⟨ht, h1⟩
-  rw [cand, if_neg (by rw [e]; simp), e, unif]
+  rw [cand, ite_eq_right (by rw [e]; simp), e, unif]
   simp
 
 end CriticalMixing.Shared

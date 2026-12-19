@@ -78,9 +78,9 @@ lemma wsum_hits (t : ℝ) (L : ℕ) (ρ : Lift s N) : wsum (liftGraph ρ) t
   refine sum_congr rfl fun v _ => ?_
   by_cases h : (liftGraph ρ).Adj v w ∧ s(v, w) ∉ F
   · by_cases h' : 1 ≤ deg F v
-    · rw [if_pos h, if_pos (by omega), if_pos ⟨h, h'⟩, mul_one]
-    · rw [if_pos h, if_neg (by omega), if_neg fun h'' => h' h''.2, mul_zero]
-  · rw [if_neg h, if_neg fun h'' => h h''.1, mul_zero]
+    · rw [ite_eq_left h, ite_eq_left (by omega), ite_eq_left ⟨h, h'⟩, mul_one]
+    · rw [ite_eq_left h, ite_eq_right (by omega), ite_eq_right fun h'' => h' h''.2, mul_zero]
+  · rw [ite_eq_right h, ite_eq_right fun h'' => h h''.1, mul_zero]
 
 lemma sum_hits (F : Finset (Sym2 (Fin s × Fin N))) (w : Fin s × Fin N) :
     ∑ ρ : Lift s N, (if F ⊆ (liftGraph ρ).edgeFinset then hits ρ F w else 0)
@@ -92,10 +92,10 @@ lemma sum_hits (F : Finset (Sym2 (Fin s × Fin N))) (w : Fin s × Fin N) :
   refine sum_congr rfl fun ρ _ => ?_
   unfold hits
   by_cases h : F ⊆ (liftGraph ρ).edgeFinset
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact sum_congr rfl fun v _ => if_congr (by simp only [h, true_and]) rfl rfl
-  · rw [if_neg h]
-    exact (sum_eq_zero fun v _ => if_neg fun h' => h h'.1).symm
+  · rw [ite_eq_right h]
+    exact (sum_eq_zero fun v _ => ite_eq_right fun h' => h h'.1).symm
 
 lemma hits_le (L : ℕ) (F : Finset (Sym2 (Fin s × Fin N))) (w : Fin s × Fin N) :
     (N : ℝ) * ∑ ρ : Lift s N, (if F ⊆ (liftGraph ρ).edgeFinset then
@@ -132,8 +132,8 @@ theorem hit_le {t : ℝ} (ht : 0 ≤ t) (L : ℕ) :
   refine sum_le_sum fun u _ => sum_le_sum fun w _ => sum_le_sum fun F _ => ?_
   by_cases hP : Par F u w
   swap
-  · simp only [if_neg hP, mul_zero, le_refl]
-  simp only [if_pos hP]
+  · simp only [ite_eq_right hP, mul_zero, le_refl]
+  simp only [ite_eq_left hP]
   rw [← mul_sum univ]
   have h := hits_le L F w
   generalize ∑ ρ : Lift s N, (if F ⊆ (liftGraph ρ).edgeFinset then
@@ -163,7 +163,7 @@ lemma small_le_wsum {t : ℝ} (ht : 0 ≤ t) {L : ℕ} (hL : 2 * L ≤ s * N) (�
   rw [sum_comm, small, mul_sum]
   refine sum_le_sum fun D _ => ?_
   by_cases hD : Evn D ∧ 2 * #D ≤ L
-  · simp only [hD.1, hD.2, true_and, if_true]
+  · simp only [hD.1, hD.2, true_and, ite_true]
     rw [← mul_sum, mul_comm]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     rw [← sum_filter, sum_const, nsmul_eq_mul]
@@ -180,7 +180,7 @@ lemma small_le_wsum {t : ℝ} (ht : 0 ≤ t) {L : ℕ} (hL : 2 * L ≤ s * N) (�
     calc (L * (s * N) / 4 : ℝ)
         ≤ (2 * ((L - #D : ℕ) : ℝ)) * (2 * #{v : Fin s × Fin N | deg D v = 0}) / 4 := by gcongr
       _ = _ := by ring
-  · rw [if_neg hD, mul_zero]
+  · rw [ite_eq_right hD, mul_zero]
     exact sum_nonneg fun u _ => by split_ifs <;> positivity
 
 /-- **Small even sets** are outweighed by the two-point sums. -/
@@ -259,10 +259,10 @@ theorem large_le {t : ℝ} (ht : 0 ≤ t) :
       refine sum_le_sum fun w _ => ?_
       by_cases hvw : s(v, w) ∈ D
       · have hadj : (liftGraph ρ).Adj v w := by simpa using hD' hvw
-        rw [if_pos hvw, if_pos ⟨hadj, hvw⟩, mul_one]
+        rw [ite_eq_left hvw, ite_eq_left ⟨hadj, hvw⟩, mul_one]
         simp only [φ]
-        rw [if_pos ⟨h.1, h.2 _ _ hadj.1.ne⟩]
-      · rw [if_neg hvw, if_neg fun h => hvw h.2, mul_zero]
+        rw [ite_eq_left ⟨h.1, h.2 _ _ hadj.1.ne⟩]
+      · rw [ite_eq_right hvw, ite_eq_right fun h => hvw h.2, mul_zero]
     · refine sum_nonneg fun v _ => sum_nonneg fun w _ => ?_
       simp only [φ]
       split_ifs <;> positivity
@@ -289,7 +289,7 @@ theorem large_le {t : ℝ} (ht : 0 ≤ t) :
     have hgood : N ≤ 10 * (N - #(cls F s(v.1, w.1))) := by
       have : #(cls (insert s(v, w) F) s(v.1, w.1)) = #(cls F s(v.1, w.1)) + 1 := by
         unfold cls
-        rw [filter_insert, if_pos (by simp), card_insert_of_notMem (by simp [he])]
+        rw [filter_insert, ite_eq_left (by simp), card_insert_of_notMem (by simp [he])]
       unfold Good at hg
       rw [this] at hg
       omega
@@ -305,13 +305,13 @@ theorem large_le {t : ℝ} (ht : 0 ≤ t) :
       refine sum_le_sum fun ρ _ => ?_
       by_cases h5 : F ⊆ (liftGraph ρ).edgeFinset
       · by_cases h6 : (liftGraph ρ).Adj v w
-        · simp only [h5, h6, he, not_false_iff, and_self, if_true, mul_one, φ, card_insert_of_notMem he]
+        · simp only [h5, h6, he, not_false_iff, and_self, ite_true, mul_one, φ, card_insert_of_notMem he]
           split_ifs
           · exact le_of_eq (pow_succ' _ _)
           · positivity
         · simp [h5, h6]
       · simp [h5]
-    rw [if_pos hP]
+    rw [ite_eq_left hP]
     calc _ ≤ (N : ℝ) * (t * t ^ #F *
           #{ρ : Lift s N | F ⊆ (liftGraph ρ).edgeFinset ∧ (liftGraph ρ).Adj v w}) := by gcongr
       _ = t * t ^ #F * (N * #{ρ : Lift s N | F ⊆ (liftGraph ρ).edgeFinset ∧ (liftGraph ρ).Adj v w}) := by ring
@@ -322,12 +322,12 @@ theorem large_le {t : ℝ} (ht : 0 ≤ t) :
     · intro ρ _
       by_cases h5 : F ⊆ (liftGraph ρ).edgeFinset
       · by_cases h6 : (liftGraph ρ).Adj v w ∧ s(v, w) ∉ F
-        · rw [if_pos h5, if_pos h6]
+        · rw [ite_eq_left h5, ite_eq_left h6]
           simp only [φ]
-          refine if_neg fun h7 => hok ⟨⟨h6.1.1.ne, h6.2⟩, ?_, h7.2⟩
+          refine ite_eq_right fun h7 => hok ⟨⟨h6.1.1.ne, h6.2⟩, ?_, h7.2⟩
           exact (par_insert h6.1.ne h6.2).1 ((par_self v).2 h7.1)
-        · rw [if_pos h5, if_neg h6]
-      · rw [if_neg h5]
+        · rw [ite_eq_left h5, ite_eq_right h6]
+      · rw [ite_eq_right h5]
 
 /-- The weight of the good even sets, counted with twice their number of edges. -/
 def goodSum (t : ℝ) (ρ : Lift s N) : ℝ := ∑ D ∈ (liftGraph ρ).edgeFinset.powerset,
@@ -348,19 +348,19 @@ lemma split_even [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t �
   have hsnn : 0 ≤ (L : ℝ) * (if Evn D ∧ 2 * #D ≤ L then t ^ #D else 0) := by split_ifs <;> positivity
   by_cases he : Evn D
   swap
-  · simp only [he, false_and, if_false, mul_zero, add_zero, le_refl]
-  simp only [he, true_and, if_true] at hsnn ⊢
+  · simp only [he, false_and, ite_false, mul_zero, add_zero, le_refl]
+  simp only [he, true_and, ite_true] at hsnn ⊢
   by_cases hg : ∀ x y, x ≠ y → Good D s(x, y)
-  · rw [if_pos hg, if_neg (not_not.2 hg)]
+  · rw [ite_eq_left hg, ite_eq_right (not_not.2 hg)]
     by_cases hsm : 2 * #D ≤ L
-    · rw [if_pos hsm]
+    · rw [ite_eq_left hsm]
       have : 0 ≤ t ^ #D * (2 * #D) := by positivity
       linarith
-    · rw [if_neg hsm]
+    · rw [ite_eq_right hsm]
       have h1 : (L : ℝ) ≤ 2 * #D := by exact_mod_cast (not_le.1 hsm).le
       have := mul_le_mul_of_nonneg_left h1 hp
       linarith
-  · rw [if_neg hg, if_pos hg]
+  · rw [ite_eq_right hg, ite_eq_left hg]
     linarith
 
 lemma final_arith {L m Z S B R : ℝ} (hm : 0 ≤ m) (_hR : 0 ≤ R) (h1 : L * m / 4 * S ≤ 3 * R)

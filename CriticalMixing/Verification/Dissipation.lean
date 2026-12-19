@@ -57,10 +57,10 @@ theorem criticalEntropy : CommonEntropy := by
   have h₃ := hB.mono (min_le_right a b)
   refine ⟨c, lt_min ha hb, fun n Δ hΔ hn G hG => ⟨?_, ?_, ?_⟩⟩
   · rw [ferro_eq, Ising.ferro_eq hΔ]
-    simpa only [signedBeta, signJ, Bool.false_eq_true, if_false, one_mul] using
+    simpa only [signedBeta, signJ, Bool.false_eq_true, ite_false, one_mul] using
       @spin_bound n Δ c ⟨false⟩ h₁ hΔ hn G hG
   · rw [anti_eq, Ising.anti_eq hΔ]
-    simpa only [signedBeta, signJ, if_true, neg_one_mul] using
+    simpa only [signedBeta, signJ, ite_true, neg_one_mul] using
       @spin_bound n Δ c ⟨true⟩ h₂ hΔ hn G hG
   intro ℓ hℓ
   rw [vector_eq]

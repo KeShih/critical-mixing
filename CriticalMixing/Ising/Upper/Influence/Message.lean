@@ -47,11 +47,11 @@ def top (G : SimpleGraph V) (b : ℝ) (S : Finset V) (c : Choice V) (n : ℕ) (x
   c.fld x + ∑ y ∈ ch G x, msg G b S c n (y :: x)
 
 theorem msg_of_mem {b : ℝ} {S : Finset V} (c : Choice V) (n : ℕ) {a : V} {l : List V} (h : a ∈ S) :
-    msg G b S c (n + 1) (a :: l) = spin (c.sg (a :: l)) * Real.artanh b := by rw [msg, if_pos h]
+    msg G b S c (n + 1) (a :: l) = spin (c.sg (a :: l)) * Real.artanh b := by rw [msg, ite_eq_left h]
 
 theorem msg_of_notMem {b : ℝ} {S : Finset V} (c : Choice V) (n : ℕ) {a : V} {l : List V}
     (h : a ∉ S) : msg G b S c (n + 1) (a :: l) = msgf b (top G b S c n (a :: l)) := by
-  rw [msg, if_neg h]; rfl
+  rw [msg, ite_eq_right h]; rfl
 
 /-! ### The dependence on the pinned set -/
 
@@ -281,7 +281,7 @@ theorem msg_pos (hd : 2 ≤ d) {z : V} {sg : List V → Bool} (hz : ∀ t, sg (z
       by_cases h : a ∈ ({z} : Finset V)
       · rw [msg_of_mem _ n h]
         have : sg (a :: l) = true := by rw [Finset.mem_singleton.1 h]; exact hz _
-        simp only [this, spin, if_true, one_mul]
+        simp only [this, spin, ite_true, one_mul]
         exact artanh_inv_nonneg hd
       · rw [msg_of_notMem _ n h]
         refine msgf_nonneg hb0.le ?_
@@ -310,7 +310,7 @@ theorem tanh_msg_ge (hd : 2 ≤ d) {z : V} {sg : List V → Bool} (hz : ∀ t, s
       by_cases h : a ∈ ({z} : Finset V)
       · rw [msg_of_mem _ n h]
         have : sg (a :: s) = true := by rw [Finset.mem_singleton.1 h]; exact hz _
-        simp only [this, spin, if_true, one_mul]
+        simp only [this, spin, ite_true, one_mul]
         rw [Real.tanh_artanh ⟨by linarith, by linarith⟩]
         calc ((d : ℝ)⁻¹) ^ (l + 1) ≤ ((d : ℝ)⁻¹) ^ 1 :=
               pow_le_pow_of_le_one hb0.le (by linarith) (by omega)

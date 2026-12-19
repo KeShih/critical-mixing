@@ -77,7 +77,7 @@ lemma survive_half (hd : 1 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1)
     rw [← av_add, ← av_mul_left]
     refine av_congr fun l _ => ?_
     by_cases hs : SL G ℓ Q.1 Q.2 l <;> by_cases hi : Shared.IsInduced G (Q.2 :: l) <;>
-      simp only [hs, hi, IL, kap, and_true, and_false, if_true, if_false] <;> norm_num
+      simp only [hs, hi, IL, kap, and_true, and_false, ite_true, ite_false] <;> norm_num
   rw [h7] at h5
   unfold inducedMass
   linarith

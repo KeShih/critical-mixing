@@ -36,7 +36,7 @@ theorem coinE_prod_self (u : ℝ) (A : Finset V) (f g : V → ℝ) :
     rw [coinE_insert hz, Finset.prod_insert hz, ← ih, ← coinE_const_mul]
     refine coinE_congr fun B hB => ?_
     have hzB : z ∉ B := fun h => hz (hB h)
-    rw [Finset.prod_insert hz, Finset.prod_insert hz, if_neg hzB, if_pos (mem_insert_self z B)]
+    rw [Finset.prod_insert hz, Finset.prod_insert hz, ite_eq_right hzB, ite_eq_left (mem_insert_self z B)]
     have : ∏ v ∈ A, (if v ∈ insert z B then f v else g v) = ∏ v ∈ A, if v ∈ B then f v else g v := by
       refine Finset.prod_congr rfl fun v hv => ?_
       have hvz : v ≠ z := fun h => hz (h ▸ hv)
@@ -65,10 +65,10 @@ def free (A S : Finset V) : ℝ := if Disjoint A S then 1 else 0
 theorem free_eq_prod (A S : Finset V) : free A S = ∏ v ∈ A, if v ∈ S then (0 : ℝ) else 1 := by
   unfold free
   split_ifs with h
-  · exact (Finset.prod_eq_one fun v hv => if_neg (Finset.disjoint_left.1 h hv)).symm
+  · exact (Finset.prod_eq_one fun v hv => ite_eq_right (Finset.disjoint_left.1 h hv)).symm
   · obtain ⟨v, hv, hS⟩ := Finset.not_disjoint_iff.1 h
     symm
-    exact Finset.prod_eq_zero hv (if_pos hS)
+    exact Finset.prod_eq_zero hv (ite_eq_left hS)
 
 theorem free_nonneg (A S : Finset V) : 0 ≤ free A S := by unfold free; split_ifs <;> norm_num
 
@@ -101,17 +101,17 @@ theorem coinE_labels {ι : Type*} [DecidableEq ι] (u : ℝ) (A : Finset V) (I :
   rw [Finset.prod_union hdis, Finset.prod_image hinj] at h
   have e1 : ∏ v ∈ A, (u * (if v ∈ A then 0 else K' v) + (1 - u) * 1) = (1 - u) ^ A.card := by
     rw [← Finset.prod_const]
-    exact Finset.prod_congr rfl fun v hv => by rw [if_pos hv]; ring
+    exact Finset.prod_congr rfl fun v hv => by rw [ite_eq_left hv]; ring
   have e2 : ∏ i ∈ I, (u * (if ℓ i ∈ A then 0 else K' (ℓ i)) + (1 - u) * 1) =
       ∏ i ∈ I, (1 - u * (1 - K i)) :=
-    Finset.prod_congr rfl fun i hi => by rw [if_neg (hA i hi), hK i hi]; ring
+    Finset.prod_congr rfl fun i hi => by rw [ite_eq_right (hA i hi), hK i hi]; ring
   rw [e1, e2] at h
   rw [← h]
   refine coinE_congr fun S _ => ?_
   rw [Finset.prod_union hdis, Finset.prod_image hinj, free_eq_prod]
   congr 1
-  · exact Finset.prod_congr rfl fun v hv => by rw [if_pos hv]
-  · exact Finset.prod_congr rfl fun i hi => by rw [if_neg (hA i hi), hK i hi]
+  · exact Finset.prod_congr rfl fun v hv => by rw [ite_eq_left hv]
+  · exact Finset.prod_congr rfl fun i hi => by rw [ite_eq_right (hA i hi), hK i hi]
 
 /-- The indicator that a site is chosen. -/
 def pin (z : V) (S : Finset V) : ℝ := if z ∈ S then 1 else 0
@@ -127,22 +127,22 @@ theorem coinE_chosen (u : ℝ) (A B : Finset V) (h : Disjoint A B) :
   have e1 : ∏ v ∈ A, (u * (if v ∈ A then 0 else 1) + (1 - u) * (if v ∈ A then 1 else 0)) =
       (1 - u) ^ A.card := by
     rw [← Finset.prod_const]
-    exact Finset.prod_congr rfl fun v hv => by rw [if_pos hv, if_pos hv]; ring
+    exact Finset.prod_congr rfl fun v hv => by rw [ite_eq_left hv, ite_eq_left hv]; ring
   have e2 : ∏ v ∈ B, (u * (if v ∈ A then 0 else 1) + (1 - u) * (if v ∈ A then 1 else 0)) =
       u ^ B.card := by
     rw [← Finset.prod_const]
     refine Finset.prod_congr rfl fun v hv => ?_
     have := Finset.disjoint_right.1 h hv
-    rw [if_neg this, if_neg this]; ring
+    rw [ite_eq_right this, ite_eq_right this]; ring
   rw [e1, e2] at h1
   rw [← h1]
   refine coinE_congr fun S _ => ?_
   rw [Finset.prod_union h, free_eq_prod]
   congr 1
-  · exact Finset.prod_congr rfl fun v hv => by rw [if_pos hv, if_pos hv]
+  · exact Finset.prod_congr rfl fun v hv => by rw [ite_eq_left hv, ite_eq_left hv]
   · refine Finset.prod_congr rfl fun v hv => ?_
     have := Finset.disjoint_right.1 h hv
-    rw [if_neg this, if_neg this]; rfl
+    rw [ite_eq_right this, ite_eq_right this]; rfl
 
 theorem coinE_pin (u : ℝ) (z : V) : coinE u univ (pin z) = u := by
   have h := coinE_chosen u (∅ : Finset V) {z} (Finset.disjoint_empty_left _)
@@ -161,8 +161,8 @@ theorem coinE_two_pins {u : ℝ} (_h0 : 0 ≤ u) (h1 : u ≤ 1) {A : Finset V} {
       refine coinE_congr fun S _ => ?_
       unfold free pin
       by_cases h : w ∈ S
-      · rw [if_neg (Finset.not_disjoint_iff.2 ⟨w, hw, h⟩)]; ring
-      · rw [if_neg h]; ring
+      · rw [ite_eq_right (Finset.not_disjoint_iff.2 ⟨w, hw, h⟩)]; ring
+      · rw [ite_eq_right h]; ring
     rw [this]
     exact mul_nonneg (pow_nonneg (by linarith) _) (sq_nonneg u)
   · have h := coinE_chosen u A {z, w} (by
@@ -189,7 +189,7 @@ theorem prod_le_prod_add {ι : Type*} (s : Finset ι) (a b e : ι → ℝ) (ha :
     have e0 := he j (mem_insert_self _ _)
     have hj' := h j (mem_insert_self _ _)
     have p0 : 0 ≤ ∏ i ∈ s, a i := Finset.prod_nonneg fun i hi => (ha i (mem_insert_of_mem hi)).1
-    have p1 : ∏ i ∈ s, a i ≤ 1 := Finset.prod_le_one (fun i hi => (ha i (mem_insert_of_mem hi)).1)
+    have p1 : ∏ i ∈ s, a i ≤ 1 := Finset.prod_le_one₀ (fun i hi => (ha i (mem_insert_of_mem hi)).1)
       fun i hi => (ha i (mem_insert_of_mem hi)).2
     have s0 : 0 ≤ ∑ i ∈ s, e i := Finset.sum_nonneg fun i hi => he i (mem_insert_of_mem hi)
     calc a j * ∏ i ∈ s, a i ≤ (b j + e j) * ∏ i ∈ s, a i := mul_le_mul_of_nonneg_right hj' p0

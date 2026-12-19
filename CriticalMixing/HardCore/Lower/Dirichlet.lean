@@ -76,7 +76,7 @@ lemma weight_update_le {a : ℝ} (ha : 0 < a) (G : SimpleGraph V) (σ : V → Bo
         · subst e; simp
         · rw [Function.update_of_ne e] at hw ⊢; exact hw
     unfold hardCoreWeight
-    rw [if_pos h, if_pos h']
+    rw [ite_eq_left h, ite_eq_left h']
     have e : (univ.filter fun u => Function.update σ v true u = true)
         = insert v (univ.filter fun u => Function.update σ v false u = true) := by
       ext u; by_cases e : u = v
@@ -84,7 +84,7 @@ lemma weight_update_le {a : ℝ} (ha : 0 < a) (G : SimpleGraph V) (σ : V → Bo
       · simp [e]
     rw [e, Finset.card_insert_of_notMem (by simp), pow_succ, mul_comm]
   · unfold hardCoreWeight
-    rw [if_neg h]
+    rw [ite_eq_right h]
     exact mul_nonneg ha.le (weight_nonneg ha G _)
 
 lemma lin_update (ε : V → ℝ) (σ : V → Bool) (v : V) (b : Bool) :
@@ -167,7 +167,7 @@ lemma dirichlet_lin_le {a : ℝ} (ha : 0 < a) (G : SimpleGraph V) (ε : V → �
     have h0 := hw (Function.update σ v true)
     have hε := sq_nonneg (ε v)
     rw [← hwdef] at h
-    simp only [if_true, mul_one, add_sub_cancel_left, sub_self]
+    simp only [ite_true, mul_one, add_sub_cancel_left, sub_self]
     nlinarith [mul_le_mul_of_nonneg_right h hε, mul_nonneg (mul_nonneg ha.le hε) h0]
   rw [← Finset.mul_sum, h3] at this
   nlinarith
@@ -187,7 +187,7 @@ lemma dirichlet_lin_pos {a : ℝ} (ha : 0 < a) (G : SimpleGraph V) (ε : V → �
     simp
   have h1 : hardCoreWeight a G (Function.update (fun _ => false) v true) = a := by
     unfold hardCoreWeight
-    rw [if_pos]
+    rw [ite_eq_left]
     · have : (univ.filter fun u => Function.update (fun _ : V => false) v true u = true) = {v} := by
         ext u; by_cases e : u = v
         · subst e; simp
@@ -208,7 +208,7 @@ lemma dirichlet_lin_pos {a : ℝ} (ha : 0 < a) (G : SimpleGraph V) (ε : V → �
   refine mul_pos hg ?_
   have : condExp (hardCoreWeight a G) v (lin ε) (fun _ => false) ≠ 0 := by
     intro h; rw [h] at hspec
-    simp only [if_true, mul_zero, mul_one, zero_add, add_zero] at hspec
+    simp only [ite_true, mul_zero, mul_one, zero_add, add_zero] at hspec
     exact (mul_ne_zero ha.ne' hv) hspec.symm
   rw [zero_sub, neg_sq]; positivity
 

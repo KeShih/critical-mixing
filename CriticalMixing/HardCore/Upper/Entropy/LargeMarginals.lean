@@ -72,7 +72,7 @@ theorem sum_large_le_kl (G : SimpleGraph V) {ℓ : V → ℝ} (hℓ : ∀ v, 0 �
   have e2 : ∑ i, ℓ i * (Real.exp (if i ∈ I then h i else 0) - 1) =
       ∑ i ∈ I, ℓ i * (Real.exp (h i) - 1) := by
     rw [← Finset.sum_subset (Finset.subset_univ I)]
-    · exact Finset.sum_congr rfl fun i hi => by rw [if_pos hi]
+    · exact Finset.sum_congr rfl fun i hi => by rw [ite_eq_left hi]
     · intro i _ hi; simp [hi]
   rw [e2] at h2
   rw [Finset.sum_sub_distrib]

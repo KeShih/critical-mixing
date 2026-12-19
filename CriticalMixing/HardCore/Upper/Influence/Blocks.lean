@@ -171,7 +171,7 @@ theorem rho_pow_le (hd : 2 ≤ d) : rhoB d t ^ JB t ≤ 8 * del t ^ 2 := by
   have h3 : rhoB d t ^ JB t ≤ Real.exp (-(1 / (2 * del t))) := by
     calc rhoB d t ^ JB t ≤ Real.exp (-(al t / 2)) ^ JB t :=
           pow_le_pow_left₀ (b.rho_nonneg hd) h1 _
-      _ = Real.exp (-(JB t * (al t / 2))) := by rw [← Real.exp_nat_mul]; congr 1; ring
+      _ = Real.exp (-(JB t * (al t / 2))) := by rw [← Real.exp_natCast_mul]; congr 1; ring
       _ ≤ _ := Real.exp_le_exp.2 (by linarith)
   refine h3.trans ?_
   have h4 := Real.pow_div_factorial_le_exp (1 / (2 * del t)) (by positivity) 2
@@ -373,7 +373,7 @@ theorem xQ_le_deficit (hW : WeitzRecursion) (hc : 0 < c) (hS : Sys G d ℓ 1) (h
     (hF : ∀ ρ Q, Nontop G Q → StepFacts G d ℓ c ρ Q) {δ : ℝ} (hδ : 0 < δ) {Q : St V}
     (hQ : Nontop G Q) (hl : Live ℓ Q) :
     xQ G d ℓ Q ≤ (1 + δ) * Z G Ω ℓ 0 Q + 8 / (c * δ ^ 2) * (Z G Ω ℓ 0 Q - Z G Ω ℓ 1 Q) := by
-  have hZ0 : Z G Ω ℓ 0 Q = 1 := by rw [Z, Zg, if_pos hl]
+  have hZ0 : Z G Ω ℓ 0 Q = 1 := by rw [Z, Zg, ite_eq_left hl]
   have hZ1 := Z_le_one hc.le hS hΩ hF hQ 1
   have hcoef : 0 ≤ 8 / (c * δ ^ 2) := by positivity
   rw [hZ0, mul_one]

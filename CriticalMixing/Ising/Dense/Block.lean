@@ -63,13 +63,13 @@ lemma spin_step (hn : 0 < n) (hw : ∀ x, 0 < W x) (x : Fin n → Bool) (i : Fin
       spin (x i) + if i = j then conditional W x i - spin (x i) else 0 := by
     by_cases hij : i = j
     · subst j
-      rw [if_pos rfl, conditional]
+      rw [ite_eq_left rfl, conditional]
       ring
-    · simp only [condExp, update_of_ne hij, ← Finset.sum_mul, if_neg hij, add_zero]
+    · simp only [condExp, update_of_ne hij, ← Finset.sum_mul, ite_eq_right hij, add_zero]
       rw [mul_comm, mul_div_cancel_right₀ _ (fiber_pos (fun y => (hw y).le) j (hw x).ne').ne']
   rw [mean_heat]
   simp only [hc, sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-    sum_ite_eq, mem_univ, if_true]
+    sum_ite_eq, mem_univ, ite_true]
   have : (0 : ℝ) < n := by positivity
   field_simp
   ring

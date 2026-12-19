@@ -124,7 +124,7 @@ theorem rowLe_prod {L : List (Matrix V V ℝ)} (h0 : ∀ A ∈ L, Nonneg A) {a :
     intro i
     rw [List.map_cons, List.prod_cons, RowLe.sum_mul_row, e]
     simp only [Matrix.add_apply, add_mul, Finset.sum_add_distrib, Matrix.one_apply, ite_mul, one_mul,
-      zero_mul, Finset.sum_ite_eq, mem_univ, if_true]
+      zero_mul, Finset.sum_ite_eq, mem_univ, ite_true]
     have h3 : ∑ k, A i k * ∑ j, ((L.map (1 + ·)).prod : Matrix V V ℝ) k j ≤ (∑ k, A i k) * (1 - a)⁻¹ := by
       rw [Finset.sum_mul]
       exact Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hb k) (hA i k)

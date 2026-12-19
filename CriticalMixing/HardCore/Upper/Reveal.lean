@@ -60,9 +60,9 @@ theorem hasDerivAt_sum_bern (g : Finset V → ℝ) {t : ℝ} (ht : t ≠ 1) :
     have : j ≠ i := (Finset.mem_erase.1 hj).1
     simp [this]
   have e2 : bern t univ S = (1 - t) * P i S := by
-    rw [bern, ← Finset.mul_prod_erase univ _ (Finset.mem_univ i), if_neg hi]
+    rw [bern, ← Finset.mul_prod_erase univ _ (Finset.mem_univ i), ite_eq_right hi]
   rw [e1, e2]
-  simp only [hi, if_false, Finset.mem_insert_self, if_true, Finset.insert_idem, sub_self, mul_zero,
+  simp only [hi, ite_false, Finset.mem_insert_self, ite_true, Finset.insert_idem, sub_self, mul_zero,
     zero_div, add_zero]
   field_simp
   ring
@@ -112,8 +112,8 @@ theorem massOn_abs {ν μ : (V → Bool) → ℝ} (hμ : ∀ X, 0 ≤ μ X) (hs 
   refine Finset.sum_eq_zero fun X hX => ?_
   have := hz X hX
   by_cases hi : X i = true
-  · rw [if_pos hi] at this ⊢; exact term_abs hs this
-  · rw [if_neg hi]
+  · rw [ite_eq_left hi] at this ⊢; exact term_abs hs this
+  · rw [ite_eq_right hi]
 
 theorem massOff_abs {ν μ : (V → Bool) → ℝ} (hμ : ∀ X, 0 ≤ μ X) (hs : ∀ X, μ X = 0 → ν X = 0)
     (r : ℝ) (Y : Rec V) (i : V) (h : massOff μ r Y i = 0) : massOff ν r Y i = 0 := by
@@ -124,8 +124,8 @@ theorem massOff_abs {ν μ : (V → Bool) → ℝ} (hμ : ∀ X, 0 ≤ μ X) (hs
   refine Finset.sum_eq_zero fun X hX => ?_
   have := hz X hX
   by_cases hi : X i = true
-  · rw [if_pos hi]
-  · rw [if_neg hi] at this ⊢; exact term_abs hs this
+  · rw [ite_eq_left hi]
+  · rw [ite_eq_right hi] at this ⊢; exact term_abs hs this
 
 theorem mass_abs {ν μ : (V → Bool) → ℝ} (hμ : ∀ X, 0 ≤ μ X) (hs : ∀ X, μ X = 0 → ν X = 0)
     (r : ℝ) (Y : Rec V) (h : mass μ r Y = 0) : mass ν r Y = 0 := by
@@ -180,10 +180,10 @@ theorem filter_insert_on {S O : Finset V} {i : V} (hS : i ∉ S) (hO : i ∉ O) 
   have hi : i ∉ S.filter fun v => X v = true := fun h => hS (Finset.mem_filter.1 h).1
   rw [Finset.filter_insert]
   by_cases h : X i = true
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     refine ⟨fun e => ⟨h, ?_⟩, fun e => by rw [e.2]⟩
     rw [← Finset.erase_insert hi, e, Finset.erase_insert hO]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact ⟨fun e => absurd (e ▸ Finset.mem_insert_self i O) hi, fun e => absurd e.1 h⟩
 
 theorem filter_insert_off {S O : Finset V} {i : V} (hO : i ∉ O) (X : V → Bool) :
@@ -191,9 +191,9 @@ theorem filter_insert_off {S O : Finset V} {i : V} (hO : i ∉ O) (X : V → Boo
       X i ≠ true ∧ S.filter (fun v => X v = true) = O := by
   rw [Finset.filter_insert]
   by_cases h : X i = true
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun e => absurd (e ▸ Finset.mem_insert_self i _) hO, fun e => absurd h e.1⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact ⟨fun e => ⟨h, e⟩, fun e => e.2⟩
 
 theorem mass_insert_on (p : (V → Bool) → ℝ) (r : ℝ) {S O : Finset V} (R : Finset V) {i : V}
@@ -216,7 +216,7 @@ theorem mass_eq_zero_of_mem (p : (V → Bool) → ℝ) (r : ℝ) {S O : Finset V
     have h1 : (S.filter fun v => X v = true) = O := h.1
     rw [← h1] at hO
     exact hS (Finset.mem_filter.1 hO).1
-  rw [lik, if_neg hc, mul_zero]
+  rw [lik, ite_eq_right hc, mul_zero]
 
 /-- The value of a revealed site is known. -/
 theorem occ_post_of_mem (p : (V → Bool) → ℝ) (r : ℝ) (Y : Rec V) {i : V} (hi : i ∈ Y.S)
@@ -225,15 +225,15 @@ theorem occ_post_of_mem (p : (V → Bool) → ℝ) (r : ℝ) (Y : Rec V) {i : V}
   split_ifs with hO
   · refine Finset.sum_congr rfl fun X _ => ?_
     by_cases hX : X i = true
-    · rw [if_pos hX]
+    · rw [ite_eq_left hX]
     · have hc : ¬Compat Y X := fun h => by
         rw [← h.1] at hO; exact hX (Finset.mem_filter.1 hO).2
-      rw [if_neg hX, lik, if_neg hc, mul_zero]
+      rw [ite_eq_right hX, lik, ite_eq_right hc, mul_zero]
   · refine Finset.sum_eq_zero fun X _ => ?_
     by_cases hX : X i = true
     · have hc : ¬Compat Y X := fun h => hO (h.1 ▸ Finset.mem_filter.2 ⟨hi, hX⟩)
-      rw [if_pos hX, lik, if_neg hc, mul_zero]
-    · rw [if_neg hX]
+      rw [ite_eq_left hX, lik, ite_eq_right hc, mul_zero]
+    · rw [ite_eq_right hX]
 
 theorem mass_mul_berKL_of_mem {ν μ : (V → Bool) → ℝ} (hμ : ∀ X, 0 ≤ μ X)
     (hs : ∀ X, μ X = 0 → ν X = 0) (r : ℝ) (Y : Rec V) {i : V} (hi : i ∈ Y.S) :

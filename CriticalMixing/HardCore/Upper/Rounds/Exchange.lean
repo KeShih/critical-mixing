@@ -139,13 +139,13 @@ theorem merge_weight {t θ : ℝ} (h : t + (1 - t) * θ ≠ 0) {S B : Finset V} 
   have hv : v ∈ B → v ∉ S := fun h => Finset.mem_compl.1 (hB h)
   by_cases h1 : v ∈ S <;> by_cases h2 : v ∈ B
   · exact absurd h1 (hv h2)
-  · simp only [Finset.mem_univ, Finset.mem_compl, Finset.mem_union, h1, h2, if_true, if_false,
+  · simp only [Finset.mem_univ, Finset.mem_compl, Finset.mem_union, h1, h2, ite_true, ite_false,
       not_true, true_or]
     field_simp; ring
-  · simp only [Finset.mem_univ, Finset.mem_compl, Finset.mem_union, h1, h2, if_true, if_false,
+  · simp only [Finset.mem_univ, Finset.mem_compl, Finset.mem_union, h1, h2, ite_true, ite_false,
       not_false_iff, or_true]
     field_simp
-  · simp only [Finset.mem_univ, Finset.mem_compl, Finset.mem_union, h1, h2, if_true, if_false,
+  · simp only [Finset.mem_univ, Finset.mem_compl, Finset.mem_union, h1, h2, ite_true, ite_false,
       not_false_iff, or_self]
     ring
 

@@ -38,7 +38,7 @@ theorem continuous_mass (p : (V → Bool) → ℝ) (Y : Rec V) : Continuous fun 
 theorem mass_pos {p : (V → Bool) → ℝ} (hp : ∀ X, 0 ≤ p X) {Y : Rec V} {X : V → Bool}
     (hX : p X ≠ 0) (hY : Compat Y X) (r : ℝ) : 0 < mass p r Y := by
   refine Finset.sum_pos' (fun Z _ => mul_nonneg (hp Z) (lik_nonneg r Y Z)) ⟨X, mem_univ X, ?_⟩
-  rw [lik, if_pos hY]
+  rw [lik, ite_eq_left hY]
   exact mul_pos ((hp X).lt_of_ne (Ne.symm hX)) (Real.exp_pos _)
 
 theorem continuous_Frem {ν μ : (V → Bool) → ℝ} (hν : ∀ X, 0 ≤ ν X) (hμ : ∀ X, 0 ≤ μ X)
@@ -50,7 +50,8 @@ theorem continuous_Frem {ν μ : (V → Bool) → ℝ} (hν : ∀ X, 0 ≤ ν X)
   have hX' : μ X ≠ 0 := fun h => hX (hs X h)
   refine continuous_const.mul (continuous_finsetSum _ fun S _ => continuous_const.mul
     (continuous_finsetSum _ fun E _ => ?_))
-  refine Continuous.mul ?_ ?_
+  refine Continuous.mul (f := fun r => bern (1 - Real.exp (-r)) univ E)
+    (g := fun r => kl (post ν r (obs X S E)) (post μ r (obs X S E))) ?_ ?_
   · unfold bern
     refine continuous_finsetProd _ fun v _ => ?_
     split_ifs <;> fun_prop
@@ -67,7 +68,7 @@ theorem continuous_Frem {ν μ : (V → Bool) → ℝ} (hν : ∀ X, 0 ≤ ν X)
     by_cases hc : Compat (obs X S E) Z
     · have hZ' : μ Z ≠ 0 := fun h => hZ (hs Z h)
       have hl : ∀ r, lik r (obs X S E) Z ≠ 0 := fun r => by
-        rw [lik, if_pos hc]; exact Real.exp_ne_zero _
+        rw [lik, ite_eq_left hc]; exact Real.exp_ne_zero _
       have k1 : Continuous fun r => ν Z * lik r (obs X S E) Z / mass ν r (obs X S E) :=
         (continuous_const.mul (continuous_lik _ Z)).div c1 fun r => (p1 r).ne'
       have k2 : Continuous fun r => μ Z * lik r (obs X S E) Z / mass μ r (obs X S E) :=
@@ -77,14 +78,14 @@ theorem continuous_Frem {ν μ : (V → Bool) → ℝ} (hν : ∀ X, 0 ≤ ν X)
       have n2 : ∀ r, μ Z * lik r (obs X S E) Z / mass μ r (obs X S E) ≠ 0 := fun r =>
         div_ne_zero (mul_ne_zero hZ' (hl r)) (p2 r).ne'
       exact k1.mul ((k1.div k2 n2).log fun r => div_ne_zero (n1 r) (n2 r))
-    · have hl : ∀ r, lik r (obs X S E) Z = 0 := fun r => by rw [lik, if_neg hc]
+    · have hl : ∀ r, lik r (obs X S E) Z = 0 := fun r => by rw [lik, ite_eq_right hc]
       simp only [hl, mul_zero, zero_div, zero_mul]; exact continuous_const
 
 theorem sum_bern_zero (f : Finset V → ℝ) : ∑ S : Finset V, bern 0 univ S * f S = f ∅ := by
   rw [Finset.sum_eq_single ∅]
   · simp [bern]
   · intro S _ hS
-    obtain ⟨v, hv⟩ := Finset.nonempty_iff_ne_empty.2 hS
+    obtain ⟨v, hv⟩ := Finset.ne_empty_iff_nonempty.1 hS
     rw [bern, Finset.prod_eq_zero (mem_univ v) (by simp [hv]), zero_mul]
   · intro h; exact absurd (mem_univ _) h
 
@@ -137,7 +138,7 @@ theorem succ_mul_lamC_le {d : ℕ} (hd : 2 ≤ d) : ((d + 1 : ℕ) : ℝ) * lamC
     rw [e]
     calc (1 / ((d : ℝ) - 1) + 1) ^ (d + 1) ≤ Real.exp (1 / ((d : ℝ) - 1)) ^ (d + 1) :=
           pow_le_pow_left₀ (by positivity) (Real.add_one_le_exp _) _
-      _ = Real.exp (((d + 1 : ℕ) : ℝ) * (1 / ((d : ℝ) - 1))) := by rw [Real.exp_nat_mul]
+      _ = Real.exp (((d + 1 : ℕ) : ℝ) * (1 / ((d : ℝ) - 1))) := by rw [Real.exp_natCast_mul]
       _ ≤ Real.exp 3 := by
           rw [Real.exp_le_exp, mul_one_div, div_le_iff₀ h1]; push_cast; linarith
   have h3 := ent_lamC_pos hd

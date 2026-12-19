@@ -249,7 +249,7 @@ theorem prod_le_free (hd : 2 ≤ d) {m : ℕ} {x : List V} (hm : x ∈ desc G m 
   have hl := length_of_mem_level hm
   unfold free
   split_ifs with hf
-  · exact Finset.prod_le_one (fun i _ => Gf_nonneg hd S _) fun i _ => Gf_le_one hd S _
+  · exact Finset.prod_le_one₀ (fun i _ => Gf_nonneg hd S _) fun i _ => Gf_le_one hd S _
   · obtain ⟨v, hv, hS⟩ := Finset.not_disjoint_iff.1 hf
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hv
     rw [show x.length - 1 = m by omega] at hi

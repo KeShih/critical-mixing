@@ -70,7 +70,7 @@ theorem vac_le_mean_pow (hs : s.card ≤ d) (h : ∀ i ∈ s, q i ≤ 1) (hS : �
     rwa [sub_add_cancel, mul_div_cancel₀ _ ha.ne'] at h2
   have h1 : ∏ i ∈ s, (1 - q i) ≤ a ^ s.card * Real.exp (∑ i ∈ s, ((1 - q i) / a - 1)) := by
     rw [Real.exp_sum, ← Finset.prod_const, ← Finset.prod_mul_distrib]
-    exact Finset.prod_le_prod (fun i hi => by linarith [h i hi]) fun i _ => key _
+    exact Finset.prod_le_prod₀ (fun i hi => by linarith [h i hi]) fun i _ => key _
   have h2 : 1 ≤ (a * Real.exp (1 / a - 1)) ^ (d - s.card) := one_le_pow₀ (key 1)
   have h0 : 0 ≤ a ^ s.card * Real.exp (∑ i ∈ s, ((1 - q i) / a - 1)) := by positivity
   refine h1.trans ((le_mul_of_one_le_right h0 h2).trans (le_of_eq ?_))
@@ -82,7 +82,7 @@ theorem vac_le_mean_pow (hs : s.card ≤ d) (h : ∀ i ∈ s, q i ≤ 1) (hS : �
     have : (d : ℝ) - S = a * d := by simp only [a]; field_simp
     field_simp
     linarith
-  rw [mul_pow, ← Real.exp_nat_mul, e1, mul_mul_mul_comm, ← pow_add, ← Real.exp_add, e2,
+  rw [mul_pow, ← Real.exp_natCast_mul, e1, mul_mul_mul_comm, ← pow_add, ← Real.exp_add, e2,
     Nat.add_sub_cancel' hs, Real.exp_zero, mul_one]
 
 /-- The gap inequality at the critical activity, with its deficit. -/

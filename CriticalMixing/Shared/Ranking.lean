@@ -47,7 +47,7 @@ lemma sum_topLaw_mul (q : V × V → Prop) :
 
 lemma sum_topLaw (hd : 2 ≤ d) (hS : S.card = d + 1) : ∑ ab, topLaw d S ab = 1 := by
   have h := sum_topLaw_mul (d := d) (S := S) (fun _ => True)
-  simp only [if_true, mul_one, Finset.filter_true] at h
+  simp only [ite_true, mul_one, Finset.filter_true] at h
   have hd' : (0 : ℝ) < d := by positivity
   rw [h, Finset.offDiag_card, hS, show (d + 1) * (d + 1) - (d + 1) = (d + 1) * d by
     rw [Nat.mul_succ]; omega]
@@ -66,7 +66,7 @@ lemma topLaw_first (hd : 2 ≤ d) (hS : S.card = d + 1) {u t : V} (hu : u ∉ S)
       obtain ⟨hb1, hb2⟩ := Finset.mem_erase.1 hb
       have : u ≠ t := fun h => hu (h ▸ ht)
       refine Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨ht, hb2, Ne.symm hb1⟩, ?_⟩
-      exact if_neg this
+      exact ite_eq_right this
     have h2 := Finset.card_le_card h1
     rwa [Finset.card_image_of_injective _ (fun a b h => (Prod.mk.inj h).2),
       Finset.card_erase_of_mem ht, hS, Nat.add_sub_cancel] at h2
@@ -85,10 +85,10 @@ lemma topLaw_step (hd : 2 ≤ d) (hS : S.card = d + 1) {u t : V} (hu : u ∈ S) 
         S.offDiag.filter fun ab => topNext ab u = t := by
       intro ab hab
       rcases Finset.mem_insert.1 hab with rfl | hab
-      · exact Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨hu, ht, hut⟩, if_pos rfl⟩
+      · exact Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨hu, ht, hut⟩, ite_eq_left rfl⟩
       obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 hab
       obtain ⟨hb1, hb2⟩ := Finset.mem_erase.1 hb
-      exact Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨ht, hb2, Ne.symm hb1⟩, if_neg hut⟩
+      exact Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨ht, hb2, Ne.symm hb1⟩, ite_eq_right hut⟩
     have h2 := Finset.card_le_card h1
     rwa [Finset.card_insert_of_notMem (by simp [hut.symm]),
       Finset.card_image_of_injective _ (fun a b h => (Prod.mk.inj h).2),
@@ -111,7 +111,7 @@ lemma topLaw_meet (hd : 2 ≤ d) (hS : S.card = d + 1) (u u' : V) :
         simp only [Finset.coe_sigma, Set.mem_sigma_iff, Finset.mem_coe, Finset.mem_erase] at hab
         obtain ⟨⟨h1, h2, h3⟩, h4, h5⟩ := hab
         refine Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨h3, h5, Ne.symm h4⟩, ?_⟩
-        exact (if_neg (Ne.symm h2)).trans (if_neg (Ne.symm h1)).symm
+        exact (ite_eq_right (Ne.symm h2)).trans (ite_eq_right (Ne.symm h1)).symm
       · rintro ⟨a, b⟩ _ ⟨a', b'⟩ _ h
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
         rfl

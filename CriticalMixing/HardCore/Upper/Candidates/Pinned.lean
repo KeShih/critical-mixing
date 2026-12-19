@@ -84,13 +84,13 @@ theorem ideal_rec {E : Env V} (hE : E.OK) {Pj p : List V} (hP : E.Good Pj) (hp :
     have hlen := hc'.length_le
     rw [List.length_cons] at hlen
     obtain ⟨m, hm⟩ : ∃ m, Pj.length - p.length = m + 1 := ⟨Pj.length - p.length - 1, by omega⟩
-    rw [par_step hE.two_le hc hcs (j := m), ideal, if_pos h, hm]
-    · rw [ideal, if_pos hc', List.length_cons, show Pj.length - (p.length + 1) = m by omega]
+    rw [par_step hE.two_le hc hcs (j := m), ideal, ite_eq_left h, hm]
+    · rw [ideal, ite_eq_left hc', List.length_cons, show Pj.length - (p.length + 1) = m by omega]
     · intro k _ hk
-      rw [ideal, if_neg fun h' => hk (suffix_cons_unique h' hc')]
-  · rw [par_fixed hE.two_le hc, ideal, if_neg h]
+      rw [ideal, ite_eq_right fun h' => hk (suffix_cons_unique h' hc')]
+  · rw [par_fixed hE.two_le hc, ideal, ite_eq_right h]
     intro i _
-    rw [ideal, if_neg fun h' => h (suffix_of_cons h')]
+    rw [ideal, ite_eq_right fun h' => h (suffix_of_cons h')]
 
 /-- The recursion for the ideal masses. -/
 theorem idealZ_rec {E : Env V} (hE : E.OK) {Pj p : List V} (hP : E.Good Pj) (hp : p ≠ [])
@@ -104,12 +104,12 @@ theorem idealZ_rec {E : Env V} (hE : E.OK) {Pj p : List V} (hP : E.Good Pj) (hp 
     have hlen := hc'.length_le
     rw [List.length_cons] at hlen
     obtain ⟨m, hm⟩ : ∃ m, Pj.length - p.length = m + 1 := ⟨Pj.length - p.length - 1, by omega⟩
-    have e1 : ideal E.d Pj p = pT (1 / E.d) (m + 1) := by rw [ideal, if_pos h, hm]
-    have e2 : idealZ E.d Pj p = ZT (1 / E.d) (m + 1) := by rw [idealZ, if_pos h, hm]
+    have e1 : ideal E.d Pj p = pT (1 / E.d) (m + 1) := by rw [ideal, ite_eq_left h, hm]
+    have e2 : idealZ E.d Pj p = ZT (1 / E.d) (m + 1) := by rw [idealZ, ite_eq_left h, hm]
     have e3 : ideal E.d Pj (c :: p) = pT (1 / E.d) m := by
-      rw [ideal, if_pos hc', List.length_cons, show Pj.length - (p.length + 1) = m by omega]
+      rw [ideal, ite_eq_left hc', List.length_cons, show Pj.length - (p.length + 1) = m by omega]
     have e4 : idealZ E.d Pj (c :: p) = ZT (1 / E.d) m := by
-      rw [idealZ, if_pos hc', List.length_cons, show Pj.length - (p.length + 1) = m by omega]
+      rw [idealZ, ite_eq_left hc', List.length_cons, show Pj.length - (p.length + 1) = m by omega]
     rw [← Finset.sum_erase_add _ _ hcs, e1, e2, e3, e4,
       Finset.sum_congr rfl (g := fun _ => √(pT (1 / E.d) (m + 1) * (1 / E.d)))]
     · rw [← ZT_succ (inv_d_pos hE.two_le) (inv_d_le hE.two_le) m, Finset.sum_const, nsmul_eq_mul,
@@ -120,14 +120,14 @@ theorem idealZ_rec {E : Env V} (hE : E.OK) {Pj p : List V} (hP : E.Good Pj) (hp 
     · intro k hk
       have hk' : ¬k :: p <:+ Pj := fun h' =>
         (Finset.ne_of_mem_erase hk) (suffix_cons_unique h' hc')
-      rw [ideal, if_neg hk', idealZ, if_neg hk', mul_one]
+      rw [ideal, ite_eq_right hk', idealZ, ite_eq_right hk', mul_one]
   · have h1 : ∀ i ∈ E.slots p,
         √(ideal E.d Pj p * ideal E.d Pj (i :: p)) * idealZ E.d Pj (i :: p) = 1 / E.d := by
       intro i _
       have h' : ¬i :: p <:+ Pj := fun h' => h (suffix_of_cons h')
-      rw [ideal, if_neg h, ideal, if_neg h', idealZ, if_neg h', mul_one,
+      rw [ideal, ite_eq_right h, ideal, ite_eq_right h', idealZ, ite_eq_right h', mul_one,
         Real.sqrt_mul_self (by positivity)]
-    rw [Finset.sum_congr rfl h1, Finset.sum_const, hc, nsmul_eq_mul, idealZ, if_neg h]
+    rw [Finset.sum_congr rfl h1, Finset.sum_const, hc, nsmul_eq_mul, idealZ, ite_eq_right h]
     field_simp
 
 /-! ## The pinned query -/
@@ -182,7 +182,7 @@ theorem pin_of_cand (h : Regular G d t lam F Q) {z : V} (hz : z ∈ cand G d t F
         simp [pinFree, hadj]
       · intro u q hs hn
         obtain ⟨h1, h2⟩ := hfree u q hs fun h' => hn ((List.suffix_cons _ _).trans h')
-        simp only [pinFree, if_true, Finset.mem_sdiff, Finset.mem_insert,
+        simp only [pinFree, ite_true, Finset.mem_sdiff, Finset.mem_insert,
           SimpleGraph.mem_neighborFinset, not_or]
         refine ⟨h1, h2, fun hau => hn ?_⟩
         by_cases huv : u = v
@@ -214,7 +214,7 @@ theorem reach_suffix {E : Env V} {p₀ : List V} (h0 : ¬Pj <:+ p₀) {w : List 
     rw [st_concat]
     have h3 : E.Good (w.reverse ++ p₀) ∧ w.reverse ++ p₀ ≠ Pj := by
       by_contra hcon
-      rw [slotsP, if_neg hcon] at h2
+      rw [slotsP, ite_eq_right hcon] at h2
       simp at h2
     have h4 := (ih h1).resolve_right h3.2
     by_cases h5 : Pj <:+ i :: (w.reverse ++ p₀)
@@ -313,20 +313,20 @@ theorem val_close (hT : TreeCmp C) (hC : 0 < C) (hW : WeitzRecursion) (h : Regul
         rw [huq, Env.val_rec hW hℓ hgw.2, ← huq, hact, hzero, par_zero]
       refine ⟨?_, ?_, Or.inl ⟨hact.trans hzero, by simp [hj]⟩⟩
       · simp only [hval, hact, hzero, par_zero]
-      · simp only [hj, if_true, par_zero, ideal_self]
+      · simp only [hj, ite_true, par_zero, ideal_self]
     · have hnot : ¬Pj <:+ st w := (reach_suffix h0 hr).resolve_right hj
       have hSw : S w = E.slots (st w) := by
-        rw [hS, slotsP, if_pos ⟨hsw.good, hj⟩]
+        rw [hS, slotsP, ite_eq_left ⟨hsw.good, hj⟩]
       refine ⟨?_, ?_, Or.inr ?_⟩
       · simp only [hstc, hSw]
         rw [huq]
         exact Env.val_rec hW hℓ hgw.2
-      · simp only [hstc, hSw, if_neg hj]
+      · simp only [hstc, hSw, ite_eq_right hj]
         exact ideal_rec hE hP.good (hne w) hsw.2.1 hnot
       · have hu : u ∈ F' := hP.free u q (huq ▸ hs) (huq ▸ hnot)
         have h5 := act_log h.two_le ht h.del_pos h.del_le hl' hh hu
           (hgw.1.dom u List.mem_cons_self).2.2
-        simp only [hact, if_neg hj]
+        simp only [hact, ite_eq_right hj]
         exact ⟨h5.1, lamC_pos h.two_le, h5.2⟩
 
 end Compare

@@ -148,7 +148,7 @@ lemma saddle (hd : 2 ≤ d) (hc : 0 ≤ c) (H : OneVarAt c) {q r : ℕ} (hr : 0 
     calc coef d q r * z ^ r ≤ A * ((1 + z) ^ (d + 1) + lam d) ^ q := hcoef
       _ ≤ A * (Lam d * (N / (N - r)) ^ d * exp (-defi c d q r)) ^ q := by gcongr
       _ = A * (Lam d ^ q * (N / (N - r)) ^ (d * q) * exp (-(q * defi c d q r))) := by
-          rw [mul_pow, mul_pow, ← pow_mul, ← exp_nat_mul]; congr 3; ring
+          rw [mul_pow, mul_pow, ← pow_mul, ← exp_natCast_mul]; congr 3; ring
       _ = _ := by rw [hfin]; ring
 
 lemma ent_zero_left (b : ℝ) : ent 0 b = 0 := by simp [ent]
@@ -174,7 +174,7 @@ lemma coef_zero (hd : 2 ≤ d) (H : OneVarAt c) {q : ℕ} :
   rw [e2, exp_zero, mul_one, e3]
   calc coef d q 0 ≤ (1 + lam d) ^ q := h1
     _ ≤ (Lam d * exp (-(c / (d + 1)))) ^ q := by gcongr
-    _ = _ := by rw [mul_pow, ← exp_nat_mul]; congr 2; ring
+    _ = _ := by rw [mul_pow, ← exp_natCast_mul]; congr 2; ring
 
 /-- The activity is at most the growth rate. -/
 lemma lam_le_Lam (hd : 2 ≤ d) : lam d ≤ Lam d := by
@@ -187,7 +187,7 @@ lemma lam_le_Lam (hd : 2 ≤ d) : lam d ≤ Lam d := by
     have h4 : (1 + 1 / (d : ℝ)) ^ d ≤ 3 := by
       calc (1 + 1 / (d : ℝ)) ^ d ≤ (exp (1 / d)) ^ d := by
             gcongr; have := add_one_le_exp (1 / (d : ℝ)); linarith
-        _ = exp 1 := by rw [← exp_nat_mul]; congr 1; field_simp
+        _ = exp 1 := by rw [← exp_natCast_mul]; congr 1; field_simp
         _ ≤ 3 := by have := exp_one_lt_d9; linarith
     rw [h3]
     have : (0 : ℝ) < (d : ℝ) ^ d := by positivity

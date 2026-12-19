@@ -32,12 +32,12 @@ lemma mem_Fr {Y : Rec V} {v : V} :
 lemma act_eq (Y : Rec V) : act G lam r Y = freeAct lam r (Fr G lam r Y) := by
   funext v
   by_cases hv : v ∈ Fr G lam r Y
-  · rw [freeAct, if_pos hv]
+  · rw [freeAct, ite_eq_left hv]
     have h := mem_Fr.1 hv
-    rw [act, if_neg]
+    rw [act, ite_eq_right]
     push Not
     exact h.2
-  · rw [freeAct, if_neg hv]
+  · rw [freeAct, ite_eq_right hv]
     simpa [Fr] using hv
 
 omit [Fintype V] in
@@ -74,7 +74,7 @@ lemma Fr_pin {X : V → Bool} {S E : Finset V} {z : V} (hz : z ∈ S)
   ext v
   unfold pinFree
   cases hX : X z
-  · simp only [Bool.false_eq_true, if_false, mem_erase, mem_Fr_obs]
+  · simp only [Bool.false_eq_true, ite_false, mem_erase, mem_Fr_obs]
     constructor
     · rintro ⟨a, b, c, e⟩
       exact ⟨fun h => b (h ▸ hz), a, fun h => b h.2, c, fun u hu => e u (hu.imp_left (·.2))⟩
@@ -82,7 +82,7 @@ lemma Fr_pin {X : V → Bool} {S E : Finset V} {z : V} (hz : z ∈ S)
       refine ⟨b, fun h => c ⟨a, h⟩, e, fun u hu hXu => ?_⟩
       have : u ≠ z := fun h => by rw [h, hX] at hXu; cases hXu
       exact f u (hu.imp_left (⟨this, ·⟩)) hXu
-  · simp only [if_true, mem_sdiff, mem_insert, SimpleGraph.mem_neighborFinset, not_or, mem_Fr_obs,
+  · simp only [ite_true, mem_sdiff, mem_insert, SimpleGraph.mem_neighborFinset, not_or, mem_Fr_obs,
       mem_erase]
     constructor
     · rintro ⟨a, b, c, e⟩

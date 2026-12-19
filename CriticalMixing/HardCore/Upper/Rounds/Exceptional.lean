@@ -19,8 +19,8 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 theorem ite_iff {p q : Prop} (i : Decidable p) (j : Decidable q) (h : p ↔ q) :
     @ite ℝ p i 1 0 = @ite ℝ q j 1 0 := by
   by_cases hp : p
-  · rw [if_pos hp, if_pos (h.1 hp)]
-  · rw [if_neg hp, if_neg fun k => hp (h.2 k)]
+  · rw [ite_eq_left hp, ite_eq_left (h.1 hp)]
+  · rw [ite_eq_right hp, ite_eq_right fun k => hp (h.2 k)]
 
 theorem recE_nonneg {ν : (V → Bool) → ℝ} {t r : ℝ} (hν : ∀ X, 0 ≤ ν X) (h0 : 0 ≤ t) (h1 : t ≤ 1)
     (hr : 0 ≤ r) {f : Rec V → ℝ} (h : ∀ Y, Good ν Y → 0 ≤ f Y) : 0 ≤ recE ν t r f := by
@@ -135,10 +135,10 @@ theorem record_bound {Ω : V → Ord V → ℝ} {t : ℝ} (hΩ : IsOrd Ω) (h0 :
       by_cases hi : act G lam (rt t) Y i ≠ 0 ∧
           occ (post ν (rt t) Y) i ≤ L * occ (post (hc G lam) (rt t) Y) i
       swap
-      · rw [bw, if_neg hi]
+      · rw [bw, ite_eq_right hi]
         exact add_nonneg (hH0 i) (mul_nonneg (by norm_num) (hrest0 i Q))
       obtain ⟨hl, hz⟩ := disc_le hS hν hr.le hL hY hR hμs hi.1 hi.2
-      rw [bw, if_pos hi]
+      rw [bw, ite_eq_left hi]
       refine (core_split hν hθ0 hθ1 hY hl (by linarith)
         (fun X B' => small B ν (hc G lam) (rt t) (Y.add X B') i)
         (fun X B' => big B ν (hc G lam) (rt t) (Y.add X B') i)

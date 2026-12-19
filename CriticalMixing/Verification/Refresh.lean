@@ -62,9 +62,9 @@ theorem after_burn [Nonempty (Fin n)] (hn4 : (4 : ℝ) ≤ n)
   have h2 : ∀ i ∈ (@univ (Fin n) _), (∑ y, p y * e i y) ≤ 2*b := by
     intro i _
     by_cases hi : ℓ i < b
-    · simp only [e, hi, if_true]
+    · simp only [e, hi, ite_true]
       exact (occupied_after G hl i hx j).trans (by linarith)
-    · simp only [e, if_neg hi, mul_zero, sum_const_zero]
+    · simp only [e, ite_eq_right hi, mul_zero, sum_const_zero]
       positivity
   have h3 : ∀ y ∈ univ, p y * tv ((glauber w ^ k) y) (gibbs w) ≤
       p y * (1/8) + ∑ i, p y * e i y := by

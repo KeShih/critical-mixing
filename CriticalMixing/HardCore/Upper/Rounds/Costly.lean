@@ -96,14 +96,14 @@ theorem sum_freeLaw (Y : Rec V) (p : (V → Bool) → ℝ) (F : (V → Bool) →
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun X _ => ?_
   rw [Finset.sum_eq_single (fun v => X v && decide (v ∉ Y.O ∪ Y.R))]
-  · rw [if_pos rfl, hF]
-  · intro τ _ hτ; rw [if_neg (Ne.symm hτ), zero_mul]
+  · rw [ite_eq_left rfl, hF]
+  · intro τ _ hτ; rw [ite_eq_right (Ne.symm hτ), zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 theorem act_known {G : SimpleGraph V} {lam : V → ℝ} {r : ℝ} {X : V → Bool} {S E : Finset V} {v : V}
     (h : v ∈ (obs X S E).O ∪ (obs X S E).R) : act G lam r (obs X S E) v = 0 := by
   unfold act
-  rw [if_pos]
+  rw [ite_eq_left]
   rcases Finset.mem_union.1 h with h | h
   · exact Or.inl (Finset.mem_filter.1 h).1
   · exact Or.inr (Or.inl h)
@@ -136,12 +136,12 @@ theorem deficit_of_costly {ν : (V → Bool) → ℝ} (hν : IsLaw ν) {t r θ :
     rw [← mul_add]
     refine mul_le_mul_of_nonneg_left ?_ (hp.nonneg X)
     by_cases hX : del t ^ 2 < U X
-    · rw [if_pos hX]
+    · rw [ite_eq_left hX]
       have h2 : avg θ (Y.S)ᶜ (fun B => if Vf (Y.add X B) B then (1 : ℝ) else 0) ≤ 1 :=
         (avg_mono hθ0 hθ1 (g := fun _ => 1) fun B _ => by split_ifs <;> norm_num).trans
           (avg_const θ 1 _).le
       linarith [Real.sqrt_nonneg t]
-    · rw [if_neg hX, add_zero]
+    · rw [ite_eq_right hX, add_zero]
       exact hfail X h0 (not_lt.1 hX)
   have h3 := Finset.sum_le_sum fun X (_ : X ∈ univ) => h1 X
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, hp.sum_eq_one, one_mul, ← fresh_eq] at h3

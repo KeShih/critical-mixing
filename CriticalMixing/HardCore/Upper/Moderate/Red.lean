@@ -64,7 +64,7 @@ theorem red_aux {ℓ : V → ℝ} (hW : WalkContraction) (hS : Sys G d ℓ 1) (h
   | zero =>
     intro j Q hQ
     rw [pavg_zero]
-    simp only [hit_nil, and_false, if_false, mul_zero, Finset.sum_const_zero]
+    simp only [hit_nil, and_false, ite_false, mul_zero, Finset.sum_const_zero]
     exact loss_nonneg hW hS hQ _
   | succ n ih =>
     intro j Q hQ
@@ -79,7 +79,7 @@ theorem red_aux {ℓ : V → ℝ} (hW : WalkContraction) (hS : Sys G d ℓ 1) (h
         · rw [mul_one]
         · rw [mul_zero]; exact hw _
       · intro z' hz' hne
-        rw [if_neg, mul_zero]
+        rw [ite_eq_right, mul_zero]
         rintro ⟨h1, -⟩
         have h2 := h1 0 (by omega) (by omega)
         rw [List.take_zero, run_nil] at h2
@@ -96,12 +96,12 @@ theorem red_aux {ℓ : V → ℝ} (hW : WalkContraction) (hS : Sys G d ℓ 1) (h
       refine Finset.sum_le_sum fun z hz => mul_le_mul_of_nonneg_left ?_ (hw _)
       by_cases h2 : Tst G ρ₀ d t lam (2 * del t ^ 220) (Fz z) j Q (u :: p) ∧
           Hit G ρ₀ d t (Fz z) j Q (u :: p) z
-      · rw [if_pos h2, if_pos]
+      · rw [ite_eq_left h2, ite_eq_left]
         obtain ⟨h3, h4⟩ := h2
         rw [tst_cons] at h3
         rw [hit_cons] at h4
         refine ⟨h3.2, h4.resolve_left fun h5 => h ⟨h5.1, z, hz, h3.1 h5.1, h5.2⟩⟩
-      · rw [if_neg h2]; split_ifs <;> norm_num
+      · rw [ite_eq_right h2]; split_ifs <;> norm_num
 
 /-! ## The conditional law with a field -/
 
@@ -123,7 +123,7 @@ lemma sys_fld (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (h0 : ∀ v, 0 �
     split_ifs
     · have := h0 v; positivity
     · rw [zero_mul]
-  · rw [fld, freeAct, if_neg hv, zero_mul]
+  · rw [fld, freeAct, ite_eq_right hv, zero_mul]
 
 /-- The statement of `CandidateLemma` at one time. -/
 def CandAt (G : SimpleGraph V) (d : ℕ) (t : ℝ) (lam : V → ℝ) (ρ₀ : V → Ord V) : Prop :=
@@ -152,7 +152,7 @@ theorem red_bound (hW : WalkContraction) (hS : Sys G d lam 1) (hsz : Sz G d t) (
       refine le_trans (le_of_eq ?_) key
       rw [pavg_sum]
       refine Finset.sum_congr rfl fun z hz => ?_
-      rw [score, if_pos hQ, pavg_mul, qual]
+      rw [score, ite_eq_left hQ, pavg_mul, qual]
       congr 2
       cases hX : X z <;> simp [obs, hX, hSW hz]
     refine e.trans ?_

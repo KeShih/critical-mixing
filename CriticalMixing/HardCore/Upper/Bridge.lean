@@ -58,7 +58,7 @@ theorem sum_freeLaw (Y : Rec V) (p h : (V → Bool) → ℝ) :
   simp only [freeLaw, Finset.sum_mul, ite_mul, zero_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun X _ => ?_
-  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   rfl
 
 theorem freeLaw_nonneg {p : (V → Bool) → ℝ} (hp : ∀ X, 0 ≤ p X) (Y : Rec V) (τ : V → Bool) :
@@ -76,7 +76,7 @@ theorem freeLaw_eq_zero {Y : Rec V} {p : (V → Bool) → ℝ} {τ : V → Bool}
 theorem freeLaw_fr {Y : Rec V} {p : (V → Bool) → ℝ} (hp : ∀ X, p X ≠ 0 → Knows Y X)
     {Z : V → Bool} (hZ : Knows Y Z) : freeLaw Y p (fr Y Z) = p Z := by
   refine (Finset.sum_eq_single Z (fun X _ hX => ?_) fun h => absurd (Finset.mem_univ _) h).trans
-    (if_pos rfl)
+    (ite_eq_left rfl)
   split_ifs with e
   · by_contra h0
     exact hX (fr_inj (hp X h0) hZ e)
@@ -116,7 +116,7 @@ theorem post_ne_zero {p : (V → Bool) → ℝ} {r : ℝ} {Y : Rec V} {X : V →
   have h2 := right_ne_zero_of_mul (div_ne_zero_iff.1 h).1
   refine ⟨h1, ?_⟩
   by_contra hc
-  exact h2 (if_neg hc)
+  exact h2 (ite_eq_right hc)
 
 theorem _root_.CriticalMixing.HardCoreUpper.Compat.knows {Y : Rec V} {X : V → Bool} (h : Compat Y X) : Knows Y X := fun v hv => by
   rcases Finset.mem_union.1 hv with hv | hv
@@ -130,7 +130,7 @@ theorem mass_obs_pos {p : (V → Bool) → ℝ} (hp : ∀ X, 0 ≤ p X) (r : ℝ
     (hX : p X ≠ 0) (S E : Finset V) : 0 < mass p r (obs X S E) := by
   refine Finset.sum_pos' (fun Z _ => mul_nonneg (hp Z) (lik_nonneg r _ Z))
     ⟨X, Finset.mem_univ _, mul_pos ((hp X).lt_of_ne' hX) ?_⟩
-  rw [lik, if_pos (compat_obs X S E)]
+  rw [lik, ite_eq_left (compat_obs X S E)]
   exact Real.exp_pos _
 
 theorem hcW_ne_zero {G : SimpleGraph V} {ℓ : V → ℝ} {σ : V → Bool} :
@@ -208,18 +208,18 @@ theorem weight_factor {X : V → Bool} (hX : hcW G lam X ≠ 0) (hc : Compat (ob
     · exact (Bool.and_eq_true_iff.1 h.2).1
   have e1 : Real.exp (-r * (univ.filter fun v => X v = true).card) =
       ∏ v, if X v = true then Real.exp (-r) else 1 := by
-    rw [Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const, ← Real.exp_nat_mul,
+    rw [Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const, ← Real.exp_natCast_mul,
       mul_comm]
-  rw [lik, if_pos hc, hcW, if_pos hi, hcW, if_pos hfi, e1, ← Finset.prod_mul_distrib,
+  rw [lik, ite_eq_left hc, hcW, ite_eq_left hi, hcW, ite_eq_left hfi, e1, ← Finset.prod_mul_distrib,
     ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun v _ => ?_
   by_cases hk : v ∈ (obs X₀ S E).O ∪ (obs X₀ S E).R
-  · rw [fr_of_mem hk, if_pos hk, if_pos (hc.knows v hk), if_pos (hc.knows v hk)]
+  · rw [fr_of_mem hk, ite_eq_left hk, ite_eq_left (hc.knows v hk), ite_eq_left (hc.knows v hk)]
     simp
-  · rw [fr_of_notMem hk, if_neg hk]
+  · rw [fr_of_notMem hk, ite_eq_right hk]
     by_cases hv : X v = true
-    · rw [if_pos hv, if_pos hv, if_pos hv, act_of_free (free_of_occ hX hc hv hk), one_mul]
-    · rw [if_neg hv, if_neg hv, if_neg hv]
+    · rw [ite_eq_left hv, ite_eq_left hv, ite_eq_left hv, act_of_free (free_of_occ hX hc hv hk), one_mul]
+    · rw [ite_eq_right hv, ite_eq_right hv, ite_eq_right hv]
 
 /-- Every feasible configuration of the free set comes from a compatible configuration. -/
 theorem exists_lift (hX₀ : hcW G lam X₀ ≠ 0) {τ : V → Bool}
@@ -295,14 +295,14 @@ theorem _root_.CriticalMixing.HardCoreUpper.posteriorBridge : PosteriorBridge :=
     by_contra h0
     obtain ⟨h1, h2⟩ := gξ X h0
     have : 0 < π X := div_pos (mul_pos ((hμ0 X).lt_of_ne' fun e => h1 ((hc_eq_zero G hlam X).1 e))
-      (by rw [lik, if_pos h2]; exact Real.exp_pos _)) hmμ
+      (by rw [lik, ite_eq_left h2]; exact Real.exp_pos _)) hmμ
     exact this.ne' h
   have kπ : ∀ X, π X ≠ 0 → Knows Y X := fun X h => (gπ X h).2.knows
   have kξ : ∀ X, ξ X ≠ 0 → Knows Y X := fun X h => (gξ X h).2.knows
   set c₀ := ∏ v, if v ∈ Y.O ∪ Y.R then lam v * Real.exp (-r) else 1
   have hne : ∀ X, hcW G lam X ≠ 0 → Compat Y X → hcW G ℓ (fr Y X) ≠ 0 := fun X h1 h2 h0 => by
     have := weight_factor (r := r) h1 h2
-    rw [h0, mul_zero, lik, if_pos h2] at this
+    rw [h0, mul_zero, lik, ite_eq_left h2] at this
     exact mul_ne_zero h1 (Real.exp_ne_zero _) this
   -- the image of the reference posterior
   have e1 : freeLaw Y π = hc G ℓ := by

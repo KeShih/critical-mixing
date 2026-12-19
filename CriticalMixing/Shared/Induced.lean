@@ -111,7 +111,7 @@ lemma three_steps (hd : 2 ≤ d) (hc : PathCtx G c j) (hn : NoChord G c j) (hp :
     (h : V → Bool) : lowBound G d S c j p p h ≤
       stepProb G d S c p (p - 1) h * (stepProb G d S c p (p + 1) h * stepProb G d S c p p h) := by
   unfold lowBound
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   split_ifs with hh
   · have key : ∀ i ≤ j, i ≠ p → tgt c p i = c p → (c i = c (p - 1) ∨ c i = c (p + 1)) →
         1 / 2 ≤ stepProb G d S c p i h := by
@@ -131,9 +131,9 @@ lemma three_steps (hd : 2 ≤ d) (hc : PathCtx G c j) (hn : NoChord G c j) (hp :
       have : 0 ≤ 1 / (d : ℝ) * endLoss j i := mul_nonneg (by positivity) (endLoss_pos j i).le
       linarith
     have h1 := key (p - 1) (by omega) (by omega)
-      (by rw [tgt, if_pos (by omega), Nat.sub_add_cancel hp]) (Or.inl rfl)
+      (by rw [tgt, ite_eq_left (by omega), Nat.sub_add_cancel hp]) (Or.inl rfl)
     have h2 := key (p + 1) (by omega) (by omega)
-      (by rw [tgt, if_neg (by omega), Nat.add_sub_cancel]) (Or.inr rfl)
+      (by rw [tgt, ite_eq_right (by omega), Nat.add_sub_cancel]) (Or.inr rfl)
     have h3 := stepProb_meet_ge hS hd (c := c) (p := p) h
     calc (1 : ℝ) / 24 * 1 = 1 / 2 * (1 / 2 * (1 / 6)) := by norm_num
       _ ≤ _ := by gcongr
@@ -163,9 +163,9 @@ lemma prod_lowBound_le (hd : 2 ≤ d) (hc : PathCtx G c j) (hn : NoChord G c j) 
       (p + 1)) _ m3, ← mul_assoc, ← mul_assoc]
   refine mul_le_mul ?_ ?_ (Finset.prod_nonneg fun i _ => lowBound_nonneg h) ?_
   · rw [mul_assoc]; exact three_steps hS hd hc hn hp hpj h
-  · refine Finset.prod_le_prod (fun i _ => lowBound_nonneg h) fun i hi => ?_
+  · refine Finset.prod_le_prod₀ (fun i _ => lowBound_nonneg h) fun i hi => ?_
     simp only [restIdx, Finset.mem_erase, Finset.mem_range] at hi
-    rw [lowBound, if_neg hi.1]
+    rw [lowBound, ite_eq_right hi.1]
     exact stepProb_ge hS hd hc hp hpj (by omega) hi.1 h
   · exact mul_nonneg (mul_nonneg (stepProb_nonneg h) (stepProb_nonneg h)) (stepProb_nonneg h)
 
@@ -176,7 +176,7 @@ lemma lowBound_mono (hc : PathCtx G c j) (hn : NoChord G c j) (hp : 1 ≤ p) (hp
     lowBound G d S c j p i h ≤ lowBound G d S c j p i h' := by
   unfold lowBound
   by_cases hip : i = p
-  · rw [if_pos hip, if_pos hip]
+  · rw [ite_eq_left hip, ite_eq_left hip]
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
     by_cases hh : h (c p) = true ∧ ∀ v ∈ rivals G c j p, h v = false
     · have hh' : h' (c p) = true ∧ ∀ v ∈ rivals G c j p, h' v = false := by
@@ -185,10 +185,10 @@ lemma lowBound_mono (hc : PathCtx G c j) (hn : NoChord G c j) (hp : 1 ≤ p) (hp
         have e := h2 v (Finset.mem_filter.1 hv).2 (by simpa using hne)
         rw [hh.2 v hv] at e
         exact Bool.false_ne_true e
-      rw [if_pos hh, if_pos hh']
-    · rw [if_neg hh]
+      rw [ite_eq_left hh, ite_eq_left hh']
+    · rw [ite_eq_right hh]
       split_ifs <;> norm_num
-  · rw [if_neg hip, if_neg hip]
+  · rw [ite_eq_right hip, ite_eq_right hip]
     have hk : ∃ k ≤ j, c k = tgt c p i := by
       unfold tgt
       split_ifs with hlt

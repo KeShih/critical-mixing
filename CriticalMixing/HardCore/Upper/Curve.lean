@@ -166,8 +166,8 @@ theorem differentiableAt_bern (S : Finset V) (t : ℝ) :
   unfold bern
   refine DifferentiableAt.fun_finsetProd fun v _ => ?_
   by_cases h : v ∈ S
-  · simpa only [if_pos h] using (hasDerivAt_id' t).differentiableAt
-  · simpa only [if_neg h] using ((hasDerivAt_id' t).const_sub 1).differentiableAt
+  · simpa only [ite_eq_left h] using (hasDerivAt_id' t).differentiableAt
+  · simpa only [ite_eq_right h] using ((hasDerivAt_id' t).const_sub 1).differentiableAt
 
 theorem continuous_recKL {ν μ : (V → Bool) → ℝ} (hμ : ∀ X, 0 ≤ μ X) (hν : ∀ X, 0 ≤ ν X)
     (hs : ∀ X, μ X = 0 → ν X = 0) (S : Finset V) : Continuous fun r => recKL ν μ r S :=
@@ -184,10 +184,10 @@ theorem recKL_zero {ν μ : (V → Bool) → ℝ} (hμ : IsLaw μ) (hν : IsLaw 
         by_cases hO : O = ∅
         · have hc : Compat (⟨∅, O, ∅⟩ : Rec V) X :=
             ⟨hO.symm ▸ Finset.filter_empty _, fun v hv => absurd hv (Finset.notMem_empty v)⟩
-          rw [lik, if_pos hc, if_pos hO, neg_zero, zero_mul, Real.exp_zero]
+          rw [lik, ite_eq_left hc, ite_eq_left hO, neg_zero, zero_mul, Real.exp_zero]
         · have hc : ¬Compat (⟨∅, O, ∅⟩ : Rec V) X := fun h =>
             hO (h.1.symm.trans (Finset.filter_empty _))
-          rw [lik, if_neg hc, if_neg hO]
+          rw [lik, ite_eq_right hc, ite_eq_right hO]
       simp only [mass, hl]
       split_ifs <;> simp [hp.sum_eq_one]
     beta_reduce
@@ -202,9 +202,9 @@ theorem Frem_zero {ν μ : (V → Bool) → ℝ} (hμ : IsLaw μ) (hν : SubLaw 
   intro S _
   by_cases hS : S = ∅
   · rw [hS, recKL_zero hμ hν.toIsLaw, mul_zero]
-  · obtain ⟨v, hv⟩ := Finset.nonempty_iff_ne_empty.2 hS
+  · obtain ⟨v, hv⟩ := Finset.ne_empty_iff_nonempty.1 hS
     have h0 : bern 0 univ S = 0 := by
-      unfold bern; exact Finset.prod_eq_zero (Finset.mem_univ v) (if_pos hv)
+      unfold bern; exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_left hv)
     rw [h0, zero_mul]
 
 /-- The total derivative along a differentiable report parameter. -/

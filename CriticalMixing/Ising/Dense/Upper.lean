@@ -14,7 +14,7 @@ theorem sharp_upper :
     ∃ C : ℝ, 0 < C ∧ ∀ n Δ : ℕ, 3 ≤ Δ → Δ < n → ∀ G : SimpleGraph (Fin n), G.maxDegree ≤ Δ →
       tmix (isingPoly (antiC Δ) G) ≤ ENNReal.ofReal (C * antiRate n Δ) := by
   have hh := @signedDissipation ⟨true⟩
-  simp only [SignedDissipation, signedBeta, signJ, if_true, neg_one_mul] at hh
+  simp only [SignedDissipation, signedBeta, signJ, ite_true, neg_one_mul] at hh
   obtain ⟨u, hu, hcrit⟩ := hh
   obtain ⟨v, hv, hlinear⟩ := gap_dissipation
   obtain ⟨C, hC, hupper⟩ := antiUpper

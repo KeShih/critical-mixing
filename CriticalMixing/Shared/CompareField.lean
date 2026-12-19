@@ -73,8 +73,8 @@ theorem expLaw_fieldExp (π : (V → Bool) → ℝ)
     have h1 := (hy i hi true).ne'
     have h0 := (hy i hi false).ne'
     rw [fun_eq_occ (fun b => Real.log (1 - u + u * ratio (p i) (q i) b)) σ i]
-    simp only [ratio, if_true, if_false, Bool.false_eq_true] at h1 h0 ⊢
-    rw [ratioField, if_pos hi, Real.log_div h1 h0]
+    simp only [ratio, ite_true, ite_false, Bool.false_eq_true] at h1 h0 ⊢
+    rw [ratioField, ite_eq_left hi, Real.log_div h1 h0]
     ring
   rw [e, expLaw_const_add, tilt_eq]
 
@@ -82,7 +82,7 @@ theorem mean_ratio (hπ : IsLaw π) {i : V} (h0 : 0 < marg π i) (h1 : marg π i
     mean π (fun σ => ratio (marg π i) c (σ i)) = 1 := by
   rw [mean_fun hπ i (ratio (marg π i) c)]
   have h2 : 1 - marg π i ≠ 0 := by linarith
-  simp only [ratio, if_true, if_false, Bool.false_eq_true]
+  simp only [ratio, ite_true, ite_false, Bool.false_eq_true]
   field_simp
   ring
 
@@ -204,7 +204,7 @@ theorem mul_bernKL_le {p q u : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq0 : 0 ≤ q) 
     linarith
   have h2 := key q p hq0 hp0
   have h3 := key (1 - q) (1 - p) (by linarith) (by linarith)
-  simp only [ratio, if_true, if_false, Bool.false_eq_true, bernKL]
+  simp only [ratio, ite_true, ite_false, Bool.false_eq_true, bernKL]
   linarith
 
 end Setup

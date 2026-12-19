@@ -14,6 +14,8 @@ the depth `R` and of the length `K`, and bound the error terms of Lemma 8.1.
 
 noncomputable section
 
+set_option maxRecDepth 4096
+
 open Finset
 open scoped Classical
 

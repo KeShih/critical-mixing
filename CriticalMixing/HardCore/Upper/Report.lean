@@ -40,10 +40,10 @@ theorem hasDerivAt_mass (p : (V → Bool) → ℝ) (Y : Rec V) (r : ℝ) :
       rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
     rw [hsum]
     by_cases hc : Compat Y X
-    · simp only [lik, if_pos hc]
+    · simp only [lik, ite_eq_left hc]
       refine ((((hasDerivAt_id' r).fun_neg.mul_const _).exp).const_mul (p X)).congr_deriv ?_
       ring
-    · simp only [lik, if_neg hc, mul_zero, neg_zero]
+    · simp only [lik, ite_eq_right hc, mul_zero, neg_zero]
       exact hasDerivAt_const r 0
   refine (HasDerivAt.fun_sum fun X _ => h X).congr_deriv ?_
   simp only [massOn]
@@ -56,9 +56,9 @@ theorem mass_zero_all {p : (V → Bool) → ℝ} (hp : ∀ X, 0 ≤ p X) {r : �
   refine Finset.sum_eq_zero fun X hX => ?_
   have := hz X hX
   by_cases hc : Compat Y X
-  · rw [lik, if_pos hc] at this
+  · rw [lik, ite_eq_left hc] at this
     rw [(mul_eq_zero.1 this).resolve_right (Real.exp_ne_zero _), zero_mul]
-  · rw [lik, if_neg hc, mul_zero]
+  · rw [lik, ite_eq_right hc, mul_zero]
 
 theorem massOn_le_mass {p : (V → Bool) → ℝ} (hp : ∀ X, 0 ≤ p X) (r : ℝ) (Y : Rec V) (i : V) :
     massOn p r Y i ≤ mass p r Y := by
@@ -104,7 +104,7 @@ theorem sum_report_parts (x : ℝ) (g : Finset V → ℝ) :
   rw [sum_split i, sum_split i]
   refine Finset.sum_congr rfl fun R hR => ?_
   have hi : i ∉ R := notMem_of_mem_split hR
-  rw [if_neg hi, if_pos (Finset.mem_insert_self i R), Finset.insert_idem,
+  rw [ite_eq_right hi, ite_eq_left (Finset.mem_insert_self i R), Finset.insert_idem,
     Finset.card_insert_of_notMem hi, Nat.add_sub_cancel, pow_succ]
   ring
 

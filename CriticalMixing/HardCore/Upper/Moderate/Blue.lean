@@ -59,7 +59,7 @@ lemma sum_wt_le (hsz : Sz G d t) (hQ : Nontop G Q) :
 lemma qual_zero {ε : ℝ} {F : Finset V} {z : V} (hz : z ∉ F) : qual G ρ₀ d t lam ε F Q z = 0 := by
   unfold qual
   rw [pavg_congr (ψ := fun _ => 0 * 0) fun p _ => ?_, pavg_mul, zero_mul]
-  rw [if_neg, zero_mul]
+  rw [ite_eq_right, zero_mul]
   rintro ⟨-, i, -, -, h⟩
   exact hz (mem_of_cand h)
 
@@ -72,7 +72,7 @@ lemma exists_cand {ε : ℝ} {F : Finset V} {z : V} (hQ : Nontop G Q)
   refine hz ?_
   unfold qual
   rw [pavg_congr (ψ := fun _ => 0 * 0) fun p hp => ?_, pavg_mul, zero_mul]
-  rw [if_neg, zero_mul]
+  rw [ite_eq_right, zero_mul]
   rintro ⟨h1, i, hi, hj, h⟩
   exact hcon _ (nontop_run hQ hp i) (h1 i hi hj) h
 
@@ -89,7 +89,7 @@ lemma score_mean (hsz : Sz G d t) {p : ℝ} (hp : |p - 1 / ((d : ℝ) + 1)| ≤ 
   obtain ⟨h2, h3⟩ := wS_diff (t := t) hd h0 h1
   have e1 := wS_mul (t := t) hd false
   have e2 := wS_mul (t := t) hd true
-  simp only [Bool.false_eq_true, if_false, if_true, mul_one] at e1 e2
+  simp only [Bool.false_eq_true, ite_false, ite_true, mul_one] at e1 e2
   have h4 : 1 / ((d : ℝ) + 1) - del t ^ 2 / d ≤ p := by have := (abs_le.1 hp).1; linarith
   have h5 : 0 ≤ (wS d t true - wS d t false) * (d : ℝ) ^ RB d t := mul_nonneg h2 (by positivity)
   have h6 := mul_le_mul_of_nonneg_left h4 h5
@@ -142,11 +142,11 @@ lemma mean_ge (hsz : Sz G d t) (hC : CandAt G d t lam ρ₀) (hQ : Nontop G Q) (
     intro z
     have e : wt G ρ₀ d t lam X S E Q z = b z * (wS d t false + (wS d t true - wS d t false) * p z) -
         mB t * (coef G ρ₀ d t lam Y Q z * (p z - if X z = true then 1 else 0)) := by
-      rw [wt, coef, if_pos hQ]
+      rw [wt, coef, ite_eq_left hQ]
       change b z * wS d t (X z) = _ - mB t * (b z * ((wS d t true - wS d t false) / mB t) * _)
       cases X z
-      · simp only [Bool.false_eq_true, if_false]; field_simp; ring
-      · simp only [if_true]; field_simp; ring
+      · simp only [Bool.false_eq_true, ite_false]; field_simp; ring
+      · simp only [ite_true]; field_simp; ring
     rw [e]
     refine sub_le_sub_right ?_ _
     by_cases hz : b z = 0
@@ -253,7 +253,7 @@ lemma blue_ge (hsz : Sz G d t) (hQ : Nontop G Q) {B : Finset V} (hB : B ⊆ Sᶜ
     rw [Finset.erase_union_distrib, Finset.erase_eq_of_notMem hzS]
   have e2 : decide (z ∈ (obs X (S ∪ B) E).O) = X z := by
     cases hX : X z <;> simp [obs, hX, hz]
-  rw [score, if_pos hQ, e2, ers_obs, e1, wt]
+  rw [score, ite_eq_left hQ, e2, ers_obs, e1, wt]
   have h2 := qual_sub_le (G := G) (ρ₀ := ρ₀) (d := d) (t := t) (lam := lam) (r := rt t) (X := X)
     (S := S) (E := E) Q z (B.erase z)
   have h3 := mul_le_mul_of_nonneg_right h2 (wS_nonneg (d := d) h0 h1 (X z))
@@ -273,8 +273,8 @@ lemma avg_loss_le (hsz : Sz G d t) (hQ : Nontop G Q) (h0 : 0 ≤ θ) (h1 : θ �
   have e1 : avg θ Sᶜ (lossB G ρ₀ d t lam X S E Q) =
       avg θ Sᶜ fun B => ∑ z ∈ Sᶜ, wS d t true * if z ∈ B then L z (B.erase z) else 0 := by
     refine avg_congr fun B hB => ?_
-    rw [lossB, ← Finset.sum_subset hB fun z _ hz => by rw [if_neg hz, mul_zero]]
-    exact Finset.sum_congr rfl fun z hz => by rw [if_pos hz]
+    rw [lossB, ← Finset.sum_subset hB fun z _ hz => by rw [ite_eq_right hz, mul_zero]]
+    exact Finset.sum_congr rfl fun z hz => by rw [ite_eq_left hz]
   rw [e1, avg_sum]
   calc _ ≤ ∑ z ∈ Sᶜ, wS d t true * (θ * (eta d t θ *
         qual G ρ₀ d t lam (del t ^ 220) (Fr G lam (rt t) (obs X S E)) Q z)) := by
@@ -348,10 +348,10 @@ theorem blue_bound {c : ℝ} (hc : ∀ (V : Type) [Fintype V] [DecidableEq V] (A
   have hL0 := lossB_nonneg (ρ₀ := ρ₀) (lam := lam) (X := X) (S := S) (E := E) (Q := Q) hsz B
   have hL1 : 0 ≤ 1 / s * lossB G ρ₀ d t lam X S E Q B := by positivity
   by_cases h3 : ∑ z ∈ B, score G ρ₀ d t lam Q (obs X (S ∪ B) E) z < T₀
-  · rw [if_pos h3]
+  · rw [ite_eq_left h3]
     by_cases h4 : s ≤ θ * ∑ z ∈ Sᶜ, f z - ∑ z ∈ B, f z
-    · rw [if_pos h4]; linarith
-    · rw [if_neg h4, zero_add, one_div, inv_mul_eq_div, le_div_iff₀ hs0, one_mul]
+    · rw [ite_eq_left h4]; linarith
+    · rw [ite_eq_right h4, zero_add, one_div, inv_mul_eq_div, le_div_iff₀ hs0, one_mul]
       by_contra h5
       push Not at h4 h5
       have h6 := blue_ge (ρ₀ := ρ₀) (lam := lam) (X := X) (E := E) hsz hQ hB
@@ -363,7 +363,7 @@ theorem blue_bound {c : ℝ} (hc : ∀ (V : Type) [Fintype V] [DecidableEq V] (A
           ∑ z ∈ B, score G ρ₀ d t lam Q (obs X (S ∪ B) E) z := h6
       have h9 : θ * (mB t * (2 * aa d - 16 * del t)) ≤ θ * ∑ z, f z := h7
       linarith
-  · rw [if_neg h3]
+  · rw [ite_eq_right h3]
     split_ifs <;> linarith
 
 end CriticalMixing.HardCoreUpper.Moderate

@@ -159,7 +159,7 @@ theorem po_recursion (hw : IndepWeight G w) (ρ : Ord V) (Q : St V) :
   obtain ⟨A, v⟩ := Q
   by_cases hv : v ∈ A
   · have h0 : oz w A v = 0 := Finset.sum_eq_zero fun σ _ => by
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨h1, h2⟩
       rw [h1 v hv] at h2
       exact absurd h2 (by decide)
@@ -168,7 +168,7 @@ theorem po_recursion (hw : IndepWeight G w) (ρ : Ord V) (Q : St V) :
   have hZ1 := vz_pos hw (insert v A)
   have hZ2 := vz_pos hw (A ∪ insert v (G.neighborFinset v))
   have hO : oz w A v = eff G w (A, v) * vz w (A ∪ insert v (G.neighborFinset v)) := by
-    rw [eff, if_neg hv, div_mul_cancel₀ _ hZ2.ne', oz_eq hw hv]
+    rw [eff, ite_eq_right hv, div_mul_cancel₀ _ hZ2.ne', oz_eq hw hv]
   have hP := vz_union hw ρ (insert v A) (G.neighborFinset v)
   have e : ∀ B : Finset V, insert v A ∪ B = A ∪ insert v B := fun B => by
     rw [Finset.insert_union, Finset.union_insert]
@@ -204,7 +204,7 @@ theorem eff_bounds (hw : IndepWeight G w) {l₁ l₂ : ℝ} {Q : St V} (hQ : Q.2
     by_cases hz : w σ = 0
     · rw [h0 σ hz hσ.2, hz]; simp
     · exact h σ hz hσ.2
-  rw [eff, if_neg hQ, le_div_iff₀ hZ, div_le_iff₀ hZ, vz, Finset.mul_sum, Finset.mul_sum]
+  rw [eff, ite_eq_right hQ, le_div_iff₀ hZ, div_le_iff₀ hZ, vz, Finset.mul_sum, Finset.mul_sum]
   constructor <;> refine Finset.sum_le_sum fun σ _ => ?_
   · split_ifs with hσ
     · exact (key σ hσ).1
@@ -244,7 +244,7 @@ theorem hcW_update (G : SimpleGraph V) (ℓ : V → ℝ) {σ : V → Bool} {v : 
   simp only [hi]
   split_ifs
   · rw [← Finset.mul_prod_erase univ _ (mem_univ v), ← Finset.mul_prod_erase univ _ (mem_univ v)]
-    simp only [Function.update_self, if_true, h.1, Bool.false_eq_true, if_false, one_mul]
+    simp only [Function.update_self, ite_true, h.1, Bool.false_eq_true, ite_false, one_mul]
     congr 1
     refine Finset.prod_congr rfl fun u hu => ?_
     rw [Function.update_of_ne (ne_of_mem_erase hu)]
@@ -260,45 +260,45 @@ theorem hcW_indepWeight (G : SimpleGraph V) {ℓ : V → ℝ} (hℓ : ∀ v, 0 �
   pos := by simp [hcW, Indep]
   indep σ h := by
     by_contra hi
-    exact h (by rw [hcW, if_neg hi])
+    exact h (by rw [hcW, ite_eq_right hi])
 
 /-- Deleting a set is conditioning on its vacancy. -/
 theorem hcW_cut (G : SimpleGraph V) (ℓ : V → ℝ) (A : Finset V) (σ : V → Bool) :
     hcW G (cut ℓ A) σ = if Vac A σ then hcW G ℓ σ else 0 := by
   unfold hcW
   by_cases hA : Vac A σ
-  · rw [if_pos hA]
+  · rw [ite_eq_left hA]
     split_ifs
     · refine Finset.prod_congr rfl fun v _ => ?_
       by_cases hv : v ∈ A
       · simp [hA v hv]
       · simp [cut, hv]
     · rfl
-  · rw [if_neg hA]
+  · rw [ite_eq_right hA]
     simp only [Vac, not_forall] at hA
     obtain ⟨v, hv, hs⟩ := hA
     split_ifs
     · refine Finset.prod_eq_zero (mem_univ v) ?_
-      rw [if_pos (by simpa using hs), cut, if_pos hv]
+      rw [ite_eq_left (by simpa using hs), cut, ite_eq_left hv]
     · rfl
 
 /-- The occupation probability under `gibbs w` is `po w` at the query with nothing deleted. -/
 theorem occ_gibbs (w : (V → Bool) → ℝ) (v : V) : occ (gibbs w) v = po w (∅, v) := by
   rw [occ_eq_sum, po, oz, vz, Finset.sum_div]
-  simp only [vac_empty, true_and, if_true]
+  simp only [vac_empty, true_and, ite_true]
   exact Finset.sum_congr rfl fun σ _ => by split_ifs <;> simp [gibbs]
 
 theorem pr_eq_po (G : SimpleGraph V) (ℓ : V → ℝ) (Q : St V) : pr G ℓ Q = po (hcW G ℓ) Q := by
   rw [pr, hc, occ_gibbs, po, po, oz, oz, vz, vz]
-  simp only [hcW_cut, vac_empty, true_and, if_true]
+  simp only [hcW_cut, vac_empty, true_and, ite_true]
   congr 1
   exact Finset.sum_congr rfl fun σ _ => by by_cases h : σ Q.2 = true <;> simp [h]
 
 theorem eff_hcW (G : SimpleGraph V) {ℓ : V → ℝ} (hℓ : ∀ v, 0 ≤ ℓ v) (Q : St V) :
     eff G (hcW G ℓ) Q = cut ℓ Q.1 Q.2 := by
   by_cases hQ : Q.2 ∈ Q.1
-  · rw [eff, if_pos hQ, cut, if_pos hQ]
-  · rw [cut, if_neg hQ]
+  · rw [eff, ite_eq_left hQ, cut, ite_eq_left hQ]
+  · rw [cut, ite_eq_right hQ]
     have := eff_bounds (hcW_indepWeight G hℓ) (l₁ := ℓ Q.2) (l₂ := ℓ Q.2) hQ
       (fun σ _ h => by rw [hcW_update G ℓ h]; exact ⟨le_rfl, le_rfl⟩)
       (fun σ h0 h => by rw [hcW_update G ℓ h, h0, mul_zero])

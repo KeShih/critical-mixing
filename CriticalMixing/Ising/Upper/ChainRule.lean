@@ -39,8 +39,8 @@ theorem tower (hν : ∀ σ, 0 ≤ ν σ) (S : Finset V) (F : (V → Bool) → (
     intro τ
     unfold pinned
     by_cases h : Agree S σ τ
-    · rw [if_pos h, if_pos h.symm, hF σ τ h, margin_congr h]
-    · rw [if_neg h, if_neg fun h' => h h'.symm]; simp
+    · rw [ite_eq_left h, ite_eq_left h.symm, hF σ τ h, margin_congr h]
+    · rw [ite_eq_right h, ite_eq_right fun h' => h h'.symm]; simp
   simp_rw [h1]
   rw [← Finset.sum_mul]
   change margin S ν σ * _ = _

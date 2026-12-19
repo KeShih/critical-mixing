@@ -75,19 +75,19 @@ theorem quad_le {ρ E D : ℝ} (hρ : 0 < ρ) (hE : 1 ≤ E) {I : Finset V} {z v
       ∑ i ∈ I, a i * z i - E / (2 * ρ) * ∑ i ∈ I, v i * a i ^ 2 ≤ D) :
     ∑ i ∈ I, z i ^ 2 / (2 * v i) ≤ E / ρ * D := by
   have hE0 : 0 < E := by linarith
-  have h1 := h (fun i => if i ∈ I then ρ * z i / (E * v i) else 0) (fun i hi => if_neg hi) ?_
+  have h1 := h (fun i => if i ∈ I then ρ * z i / (E * v i) else 0) (fun i hi => ite_eq_right hi) ?_
   · have e1 : ∑ i ∈ I, (if i ∈ I then ρ * z i / (E * v i) else 0) * z i =
         ρ / E * (2 * ∑ i ∈ I, z i ^ 2 / (2 * v i)) := by
       rw [Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i hi => ?_
       have : 0 < v i := by linarith [hv i hi]
-      rw [if_pos hi]; field_simp
+      rw [ite_eq_left hi]; field_simp
     have e2 : E / (2 * ρ) * ∑ i ∈ I, v i * (if i ∈ I then ρ * z i / (E * v i) else 0) ^ 2 =
         ρ / E * ∑ i ∈ I, z i ^ 2 / (2 * v i) := by
       rw [Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i hi => ?_
       have : 0 < v i := by linarith [hv i hi]
-      rw [if_pos hi]; field_simp
+      rw [ite_eq_left hi]; field_simp
     simp only [e1, e2] at h1
     set Q := ∑ i ∈ I, z i ^ 2 / (2 * v i)
     have h2 : ρ / E * Q ≤ D := by linarith

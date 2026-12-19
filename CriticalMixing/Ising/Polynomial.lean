@@ -64,7 +64,7 @@ theorem poly_eq (β : ℝ) (G : SimpleGraph V) (x : V → Bool) :
     isingPoly (Real.exp (2 * β)) G x =
       Real.exp (β * G.edgeFinset.card) * isingWeight β G x := by
   unfold isingPoly isingWeight
-  rw [← Real.exp_nat_mul, ← Real.exp_add]
+  rw [← Real.exp_natCast_mul, ← Real.exp_add]
   congr 1
   simp_rw [edge_energy]
   rw [sum_sub_distrib, ← mul_sum, ← sum_filter, sum_const, sum_const]

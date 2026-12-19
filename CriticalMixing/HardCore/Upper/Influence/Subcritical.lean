@@ -56,8 +56,8 @@ theorem xQ_mul_Phi (hℓ : ∀ v, 0 ≤ ℓ v) : ∀ (k : ℕ) (Q : St V),
   | 0, Q => by simp [Phi]
   | k + 1, Q => by
     by_cases hl : Live ℓ Q
-    · rw [Finset.sum_range_succ', Phi, if_pos hl, show Zg G Ω ℓ (xQ G d ℓ) 0 Q = xQ G d ℓ Q by
-        rw [Zg, if_pos hl], mul_add, mul_one, add_comm]
+    · rw [Finset.sum_range_succ', Phi, ite_eq_left hl, show Zg G Ω ℓ (xQ G d ℓ) 0 Q = xQ G d ℓ Q by
+        rw [Zg, ite_eq_left hl], mul_add, mul_one, add_comm]
       congr 1
       simp only [Zg]
       rw [Finset.sum_comm, Finset.mul_sum]
@@ -80,7 +80,7 @@ theorem Phi_nonneg (hℓ : ∀ v, 0 ≤ ℓ v) (hΩ : IsOrd Ω) : ∀ (k : ℕ) 
 
 theorem Phi_succ_slots (k : ℕ) {Q : St V} (hl : Live ℓ Q) : Phi G Ω ℓ (k + 1) Q =
     1 + ∑ ρ, Ω Q.2 ρ * ∑ u ∈ slots G Q, pr G ℓ (child G ρ Q u) * Phi G Ω ℓ k (child G ρ Q u) := by
-  rw [Phi, if_pos hl]
+  rw [Phi, ite_eq_left hl]
   congr 1
   refine Finset.sum_congr rfl fun ρ _ => ?_
   rw [sum_slots Q _ fun u hu => by rw [pr_dead (child_dead hu), zero_mul]]
@@ -137,7 +137,7 @@ theorem sum_exp_le {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) (N : ℕ) :
     ∑ j ∈ range N, Real.exp (-y * j) ≤ 2 / y := by
   have h2 := half_le_one_sub_exp h0.le h1
   have e : ∀ j : ℕ, Real.exp (-y * j) = Real.exp (-y) ^ j := fun j => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   simp only [e]
   have h3 : (∑ j ∈ range N, Real.exp (-y) ^ j) * (1 - Real.exp (-y)) ≤ 1 := by
     rw [geom_sum_mul_neg]
@@ -182,7 +182,7 @@ theorem Phi_le (hW : WeitzRecursion) (hc : 0 < c) (hc1 : c ≤ 1) (h0 : 0 < r) (
     Phi G Ω ℓ k Q ≤ 400 / c / r := by
   have hS1 := Sys.sub h0.le hS
   have hcr : 0 < c * r := mul_pos hc h0
-  have hcr1 : c * r ≤ 1 := mul_le_one₀ hc1 h0.le h1
+  have hcr1 : c * r ≤ 1 := (mul_le_of_le_one_left h0.le hc1).trans h1
   have hbig : 1 ≤ 1 / (c * r) := by rw [le_div_iff₀ hcr]; linarith
   rw [div_div]
   cases k with
@@ -190,7 +190,7 @@ theorem Phi_le (hW : WeitzRecursion) (hc : 0 < c) (hc1 : c ≤ 1) (h0 : 0 < r) (
   | succ k =>
     by_cases hl : Live ℓ Q
     swap
-    · rw [Phi, if_neg hl]; exact div_nonneg (by norm_num) hcr.le
+    · rw [Phi, ite_eq_right hl]; exact div_nonneg (by norm_num) hcr.le
     rw [Phi_succ_slots k hl]
     have hd : (2 : ℝ) ≤ d := by exact_mod_cast hS.two_le
     have h2 : ∀ ρ, ∑ u ∈ slots G Q, pr G ℓ (child G ρ Q u) * Phi G Ω ℓ k (child G ρ Q u) ≤

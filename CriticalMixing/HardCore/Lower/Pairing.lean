@@ -208,7 +208,7 @@ lemma card_pairs (a b : ℕ) :
     have := Finset.card_le_card hG1
     exact ⟨hF, by omega⟩
   · rintro ⟨S, T⟩ -
-    ext x <;> simp <;> tauto
+    ext x <;> simp; tauto
   · rintro ⟨F, G, G1⟩ hx
     simp only [X, mem_coe, mem_sigma, mem_powersetCard, mem_powerset] at hx
     obtain ⟨⟨-, hF⟩, ⟨hG, hG'⟩, hG1⟩ := hx
@@ -280,7 +280,7 @@ lemma card_image_odd {A U : Finset β} (h1 : Odd (A ∩ U).card) :
   refine Finset.sum_eq_zero fun p _ => ?_
   obtain ⟨S, T⟩ := p
   obtain ⟨g1, -, -, -⟩ := card_fibP S T
-  rw [count_equiv, if_neg]
+  rw [count_equiv, ite_eq_right]
   intro H
   have k1 := H (true, true)
   rw [f1, g1] at k1

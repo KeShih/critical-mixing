@@ -170,8 +170,8 @@ theorem siteEnt_pins {ν : (V → Bool) → ℝ} (hν : ∀ σ, 0 ≤ ν σ) (β
     refine Finset.sum_congr rfl fun τ _ => ?_
     simp only [hℓ]
     by_cases h : Agree S σ τ
-    · rw [if_pos h, if_pos h.symm, margin_congr h]
-    · rw [if_neg h, if_neg fun h' => h h'.symm, zero_div]
+    · rw [ite_eq_left h, ite_eq_left h.symm, margin_congr h]
+    · rw [ite_eq_right h, ite_eq_right fun h' => h h'.symm, zero_div]
   refine le_trans (le_of_eq ?_) (siteEnt_channel (isingWeight_isWeight β G) hν
     (fun σ h => absurd h (isingWeight_pos β G σ).ne') ℓ (fun τ σ => ?_) (fun σ => ?_)
     (fun σ h => ?_) i)

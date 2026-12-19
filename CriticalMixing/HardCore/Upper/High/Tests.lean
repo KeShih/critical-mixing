@@ -100,18 +100,18 @@ theorem sum_test_le (hd : 1 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hj : 1 �
         have hR := mul_nonneg hm0 (Finset.sum_nonneg hnn)
         by_cases h1 : Nontop G Q ∧ GoodP G t ℓ Q l
         swap
-        · rw [if_neg h1]; exact hR
+        · rw [ite_eq_right h1]; exact hR
         by_cases h2 : z ∈ nbr G (jB t) m Q.2 l ∧ ℓ z ≠ 0
         swap
-        · rw [if_pos h1, if_neg h2]; exact hR
-        · rw [if_pos h1, if_pos h2]
+        · rw [ite_eq_left h1, ite_eq_right h2]; exact hR
+        · rw [ite_eq_left h1, ite_eq_left h2]
           obtain ⟨-, ⟨j, hj, hadj⟩, -⟩ := mem_nbr.1 h2.1
           refine le_mul_of_one_le_right hm0 (le_trans ?_ (Finset.single_le_sum hnn hj))
           refine le_trans ?_ (Finset.single_le_sum
             (f := fun y => if IL G (fun _ => 1) Q.1 Q.2 l then F j y l else 0)
             (fun y _ => by split_ifs <;> [exact hF0 j y l; exact le_rfl])
             ((SimpleGraph.mem_neighborFinset _ _ _).2 hadj.symm))
-          simp only [hF, if_pos (IL_one h1.2.1), if_true]
+          simp only [hF, ite_eq_left (IL_one h1.2.1), ite_true]
           exact le_rfl
     _ = (m : ℝ)⁻¹ * ∑ j ∈ Ico (jB t) m, ∑ y ∈ G.neighborFinset z,
         av d m (fun l => if IL G (fun _ => 1) Q.1 Q.2 l then F j y l else 0) := by
@@ -159,10 +159,10 @@ theorem testFamily (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hj : 1 ≤
       · exact absurd h2.2.1.1 h3
       · exact zero_le_one
       · exact le_rfl
-    · rw [av_congr (F' := fun _ => 0) fun l _ => if_neg fun h => hQ h.1]
+    · rw [av_congr (F' := fun _ => 0) fun l _ => ite_eq_right fun h => hQ h.1]
       simp [av]
   · unfold cT; split_ifs <;> positivity
-  · exact if_neg fun h => h.2 hz
+  · exact ite_eq_right fun h => h.2 hz
   · unfold cT; split_ifs <;> [exact hmt; exact Real.sqrt_nonneg t]
   · have h1 : ∑ z, cT G t ℓ Q k z ≤
         (mB t : ℝ)⁻¹ * (nbr G (jB t) (mB t) Q.2 (ix V (mB t) k)).card := by

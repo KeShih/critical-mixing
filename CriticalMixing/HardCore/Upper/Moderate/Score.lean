@@ -95,7 +95,7 @@ theorem many_regular {ℓ : V → ℝ} (hW : WalkContraction) (hS : Sys G d ℓ 
   induction n with
   | zero =>
     intro j Q hQ
-    rw [pavg_zero, if_pos tst_nil]
+    rw [pavg_zero, ite_eq_left tst_nil]
     have := div_nonneg (loss_nonneg (ρ₀ := ρ₀) hW hS hQ (0 + KB t + 3)) hκ0.le
     linarith
   | succ n ih =>

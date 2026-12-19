@@ -79,10 +79,10 @@ theorem lik_add {Y : Rec V} {X : V → Bool} (h : Compat Y X) (r : ℝ) (B : Fin
     lik r (Y.add X B) X' = if ∀ v ∈ B, X' v = X v then lik r Y X' else 0 := by
   unfold lik
   by_cases h1 : Compat Y X' <;> by_cases h2 : ∀ v ∈ B, X' v = X v
-  · rw [if_pos ((compat_add h).2 ⟨h1, h2⟩), if_pos h2, if_pos h1]
-  · rw [if_neg fun h3 => h2 ((compat_add h).1 h3).2, if_neg h2]
-  · rw [if_neg fun h3 => h1 ((compat_add h).1 h3).1, if_pos h2, if_neg h1]
-  · rw [if_neg fun h3 => h1 ((compat_add h).1 h3).1, if_neg h2]
+  · rw [ite_eq_left ((compat_add h).2 ⟨h1, h2⟩), ite_eq_left h2, ite_eq_left h1]
+  · rw [ite_eq_right fun h3 => h2 ((compat_add h).1 h3).2, ite_eq_right h2]
+  · rw [ite_eq_right fun h3 => h1 ((compat_add h).1 h3).1, ite_eq_left h2, ite_eq_right h1]
+  · rw [ite_eq_right fun h3 => h1 ((compat_add h).1 h3).1, ite_eq_right h2]
 
 /-- The enlarged record only depends on the values on `B`. -/
 theorem add_congr {Y : Rec V} {X X' : V → Bool} {B : Finset V} (h : ∀ v ∈ B, X' v = X v) :
@@ -98,7 +98,7 @@ variable {ν μ : (V → Bool) → ℝ} {r : ℝ} {Y : Rec V}
 theorem mass_pos (hν : ∀ X, 0 ≤ ν X) (hY : Good ν Y) : 0 < mass ν r Y := by
   obtain ⟨X, S, E, hX, rfl⟩ := hY
   have h1 : 0 < ν X * lik r (obs X S E) X := by
-    rw [lik, if_pos (compat_obs X S E)]
+    rw [lik, ite_eq_left (compat_obs X S E)]
     exact mul_pos ((hν X).lt_of_ne (Ne.symm hX)) (Real.exp_pos _)
   exact h1.trans_le (Finset.single_le_sum (f := fun X' => ν X' * lik r (obs X S E) X')
     (fun X' _ => mul_nonneg (hν X') (lik_nonneg r _ X')) (Finset.mem_univ X))
@@ -114,7 +114,7 @@ theorem post_ne_zero {X : V → Bool} (h : post ν r Y X ≠ 0) : ν X ≠ 0 ∧
   have h1 : ν X * lik r Y X ≠ 0 := fun h0 => h (by rw [h0, zero_div])
   refine ⟨left_ne_zero_of_mul h1, ?_⟩
   by_contra hc
-  exact right_ne_zero_of_mul h1 (by rw [lik, if_neg hc])
+  exact right_ne_zero_of_mul h1 (by rw [lik, ite_eq_right hc])
 
 theorem good_of_post {X : V → Bool} (h : post ν r Y X ≠ 0) (B : Finset V) :
     Good ν (Y.add X B) :=
@@ -130,7 +130,7 @@ theorem post_supp (hμ : ∀ X, 0 ≤ μ X) (hs : ∀ X, μ X = 0 → ν X = 0) 
   obtain ⟨h1, h2⟩ := post_ne_zero h0
   refine (div_pos (mul_pos ((hμ X).lt_of_ne fun h => h1 (hs X h.symm)) ?_)
     (mass_pos (r := r) hμ hY)).ne' h
-  rw [lik, if_pos h2]
+  rw [lik, ite_eq_left h2]
   exact Real.exp_pos _
 
 /-- The event that the configurations agree on `B`. -/
@@ -161,7 +161,7 @@ theorem agr_mass_pos (hν : ∀ X, 0 ≤ ν X) {X : V → Bool} (h : post ν r Y
   have hnn : ∀ Z, 0 ≤ post ν r Y Z := fun Z =>
     div_nonneg (mul_nonneg (hν Z) (lik_nonneg r Y Z)) (mass_nonneg hν r Y)
   have h1 : 0 < if agr B X X then post ν r Y X else 0 := by
-    rw [if_pos (agr_refl B X)]
+    rw [ite_eq_left (agr_refl B X)]
     exact (hnn X).lt_of_ne (Ne.symm h)
   exact h1.trans_le (Finset.single_le_sum
     (f := fun Z => if agr B X Z then post ν r Y Z else 0)
@@ -194,8 +194,8 @@ theorem post_tower (hν : ∀ X, 0 ≤ ν X) (hY : Good ν Y) (B : Finset V)
     refine Finset.sum_congr rfl fun X' _ => ?_
     rw [post_add hν hY hX]
     by_cases h : agr B X X'
-    · rw [if_pos h, if_pos (agr_symm.1 h), agr_sum_congr h, add_congr h]
-    · rw [if_neg h, if_neg fun k => h (agr_symm.1 k)]
+    · rw [ite_eq_left h, ite_eq_left (agr_symm.1 h), agr_sum_congr h, add_congr h]
+    · rw [ite_eq_right h, ite_eq_right fun k => h (agr_symm.1 k)]
       ring
   simp only [e]
   rw [Finset.sum_comm]
@@ -243,8 +243,8 @@ theorem kl_add_le (hμ : IsLaw μ) (hν : IsLaw ν) (hs : ∀ X, μ X = 0 → ν
     have hq0 : q X ≠ 0 := fun h => h0 (hsp X h)
     have hPX : 0 < P X := agr_mass_pos hν.nonneg h0 B
     have hQX : 0 < Q X := agr_mass_pos hμ.nonneg hq0 B
-    rw [post_add hν.nonneg hY hX, post_add hμ.nonneg hYμ hX, if_pos (agr_refl B X),
-      if_pos (agr_refl B X), ← mul_sub]
+    rw [post_add hν.nonneg hY hX, post_add hμ.nonneg hYμ hX, ite_eq_left (agr_refl B X),
+      ite_eq_left (agr_refl B X), ← mul_sub]
     congr 1
     change Real.log (p X / P X / (q X / Q X)) = _
     rw [← Real.log_div (div_ne_zero h0 hq0) (div_ne_zero hPX.ne' hQX.ne')]
@@ -264,9 +264,9 @@ theorem kl_add_le (hμ : IsLaw μ) (hν : IsLaw ν) (hs : ∀ X, μ X = 0 → ν
       simp only [hQ, Finset.sum_div, Finset.mul_sum]
       refine Finset.sum_congr rfl fun Z _ => ?_
       by_cases h : agr B X Z
-      · rw [if_pos h, if_pos (agr_symm.1 h)]
+      · rw [ite_eq_left h, ite_eq_left (agr_symm.1 h)]
         rw [show P Z = P X from agr_sum_congr h p]
-      · rw [if_neg h, if_neg fun k => h (agr_symm.1 k)]; simp
+      · rw [ite_eq_right h, ite_eq_right fun k => h (agr_symm.1 k)]; simp
     simp only [e]
     rw [Finset.sum_comm, ← hqL.sum_eq_one]
     refine Finset.sum_le_sum fun Z _ => ?_

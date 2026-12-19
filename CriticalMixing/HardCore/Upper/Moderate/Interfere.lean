@@ -31,7 +31,7 @@ lemma avg_erase {z : V} (hz : z ∈ A) (u : ℝ) (g : Finset V → ℝ) :
   rw [avg_insert hA, avg_insert hA, ← avg_mul]
   refine avg_congr fun B hB => ?_
   have h : z ∉ B := fun h => hA (hB h)
-  rw [if_pos (Finset.mem_insert_self z B), if_neg h, Finset.erase_insert h,
+  rw [ite_eq_left (Finset.mem_insert_self z B), ite_eq_right h, Finset.erase_insert h,
     Finset.erase_eq_of_notMem h]
   ring
 
@@ -87,7 +87,7 @@ lemma miss_avg (hG : ∀ v, G.degree v ≤ d + 1) (h0 : 0 ≤ θ) (h1 : θ ≤ 1
       · rw [zero_add]
         refine le_trans ?_ (Finset.single_le_sum (f := fun u => if u ∈ B then (1 : ℝ) else 0)
           (fun _ _ => by split_ifs <;> norm_num) hu)
-        simp only [if_pos (Finset.mem_of_mem_erase h5), le_refl]
+        simp only [ite_eq_left (Finset.mem_of_mem_erase h5), le_refl]
     · linarith
     · linarith
   refine (avg_mono h0 h1 h2).trans ?_
@@ -142,7 +142,7 @@ lemma reg_drop (hsz : Sz G d t) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {Q : St V} (hQ :
     rw [← sub_div, div_mul_eq_mul_div]
     refine div_le_div_of_nonneg_right ?_ (by positivity)
     by_cases h2 : LocOK G d t lam F Q l
-    · rw [if_pos h2, one_mul]
+    · rw [ite_eq_left h2, one_mul]
       split_ifs with h3
       · rw [sub_self]; exact hm
       · rw [sub_zero]
@@ -152,8 +152,8 @@ lemma reg_drop (hsz : Sz G d t) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {Q : St V} (hQ :
           exact h3 ⟨h2.1, fun w hw => ⟨(h2.2 w hw).1, hcon w hw, (h2.2 w hw).2.2⟩⟩
         refine le_trans ?_ (Finset.single_le_sum (fun w _ => miss_nonneg z w B)
           (List.mem_toFinset.2 hw))
-        rw [miss, if_pos ⟨(h2.2 w hw).2.1, h4⟩]
-    · rw [if_neg h2, zero_mul]
+        rw [miss, ite_eq_left ⟨(h2.2 w hw).2.1, h4⟩]
+    · rw [ite_eq_right h2, zero_mul]
       split_ifs <;> norm_num
   refine (avg_mono h0 h1 hpt).trans ?_
   rw [avg_sum]
@@ -236,15 +236,15 @@ lemma miss_walk (hsz : Sz G d t) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {Q : St V} (hQ 
         rw [← hsz.cand_eq (nontop_run hQ hp i₀)
           ((hT i₀ hi₀ hj₀).mono (Finset.Subset.refl _) (by linarith)) (h2 i₀ hi₀ hj₀)]
         exact hz
-      rw [if_pos ⟨h2, i₀, hi₀, hj₀, hz'⟩]
+      rw [ite_eq_left ⟨h2, i₀, hi₀, hj₀, hz'⟩]
       exact hs
-    · rw [if_neg fun h => h2 h.1]
+    · rw [ite_eq_right fun h => h2 h.1]
       unfold Tst at h2
       push Not at h2
       obtain ⟨i, hi, hj, h3⟩ := h2
       refine le_trans ?_ (Finset.single_le_sum (fun _ _ => by split_ifs <;> norm_num)
         (Finset.mem_range.2 (hlen ▸ hi)))
-      rw [if_pos ⟨hT i hi hj, h3⟩]
+      rw [ite_eq_left ⟨hT i hi hj, h3⟩]
   · rw [avg_sum]
     refine (Finset.sum_le_sum fun i _ => reg_lost (A := A) hsz h0 h1 (nontop_run hQ hp i) z).trans ?_
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
@@ -276,8 +276,8 @@ lemma avg_lost_le (hsz : Sz G d t) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) {Q : St V} (h
   refine pavg_mono fun p hp => ?_
   rw [avg_mul]
   by_cases hok : Ok G ρ₀ d t lam (del t ^ 220) (Fr G lam r (obs X S E)) Q z p
-  · rw [if_pos hok, one_mul, mul_one]
+  · rw [ite_eq_left hok, one_mul, mul_one]
     exact miss_walk hsz h0 h1 hQ z hp hok
-  · rw [if_neg hok, zero_mul, mul_zero]
+  · rw [ite_eq_right hok, zero_mul, mul_zero]
 
 end CriticalMixing.HardCoreUpper.Moderate

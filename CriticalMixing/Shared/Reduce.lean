@@ -58,8 +58,8 @@ lemma arr_end (h : PathCtx G c j) (hp : 1 ≤ p) (hpj : p < j) (hi : i = 0 ∨ i
     arr c p i = c i := by
   unfold arr
   rcases hi with rfl | rfl
-  · rw [if_pos (by omega)]
-  · rw [if_neg (by omega), h.stop]
+  · rw [ite_eq_left (by omega)]
+  · rw [ite_eq_right (by omega), h.stop]
 
 lemma adj_arr (h : PathCtx G c j) (hi : i ≤ j) (_hip : i ≠ p) (h0 : i ≠ 0)
     (hj : i ≠ j) : G.Adj (c i) (arr c p i) := by
@@ -165,10 +165,10 @@ lemma moment_of_prob (hd : 1 ≤ d) (x z : V) (Q : List V → Prop) (pr : List V
     rcases Nat.lt_trichotomy j 1 with h | rfl | h
     · obtain rfl : j = 0 := by omega
       simp
-    · simp only [Nat.cast_one, one_mul, pow_one, if_true, Nat.sub_self, Nat.cast_zero, mul_zero,
+    · simp only [Nat.cast_one, one_mul, pow_one, ite_true, Nat.sub_self, Nat.cast_zero, mul_zero,
         zero_mul, zero_div, zero_add]
       exact div_le_div_of_nonneg_right hone hd'.le
-    · rw [if_neg (by omega), add_zero]
+    · rw [ite_eq_right (by omega), add_zero]
       have : (j : ℝ) ≤ 2 * ((j - 1 : ℕ) : ℝ) := by
         have : j ≤ 2 * (j - 1) := by omega
         exact_mod_cast this

@@ -139,7 +139,7 @@ lemma walk_left (hx : c 0 = x) (h : ∀ i ≤ j, Loc c p i (T (c i))) (hp : p �
     | zero => exact hx.symm
     | succ i =>
       have h1 := h i (by omega)
-      rw [Loc, if_pos (by omega)] at h1
+      rw [Loc, ite_eq_left (by omega)] at h1
       rw [walk_succ, ih i (by omega) (by omega), ih (i - 1) (by omega) (by omega), h1]
 
 lemma walk_right (hz : c j = z) (hz' : c (j + 1) = z) (h : ∀ i ≤ j, Loc c p i (T (c i)))
@@ -152,7 +152,7 @@ lemma walk_right (hz : c j = z) (hz' : c (j + 1) = z) (h : ∀ i ≤ j, Loc c p 
     | zero => exact hz.symm
     | succ i =>
       have h1 := h (j - i) (by omega)
-      rw [Loc, if_neg (by omega), if_neg (by omega)] at h1
+      rw [Loc, ite_eq_right (by omega), ite_eq_right (by omega)] at h1
       have h2 : walk T z (i - 1) = c (j - i + 1) := by
         rcases Nat.eq_zero_or_pos i with rfl | hi'
         · simp [hz']
@@ -178,7 +178,7 @@ lemma meet_of_loc (hx : c 0 = x) (hz : c j = z) (hz' : c (j + 1) = z)
   · rw [hX p le_rfl, hZ _ le_rfl]
     congr 1; omega
   · have h1 := h p hpj.le
-    rw [Loc, if_neg (lt_irrefl _), if_pos rfl] at h1
+    rw [Loc, ite_eq_right (lt_irrefl _), ite_eq_left rfl] at h1
     rw [walk_succ, walk_succ, hX p le_rfl, hX _ (by omega), hZ _ le_rfl, hZ _ (by omega),
       show j - (j - p) = p by omega, show j - (j - p - 1) = p + 1 by omega, h1]
 

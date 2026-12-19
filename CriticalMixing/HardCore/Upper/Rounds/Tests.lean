@@ -189,11 +189,11 @@ theorem merged_tail {c : ℝ} (hc : ∀ (V : Type) [Fintype V] [DecidableEq V] (
       · have h2 := not_lt.1 h.2
         have h3 : 2 * (a - 500 * δ) * (1 - t) * θ * m = 2 * (a - 500 * δ) * M := by
           rw [hM]; ring
-        rw [if_pos h, if_pos]
+        rw [ite_eq_left h, ite_eq_left]
         rw [h3] at h2
         change 500 * δ * M ≤ _ - betaB t * F
         linarith
-      · rw [if_neg h]; split_ifs <;> norm_num
+      · rw [ite_eq_right h]; split_ifs <;> norm_num
     · rw [div_le_div_iff₀ hb (by positivity)]
       have h2 : 3 * M + 500 * δ * M ≤ 4 * M := by
         have := mul_le_mul_of_nonneg_right (by linarith : 500 * δ ≤ 1) hM0.le
@@ -227,7 +227,7 @@ theorem merged_tail {c : ℝ} (hc : ∀ (V : Type) [Fintype V] [DecidableEq V] (
     · by_cases h : P B ∧ ¬∑ z ∈ B, f z < 2 * (a - 500 * δ) * (1 - t) * θ * m
       · have h2 := hP B hB h.1
         have h3 : ∑ z ∈ W \ B, f z + ∑ z ∈ B, f z = F := Finset.sum_sdiff hB
-        rw [if_pos h, if_pos]
+        rw [ite_eq_left h, ite_eq_left]
         change 50 * δ * F ≤ _ - betaB t * F
         have h4 := red_gap hd.le ha2
         have h5 : 2 * (a - 1000 * δ) * al t ≤ (1 - 100 * δ) * ((1 - betaB t) * F) := by
@@ -239,7 +239,7 @@ theorem merged_tail {c : ℝ} (hc : ∀ (V : Type) [Fintype V] [DecidableEq V] (
         have h6 : 1 / 2 * (100 * δ * F) ≤ (1 - betaB t) * (100 * δ * F) :=
           mul_le_mul_of_nonneg_right hβ1' (by positivity)
         linarith
-      · rw [if_neg h]; split_ifs <;> norm_num
+      · rw [ite_eq_right h]; split_ifs <;> norm_num
     · rw [div_le_div_iff₀ hb (by positivity)]
       have h2 : F + 50 * δ * F ≤ 2 * F := by
         have := mul_le_mul_of_nonneg_right (by linarith : 50 * δ ≤ 1) hF0

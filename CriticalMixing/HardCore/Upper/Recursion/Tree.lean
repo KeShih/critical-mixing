@@ -124,7 +124,7 @@ theorem tree_below {c : ℝ} (hc : 0 < c) (H : SupBound c) (hd : 2 ≤ d)
     intro w hw hlen hpre
     by_cases hB : Bad w
     · refine ⟨p' w, p' w, hp2 w, hp2 w, ?_, by simp, ?_⟩
-      · rw [stopM, if_pos hB, mul_one]
+      · rw [stopM, ite_eq_left hB, mul_one]
         exact hsq _ _ (hp1 w) (hp2 w)
       · rw [sub_self, abs_zero]; positivity
     have hgood : ∀ w', w' <+: w → ¬Bad w' := fun w' h' => by
@@ -144,7 +144,7 @@ theorem tree_below {c : ℝ} (hc : 0 < c) (H : SupBound c) (hd : 2 ≤ d)
     have hd0 : (0 : ℝ) < d := by linarith [two_le_cast hd]
     refine ⟨par (l w) (D w) α, par (l w) (D w) β, par_mem hd hl1 hl2 fun i _ => hα i,
       par_mem hd hl1 hl2 fun i _ => hβ i, ?_, ?_, ?_⟩
-    · rw [e1, stopM, if_neg hB]
+    · rw [e1, stopM, ite_eq_right hB]
       refine (msg_par_sq hd hs hl1 hl2 (fun i _ => hp1 _) fun i _ => hα i).trans ?_
       rw [← mul_div_assoc, Finset.mul_sum]
       exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => h1 i) hd0.le
@@ -185,7 +185,7 @@ theorem _root_.CriticalMixing.HardCoreUpper.treeComparison : TreeComparison := b
   obtain ⟨r, rfl⟩ : ∃ r, k = r + 1 := ⟨k - 1, by omega⟩
   by_cases hBad : Bad []
   · have h1 := abs_msg_sub_le hd (hp1 []) (hp2 [])
-    have h2 : stopM d D Bad (r + 1) [] = 1 := by rw [stopM, if_pos hBad]
+    have h2 : stopM d D Bad (r + 1) [] = 1 := by rw [stopM, ite_eq_left hBad]
     rw [h2, Real.sqrt_one]
     nlinarith
   obtain ⟨e1, e2, hact⟩ := hrec [] (by simp) fun w' h' => by rwa [List.prefix_nil.1 h']
@@ -208,7 +208,7 @@ theorem _root_.CriticalMixing.HardCoreUpper.treeComparison : TreeComparison := b
     rw [← e1] at h
     have h4 : (∑ i ∈ D [], (msg d (p ([] ++ [i])) - msg d (α i)) ^ 2) / d ≤
         11664 * stopM d D Bad (r + 1) [] := by
-      rw [stopM, if_neg hBad, ← mul_div_assoc, Finset.mul_sum]
+      rw [stopM, ite_eq_right hBad, ← mul_div_assoc, Finset.mul_sum]
       exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => h1 i) hd0.le
     have h5 := stopM_nonneg d D Bad (r + 1) []
     refine abs_le_of_sq_le_sq ?_ (by positivity)

@@ -22,7 +22,7 @@ lemma exp_at_block (hr : 0 ≤ r) (h : r * m ≤ 1/16) {j : ℕ} (hj : j ≤ m) 
     Real.exp r ^ j ≤ 16/15 := by
   have h1 : (j : ℝ) * r ≤ 1/16 :=
     (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hj) hr).trans (by rwa [mul_comm])
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   let x := (j : ℝ) * r
   have h2 := Real.add_one_le_exp (-x)
   rw [Real.exp_neg, ← one_div, le_div_iff₀ (Real.exp_pos x)] at h2
@@ -94,7 +94,7 @@ lemma near_Phi_le (hS : Sys G d ℓ (Real.exp r)) (h0 : 0 ≤ r) (h1 : r ≤ 1)
   | succ k =>
     by_cases hl : Live ℓ Q
     swap
-    · rw [Phi, if_neg hl]; positivity
+    · rw [Phi, ite_eq_right hl]; positivity
     rw [Phi_succ_slots k hl]
     have hd : (2 : ℝ) ≤ d := by exact_mod_cast hS.two_le
     have h2 : ∀ ρ, ∑ u ∈ slots G Q, pr G ℓ (child G ρ Q u) * Phi G unifOrd ℓ k (child G ρ Q u) ≤

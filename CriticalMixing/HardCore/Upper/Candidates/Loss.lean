@@ -110,7 +110,7 @@ theorem Z_le (hT : TreeCmp C) (hC : 0 < C) (hW : WeitzRecursion) (h : Regular G 
       have := h1.length_le
       have := hP.length_le
       omega
-    rw [pow_zero, one_mul, idealZ, if_neg h1]
+    rw [pow_zero, one_mul, idealZ, ite_eq_right h1]
     exact Z_zero _ _ _
   | succ k ih =>
     obtain ⟨u, q, rfl⟩ := List.exists_cons_of_ne_nil hg.ne_nil
@@ -179,7 +179,7 @@ theorem one_add_pow_le {x : ℝ} (hx : 0 ≤ x) (N : ℕ) (hN : N * x ≤ 1) :
     (1 + x) ^ N ≤ 1 + 2 * (N * x) := by
   have h0 : 0 ≤ N * x := by positivity
   have h1 : (1 + x) ^ N ≤ Real.exp (N * x) := by
-    rw [Real.exp_nat_mul]
+    rw [Real.exp_natCast_mul]
     gcongr
     rw [add_comm]; exact Real.add_one_le_exp x
   have h2 := Real.abs_exp_sub_one_sub_id_le (x := N * x) (by rwa [abs_of_nonneg h0])
@@ -296,7 +296,7 @@ theorem loss_le {C : ℝ} (hT : TreeCmp C) (hC : 0 < C) (hW : WeitzRecursion) (h
     omega
   have h1 := Z_le (ρ₀ := ρ₀) (fh := fh) hT hC hW h ht ht' hl hl' hP hh (RB d t + 2) h.good_root
     (by simp only [List.length_cons, List.length_nil]; omega) (Or.inl hnot)
-  rw [idealZ, if_pos hroot] at h1
+  rw [idealZ, ite_eq_left hroot] at h1
   have hlen1 : Pj.length - [Q.2].length + (if s then 1 else 0) = RB d t := by
     have := hP.two_le
     simp only [List.length_cons, List.length_nil]

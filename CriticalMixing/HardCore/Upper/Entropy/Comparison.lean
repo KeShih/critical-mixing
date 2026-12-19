@@ -58,7 +58,7 @@ theorem Lip.heat {i : V} {c f : (V → Bool) → ℝ} {T δ : V → ℝ} (hc : I
   by_cases hj : j = i
   · subst hj
     simp [HardCoreUpper.heat, hc.insens]
-  simp only [HardCoreUpper.heat, if_neg hj]
+  simp only [HardCoreUpper.heat, ite_eq_right hj]
   have e1 := h (update σ i true) j
   have e2 := h (update σ i false) j
   have e3 := h (update σ j false) i
@@ -103,17 +103,17 @@ theorem est_step {ξ π : (V → Bool) → ℝ} {i : V} {c : (V → Bool) → �
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun j _ => ?_
     by_cases hj : j = i
-    · simp only [if_pos hj, zero_mul, zero_add]
+    · simp only [ite_eq_left hj, zero_mul, zero_add]
       exact mul_nonneg (hδ i) (mul_nonneg (hT j) (he0 j))
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       nlinarith [mul_le_mul_of_nonneg_left (h1 j hj) (hδ j)]
   have a4 : ∑ j, δ j * e' j = ∑ j, (if j = i then 0 else δ j * e' j) + δ i * e' i := by
     rw [← Finset.add_sum_erase univ _ (mem_univ i),
       ← Finset.add_sum_erase univ (fun j => if j = i then 0 else δ j * e' j) (mem_univ i)]
-    simp only [if_true, zero_add]
+    simp only [ite_true, zero_add]
     rw [add_comm]
     congr 1
-    exact Finset.sum_congr rfl fun j hj => by rw [if_neg (Finset.ne_of_mem_erase hj)]
+    exact Finset.sum_congr rfl fun j hj => by rw [ite_eq_right (Finset.ne_of_mem_erase hj)]
   have a5 : |mean ξ f - mean π f| ≤
       |mean ξ f - mean ξ (heat i c f)| + |mean ξ (heat i c f) - mean π f| := abs_sub_le _ _ _
   have a6 := mul_le_mul_of_nonneg_left h2 (hδ i)
@@ -185,7 +185,7 @@ theorem est_of_super {ξ π : (V → Bool) → ℝ} (hξ : IsLaw ξ) (hπ : IsLa
             · nlinarith [mul_nonneg this hθ]
             · linarith
           have h2 := mul_le_mul_of_nonneg_left (hrow i) hθ
-          simp only [Finset.mem_insert, true_or, if_true]
+          simp only [Finset.mem_insert, true_or, ite_true]
           linarith [he i]
     simpa using key univ
   have hk : ∀ k : ℕ, Est ξ π fun j => e j + (1 / 2 : ℝ) ^ k := by

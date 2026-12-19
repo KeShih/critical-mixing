@@ -29,7 +29,7 @@ theorem ent_del_le_one {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1) : del t ≤ 1 := by
 theorem ent_rt_pos {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1) : 0 < rt t := mul_pos h0 (ent_del_pos h0 h1)
 
 theorem ent_rt_le_one {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1) : rt t ≤ 1 :=
-  mul_le_one₀ h1 (ent_del_pos h0 h1).le (ent_del_le_one h0 h1)
+  (mul_le_of_le_one_left (ent_del_pos h0 h1).le h1).trans (ent_del_le_one h0 h1)
 
 /-- **The bound (3.6).** -/
 theorem fixedTimeEntropy (h₁ : SubcriticalDissipation) (h₂ : PosteriorBridge)

@@ -99,10 +99,10 @@ theorem hasSum_cutoff {s : ℝ} (h0 : 0 ≤ s) (h1 : s < 1) (k : ℕ) :
     field_simp] at h
   refine (hasSum_nat_add_iff' k).1 ?_
   have e : ∑ l ∈ range k, (1 - s) * s ^ l * (if k ≤ l then (1 : ℝ) else 0) = 0 :=
-    Finset.sum_eq_zero fun l hl => by rw [if_neg (by simpa using hl), mul_zero]
+    Finset.sum_eq_zero fun l hl => by rw [ite_eq_right (by simpa using hl), mul_zero]
   rw [e, sub_zero]
   refine h.congr_fun fun l => ?_
-  rw [if_pos (Nat.le_add_left k l), pow_add]; ring
+  rw [ite_eq_left (Nat.le_add_left k l), pow_add]; ring
 
 /-- **One random cutoff.** The weights `b S` may depend on the pinned set `S`. -/
 theorem average {f : Finset V → ℝ} {g : ℕ → ℝ} (h : Mono f g) {s c₀ : ℝ} (h0 : 0 ≤ s) (h1 : s < 1)

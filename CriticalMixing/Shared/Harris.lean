@@ -51,7 +51,7 @@ lemma harris_mono {ι : Type} {κ : V → Bool → ℝ} (h0 : ∀ v b, 0 ≤ κ 
     have hi0 := hf0 i (Finset.mem_insert_self i I)
     rw [Finset.prod_insert hi]
     have hprod : Monotone fun h => ∏ k ∈ I, f k h := fun a b hab =>
-      Finset.prod_le_prod (fun k hk => hI0 k hk a) fun k hk => hI k hk hab
+      Finset.prod_le_prod₀ (fun k hk => hI0 k hk a) fun k hk => hI k hk hab
     have key := fkg (μ := setLaw κ) (f := f i) (g := fun h => ∏ k ∈ I, f k h)
       (fun h => setLaw_nonneg h0 h) (fun h => hi0 h)
       (fun h => Finset.prod_nonneg fun k hk => hI0 k hk h)
@@ -93,10 +93,10 @@ theorem harris {ι : Type} {κ : V → Bool → ℝ} (h0 : ∀ v b, 0 ≤ κ v b
     simp only [κ', Fintype.sum_bool] at this ⊢
     cases s v <;> simp <;> linarith
   · intro v hs hv
-    simp only [twist, hs, if_true] at hv ⊢
+    simp only [twist, hs, ite_true] at hv ⊢
     exact hab v hv
   · intro v hs hv
-    simp only [twist, hs, Bool.false_eq_true, if_false, Bool.not_eq_true'] at hv ⊢
+    simp only [twist, hs, Bool.false_eq_true, ite_false, Bool.not_eq_true'] at hv ⊢
     by_contra hc
     have := hab v (by simpa using hc)
     rw [hv] at this
@@ -114,7 +114,7 @@ lemma hotLaw_nonneg (d : ℕ) (v : V) (b : Bool) : 0 ≤ hotLaw d v b := by
 omit [Fintype V] in
 lemma sum_hotLaw (d : ℕ) (v : V) : ∑ b, hotLaw d v b = 1 := by
   have : ((d : ℝ) + 1) ≠ 0 := by positivity
-  simp only [hotLaw, Fintype.sum_bool, if_true, Bool.false_eq_true, if_false]
+  simp only [hotLaw, Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false]
   field_simp
   ring
 
@@ -137,7 +137,7 @@ lemma sum_hotShare_add (A : Finset V) (h : V → Bool) :
   · simp [h0]
   · have : ((hot A h).card : ℝ) ≠ 0 := by
       rw [Nat.cast_ne_zero, Finset.card_ne_zero]
-      exact Finset.nonempty_iff_ne_empty.2 h0
+      exact Finset.ne_empty_iff_nonempty.1 h0
     field_simp
     simp
 

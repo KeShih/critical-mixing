@@ -57,7 +57,7 @@ lemma card_imgs (A B : Finset β) {K r : ℕ} (hr : r ≤ K) :
       · exact (kP x hx).2
       · exact (kR x hx).2
   · intro U _
-    ext x; simp; tauto
+    ext x; simp
   · rintro ⟨P, R⟩ hp
     simp only [mem_coe, mem_product, mem_powersetCard] at hp
     obtain ⟨⟨hP, -⟩, hR, -⟩ := hp

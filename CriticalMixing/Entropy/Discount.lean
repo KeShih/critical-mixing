@@ -88,7 +88,7 @@ lemma Z_sq_scaled (hS : Sys G d ℓ b) (hb : 1 ≤ b) (hb' : b ≤ Real.exp 1) (
     refine Finset.sum_le_sum fun ρ _ => ?_
     rw [mul_left_comm (b^j), mul_left_comm b (Ω Q.2 ρ)]
     refine mul_le_mul_of_nonneg_left ?_ ((hΩ _).nonneg _)
-    rw [sum_slots Q _ fun u hu => if_neg (child_dead hu)]
+    rw [sum_slots Q _ fun u hu => ite_eq_right (child_dead hu)]
     refine (square_scaled hS hb hb' hQ ρ _).trans (mul_le_mul_of_nonneg_left ?_ hb0.le)
     rw [← mul_div_assoc, Finset.mul_sum]
     refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun u hu => ?_) (Nat.cast_nonneg d)

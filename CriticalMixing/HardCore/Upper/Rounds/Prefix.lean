@@ -50,7 +50,7 @@ def uwL (G : SimpleGraph V) (d : ℕ) (Ω : V → Ord V → ℝ) (ℓ : V → �
     rw [e]; ring
 
 theorem uwL_pow (ℓ : V → ℝ) (n : ℕ) (g : St V → ℝ) :
-    ((uwL G d Ω ℓ) ^ n) g = (uw G d Ω ℓ)^[n] g := Module.End.pow_apply _ _ _
+    ((uwL G d Ω ℓ) ^ n) g = (uw G d Ω ℓ)^[n] g := pow_apply_eq_iterate _ _ _
 
 /-- `prefSum` as a linear functional. -/
 def prefL (G : SimpleGraph V) (d : ℕ) (Ω : V → Ord V → ℝ) (t : ℝ) (i : V) :
@@ -116,7 +116,7 @@ theorem pw_eq_zero (i : V) {Q : St V} (hQ : ¬Nontop G Q) : pw G d Ω t i Q = 0 
     ⟨l + j * hB t - 1, by have := (Finset.mem_Icc.1 hl).1; omega⟩
   have hz : uw G d Ω (fun _ => (1 : ℝ)) (fun Q' => if Q = Q' then 1 else 0) =
       uw G d Ω (fun _ => 1) fun _ => 0 :=
-    uw_congr _ fun Q' hQ' => if_neg fun h => hQ (by rw [h]; exact hQ')
+    uw_congr _ fun Q' hQ' => ite_eq_right fun h => hQ (by rw [h]; exact hQ')
   rw [hn, Function.iterate_succ_apply, sw, hz]
   have h0 : uw G d Ω (fun _ => (1 : ℝ)) (fun _ => 0) = fun _ => 0 := by
     funext Q'; simp [uw]

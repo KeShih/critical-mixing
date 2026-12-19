@@ -45,9 +45,9 @@ lemma obs_update (ι : W ↪ V) (σ : V → Bool) (v : V) (b : Bool) :
   · rw [← add_sum_erase _ _ hv, ← add_sum_erase _ (fun x => spin (σ x)) hv]
     have : ∑ x ∈ (univ.map ι).erase v, spin (Function.update σ v b x) = ∑ x ∈ (univ.map ι).erase v, spin (σ x) :=
       sum_congr rfl fun x hx => by rw [Function.update_of_ne (ne_of_mem_erase hx)]
-    rw [this, Function.update_self, ind, if_pos hv]
+    rw [this, Function.update_self, ind, ite_eq_left hv]
     ring
-  · rw [ind, if_neg hv, zero_mul, add_zero]
+  · rw [ind, ite_eq_right hv, zero_mul, add_zero]
     refine sum_congr rfl fun x hx => ?_
     rw [Function.update_of_ne fun h => hv (by rw [← h]; exact hx)]
 
@@ -109,7 +109,7 @@ theorem dirichlet_obs_pos (hw : ∀ σ, 0 < w σ) (ι : W ↪ V) (z : W) : 0 < d
   refine sum_pos' (fun σ _ => hnn _ σ) ⟨fun _ => true, mem_univ _, ?_⟩
   refine mul_pos (gibbs_pos hw _) (pow_pos ?_ 2)
   have h : 0 < ∑ b, w (Function.update (fun _ => true) (ι z) b) := sum_pos (fun b _ => hw _) univ_nonempty
-  rw [sub_condExp hw, ind, if_pos (mem_map_of_mem _ (mem_univ _)), one_mul]
+  rw [sub_condExp hw, ind, ite_eq_left (mem_map_of_mem _ (mem_univ _)), one_mul]
   refine div_pos ?_ h
   rw [Fintype.sum_bool]
   have := hw (Function.update (fun _ => true) (ι z) false)

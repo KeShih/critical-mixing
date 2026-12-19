@@ -127,7 +127,7 @@ theorem avg_pow_le {m N : ℕ} (hm : m + 1 ≤ N) :
           pow_le_pow_right₀ (by linarith [show 0 ≤ 1 / (N : ℝ) by positivity]) hm
       _ ≤ Real.exp (1 / N) ^ N :=
           pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (1 / (N : ℝ))]) _
-      _ = Real.exp 1 := by rw [← Real.exp_nat_mul]; congr 1; field_simp
+      _ = Real.exp 1 := by rw [← Real.exp_natCast_mul]; congr 1; field_simp
       _ ≤ 3 := Real.exp_one_lt_three.le
   simp_rw [div_pow]
   rw [← Finset.sum_div, div_le_iff₀ (by positivity)]

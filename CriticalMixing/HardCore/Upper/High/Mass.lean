@@ -77,7 +77,7 @@ theorem av_IL_ge (h3 : WalkContraction) (h0 : 0 < t) (h1 : t ≤ 1)
     (hx0 : 0 ≤ loss d t) (hx1 : loss d t ≤ 1) (hE : EQ G d unifOrd t ℓ Q) {j : ℕ} (hj : j ≤ mB t) :
     1 - 4 * loss d t ≤ av d j fun l => if IL G ℓ Q.1 Q.2 l then (1 : ℝ) else 0 := by
   rcases Nat.eq_zero_or_pos j with rfl | hj1
-  · rw [av_zero, if_pos IL_nil]; linarith
+  · rw [av_zero, ite_eq_left IL_nil]; linarith
   have hd : 1 ≤ d := le_trans (by norm_num) hS.two_le
   have h5 := (uw_one_ge h3 h0 h1 hS unifOrd_isOrd hQ hx0 hx1 hE hj1 (hj.trans (mB_le_hB t))).trans
     (uw_le_av_SL (g := fun _ => 1) (fun _ => zero_le_one) j Q)
@@ -88,7 +88,7 @@ theorem av_IL_ge (h3 : WalkContraction) (h0 : 0 < t) (h1 : t ≤ 1)
     rw [← av_add, ← av_mul_left]
     refine av_congr fun l _ => ?_
     by_cases hs : SL G ℓ Q.1 Q.2 l <;> by_cases hi : Shared.IsInduced G (Q.2 :: l) <;>
-      simp only [hs, hi, IL, kap, and_true, and_false, if_true, if_false] <;> norm_num
+      simp only [hs, hi, IL, kap, and_true, and_false, ite_true, ite_false] <;> norm_num
   rw [h7] at h5
   linarith
 
@@ -116,9 +116,9 @@ theorem av_low_le (h3 : WalkContraction) (h0 : 0 < t) (h1 : t ≤ 1)
         Z G unifOrd (fld ℓ h) (KB t) Q' ^ 2 :=
       pow_le_pow_left₀ (Z_nonneg unifOrd_isOrd _ _) (Z_anti h3 hSf unifOrd_isOrd hQ' hK) 2
     by_cases hl : low Q'.2
-    · simp only [hg, if_pos hl, mul_one]
+    · simp only [hg, ite_eq_left hl, mul_one]
       linarith [hlow h hh Q' hQ' hl]
-    · simp only [hg, if_neg hl, mul_zero, add_zero]
+    · simp only [hg, ite_eq_right hl, mul_zero, add_zero]
       exact Z_sq_le_one h3 hSf unifOrd_isOrd hQ' _
   rw [uw_iter_add, uw_iter_mul_left] at h5
   have h6 := uw_one_le (ℓ := ℓ) hd hS.degree_le hQ (j + 1)

@@ -20,7 +20,7 @@ lemma geom_le {t : ℝ} (ht : 0 < t) (N : ℕ) :
   have h1 : Real.exp (-t) < 1 := by rw [Real.exp_lt_one_iff]; linarith
   have h0 : 0 < Real.exp (-t) := Real.exp_pos _
   have e : ∀ j ∈ range N, Real.exp (-(t * j)) = Real.exp (-t) ^ j := fun j _ => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   rw [Finset.sum_congr rfl e]
   refine ((summable_geometric_of_lt_one h0.le h1).sum_le_tsum _ fun i _ => by positivity).trans ?_
   rw [tsum_geometric_of_lt_one h0.le h1, inv_le_iff_one_le_mul₀ (by linarith)]

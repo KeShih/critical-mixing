@@ -24,7 +24,7 @@ lemma advance_abs {x y : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
     (hw : |w| ≤ 1) (hx : |x| ≤ 1) : |advance p w x y| ≤ 1 := by
   refine (abs_add_le _ _).trans ?_
   rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hp1), abs_mul, abs_mul, abs_of_nonneg hp]
-  have h := mul_le_one₀ hw (abs_nonneg _) (Real.abs_tanh_lt_one y).le
+  have h := (mul_le_of_le_one_left (abs_nonneg _) hw).trans (Real.abs_tanh_lt_one y).le
   rw [mul_assoc p]
   nlinarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.mpr hp1)]
 

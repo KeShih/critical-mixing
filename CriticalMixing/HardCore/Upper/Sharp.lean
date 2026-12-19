@@ -61,7 +61,7 @@ theorem sqrt_mul_del_pow (k : ℕ) {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1) :
     calc (1 + y) ^ (2 * (k + 1)) ≤ (m * Real.exp (y / m)) ^ (2 * (k + 1)) :=
           pow_le_pow_left₀ (by linarith) h2 _
       _ = Pw k * Real.exp (y / 2) := by
-          rw [mul_pow, ← Real.exp_nat_mul, Pw]
+          rw [mul_pow, ← Real.exp_natCast_mul, Pw]
           congr 2
           rw [hm]; push_cast; field_simp; ring
   have h4 : √t = Real.exp (-(y / 2)) := by

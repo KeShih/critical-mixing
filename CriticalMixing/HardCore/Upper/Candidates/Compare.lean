@@ -112,7 +112,7 @@ theorem act_log (hd : 2 ≤ d) (ht : 0 < t) (h0 : 0 < del t) (h1 : del t ≤ 1 /
   have h2 : 0 < (1 - g) * lamC d := mul_pos (by linarith) hc
   have hlv : 0 < lam v := lt_of_lt_of_le h2 hlow
   have e : fld (freeAct lam (rt t) F) h v = lam v * Real.exp (-rt t + h v) := by
-    rw [fld, freeAct, if_pos hv, mul_assoc, ← Real.exp_add]
+    rw [fld, freeAct, ite_eq_left hv, mul_assoc, ← Real.exp_add]
   rw [e, Real.log_mul hlv.ne' (Real.exp_pos _).ne', Real.log_exp]
   refine ⟨by positivity, ?_⟩
   obtain ⟨h3, h4⟩ := abs_le.1 (hh v)

@@ -95,7 +95,7 @@ lemma lin_sgn (σ : Fin m × Bool → Bool) :
     lin sgn σ = ((pairEquiv m σ).1.card : ℝ) - ((pairEquiv m σ).2.card : ℝ) := by
   unfold lin sgn
   rw [Fintype.sum_prod_type]
-  simp only [Fintype.sum_bool, pairEquiv, Equiv.coe_fn_mk, if_true, Bool.false_eq_true, if_false,
+  simp only [Fintype.sum_bool, pairEquiv, Equiv.coe_fn_mk, ite_true, Bool.false_eq_true, ite_false,
     one_mul, neg_one_mul]
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_boole, Finset.sum_boole]
   ring

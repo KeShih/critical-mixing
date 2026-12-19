@@ -30,7 +30,7 @@ lemma tail_bound (hd : 2 ≤ d) {M m D : ℕ} (hm : m = (d + 1) * M) (om : Equiv
     have hS' : 100 * M < S.card := (Finset.mem_filter.mp hS).2
     refine (wt_sum_le hlam om S).trans ?_
     have h2 : (1 : ℝ) ≤ Real.exp (-(100 * M : ℝ)) * Real.exp 1 ^ S.card := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add, mul_one]
+      rw [← Real.exp_natCast_mul, ← Real.exp_add, mul_one]
       apply Real.one_le_exp
       have : (100 * M : ℝ) ≤ S.card := by exact_mod_cast hS'.le
       linarith
@@ -53,7 +53,7 @@ lemma tail_bound (hd : 2 ≤ d) {M m D : ℕ} (hm : m = (d + 1) * M) (om : Equiv
         have e2 := Real.add_one_le_exp (Real.exp 1 * a)
         gcongr
     _ = Real.exp (-(100 * M : ℝ) + m * a + m * (Real.exp 1 * a)) := by
-        rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
+        rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add]
     _ ≤ 1 := by
         apply Real.exp_le_one_iff.mpr
         have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
@@ -256,8 +256,8 @@ theorem upperAvg_of (hc : 0 < c) (hc1 : c ≤ 1) (H : OneVarAt c) : UpperAvg := 
       rw [hI, Finset.mem_filter] at hk
       have h0 : 0 ≤ Lam d ^ m * (near k + far) := by have := hnear0 k; positivity
       rcases Nat.eq_zero_or_pos k with rfl | hk0
-      · rw [if_pos rfl]; have := row_zero hd hc.le H m h; linarith
-      · rw [if_neg hk0.ne', zero_add]
+      · rw [ite_eq_left rfl]; have := row_zero hd hc.le H m h; linarith
+      · rw [ite_eq_right hk0.ne', zero_add]
         exact row_bound hd hc hc1 H (by omega) hM hm hhm hk0 hk.2.1 hk.2.2
     have hsub : I ⊆ range (100 * M + 1) := by
       intro k hk; rw [hI, Finset.mem_filter] at hk; rw [Finset.mem_range]; omega

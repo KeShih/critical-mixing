@@ -23,7 +23,7 @@ lemma tanh_betaC {Δ : ℕ} (hΔ : 3 ≤ Δ) : Real.tanh (betaC Δ) = 1 / ((Δ :
   have h2 : (0 : ℝ) < (Δ : ℝ) - 2 := by linarith
   have hpos : (0 : ℝ) < (Δ : ℝ) / (Δ - 2) := by positivity
   have hsq : Real.exp (betaC Δ) ^ 2 = (Δ : ℝ) / (Δ - 2) := by
-    rw [← Real.exp_nat_mul, betaC]
+    rw [← Real.exp_natCast_mul, betaC]
     push_cast
     rw [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), Real.exp_log hpos]
   have ha := Real.exp_pos (betaC Δ)
@@ -135,7 +135,7 @@ theorem slow_lift [base : LiftBase] {n Δ : ℕ} (hΔ : 3 ≤ Δ) (hn : baseSize
     rw [SimpleGraph.map_adj] at huv
     obtain ⟨x, y, hxy, rfl, rfl⟩ := huv
     rw [ι.injective.extend_apply, ι.injective.extend_apply]
-    simpa only [adjacent, hb, if_true] using (liftGraph_adj ρ x y).mp hxy |>.1
+    simpa only [adjacent, hb, ite_true] using (liftGraph_adj ρ x y).mp hxy |>.1
   refine le_trans ?_ hvar
   have hcases := baseSize_cases Δ
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)

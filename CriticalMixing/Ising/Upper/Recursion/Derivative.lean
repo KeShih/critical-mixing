@@ -130,6 +130,7 @@ theorem nodeWeight_of_mem {w v : V} (hw : w ∈ S) (p : List V) :
     nodeWeight J G S τ g (w :: v :: p) = 0 := by
   rw [nodeWeight, nodeMean_of_mem hw, phi, spin_sq]; simp
 
+set_option maxHeartbeats 800000 in
 /-- **One step of the derivative formula**, at a free node. -/
 theorem nodeRatio_step {v : V} (hv : v ∉ S) (p : List V) (x : V) :
     nodeRatio J G S τ g (v :: p) x = (if v = x then 1 else 0) +
@@ -153,13 +154,22 @@ theorem nodeRatio_step {v : V} (hv : v ∉ S) (p : List V) (x : V) :
         nodeMean J G S τ (fun y => g y + s * δ y) (w :: v :: p)))
       (δ v + ∑ w ∈ children G (v :: p),
         nodeWeight J G S τ g (w :: v :: p) * nodeRatio J G S τ g (w :: v :: p) x) 0 := by
-    refine HasDerivAt.add ?_ (HasDerivAt.fun_sum fun w _ => ?_)
+    refine HasDerivAt.add
+      (g := fun s => ∑ w ∈ children G (v :: p), Real.artanh (Real.tanh (J s(v, w)) *
+        nodeMean J G S τ (fun y => g y + s * δ y) (w :: v :: p)))
+      ?_ (HasDerivAt.fun_sum
+        (A := fun w s => Real.artanh (Real.tanh (J s(v, w)) *
+          nodeMean J G S τ (fun y => g y + s * δ y) (w :: v :: p)))
+        (A' := fun w => nodeWeight J G S τ g (w :: v :: p) * nodeRatio J G S τ g (w :: v :: p) x)
+        fun w _ => ?_)
     · exact ((((hasDerivAt_id (0 : ℝ)).mul_const (δ v)).const_add (g v)).add_const _).congr_deriv
         (by simp)
     · have h1 := (hm w (v :: p)).const_mul (Real.tanh (J s(v, w)))
       have h2 := hasDerivAt_artanh (abs_tanh_mul_lt (c := J s(v, w)) (abs_nodeMean_le (J := J)
         (G := G) (S := S) (τ := τ) (g := fun y => g y + 0 * δ y) (w :: v :: p)))
-      refine (HasDerivAt.comp (0 : ℝ) h2 h1).congr_deriv ?_
+      refine (HasDerivAt.comp (0 : ℝ) (h₂ := Real.artanh)
+        (h := fun s => Real.tanh (J s(v, w)) *
+          nodeMean J G S τ (fun y => g y + s * δ y) (w :: v :: p)) h2 h1).congr_deriv ?_
       simp only [e0]
       rw [nodeCov_eq, nodeWeight, phi, mul_pow]
       ring
@@ -173,7 +183,7 @@ theorem nodeRatio_step {v : V} (hv : v ∉ S) (p : List V) (x : V) :
   congr 1
   refine Finset.sum_congr rfl fun w _ => ?_
   by_cases h : w ∈ S
-  · rw [if_neg (not_not.2 h), nodeWeight_of_mem h, zero_mul]
-  · rw [if_pos h]
+  · rw [ite_eq_right (not_not.2 h), nodeWeight_of_mem h, zero_mul]
+  · rw [ite_eq_left h]
 
 end CriticalMixing.IsingUpper

@@ -65,7 +65,7 @@ lemma base_degree {Δ : ℕ} (hs : s = baseSize Δ) (x : Fin s) :
     have ht : ∀ y, adjacent x y ↔
         (x.val < Δ ∧ Δ ≤ y.val) ∨ (Δ ≤ x.val ∧ y.val < Δ) := by
       intro y
-      simp only [adjacent, hb, if_true, side, hhalf]
+      simp only [adjacent, hb, ite_true, side, hhalf]
       by_cases h : x.val < Δ <;> by_cases h' : y.val < Δ <;> simp [h, h'] <;> omega
     let f : Fin Δ → Fin s := fun i => ⟨if x.val < Δ then i.val + Δ else i.val, by split <;> omega⟩
     rw [← Fintype.card_fin Δ, ← card_univ]
@@ -128,7 +128,7 @@ def twist {x y : Fin s} (hxy : x ≠ y) (g : Equiv.Perm (Fin N)) (ρ : Lift s N)
       · have h3 : ¬ (b = x ∧ a = y) := fun h => h2 ⟨h.2, h.1⟩
         have h4 : ¬ (b = y ∧ a = x) := fun h => h1 ⟨h.2, h.1⟩
         beta_reduce
-        rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, ρ.2 a b]⟩
+        rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ρ.2 a b]⟩
 
 lemma twist_apply {x y : Fin s} (hxy : x ≠ y) (g : Equiv.Perm (Fin N)) (ρ : Lift s N) :
     (twist hxy g ρ).1 x y = g * ρ.1 x y := by simp [twist]
@@ -272,13 +272,13 @@ lemma card_not_free_le {x y : Fin s} (hxy : x ≠ y) (F : Finset (Sym2 (Fin s ×
   · intro j hj
     have hj' : ∃ k, s((x, k), (y, j)) ∈ F := by
       simpa [Free] using hj
-    simp only [f, dif_pos hj', cls, coe_filter, Set.mem_ofPred_eq]
+    simp only [f, dite_eq_left hj', cls, coe_filter, Set.mem_ofPred_eq]
     exact ⟨hj'.choose_spec, rfl⟩
   · have hf : ∀ j, ∃ k, f j = s((x, k), (y, j)) := by
       intro j
       by_cases h : ∃ k, s((x, k), (y, j)) ∈ F
-      · exact ⟨h.choose, by simp only [f, dif_pos h]⟩
-      · exact ⟨j, by simp only [f, dif_neg h]⟩
+      · exact ⟨h.choose, by simp only [f, dite_eq_left h]⟩
+      · exact ⟨j, by simp only [f, dite_eq_right h]⟩
     intro j _ j' _ h
     obtain ⟨k, hk⟩ := hf j
     obtain ⟨k', hk'⟩ := hf j'

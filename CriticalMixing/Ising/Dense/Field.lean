@@ -99,7 +99,7 @@ theorem residual_orthogonal (b : ℝ) (G : SimpleGraph V) (S : Finset V) (τ : V
   refine sum_eq_zero fun x _ => ?_
   obtain ⟨C, hc⟩ := weight_pair b G S τ g hi x
   simp only [pinLaw, gibbs, hc, localSpin_update, hf, update_self]
-  rw [localSpin, if_neg hi]
+  rw [localSpin, ite_eq_right hi]
   generalize field b G g i (fun j => spin (x j)) = t
   rw [show spin true = 1 from rfl, show spin false = -1 from rfl, one_mul, neg_one_mul]
   generalize (∑ y, pinWeight (fun _ => b) G S τ g y) = Z

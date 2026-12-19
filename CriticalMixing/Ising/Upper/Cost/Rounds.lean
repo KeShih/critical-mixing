@@ -113,7 +113,7 @@ theorem controls_steps [Interaction] {d : ℝ} (hd : 2 ≤ d) {E : List (Sym2 V)
       (ih (by omega)) E hE fun e he => (hG e).1 he
     rw [tanh_cpl (by positivity) (by linarith)] at h3
     have h4 := h3.congr (J' := fun _ => signJ * cpl d (((k + 1 : ℕ) : ℝ) / N)) fun e he =>
-      if_pos ((hG e).2 he)
+      ite_eq_left ((hG e).2 he)
     rw [steps, chain_append]
     simpa only [roundFactor, Nat.cast_add, Nat.cast_one] using h4
 

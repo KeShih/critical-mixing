@@ -93,7 +93,7 @@ theorem disc_sq_le [Interaction] {G : SimpleGraph V} {Δ : ℕ} (hΔ : 3 ≤ Δ)
         (pinned S ν τ) j)) = 2 * ∑ j, U i j * √(b τ j) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [b, if_neg h0.ne', one_mul]
+      simp only [b, ite_eq_right h0.ne', one_mul]
       ring
     rw [h4] at h2
     have h5 : disc Δ G ν S τ i ^ 2 ≤ (2 * ∑ j, U i j * √(b τ j)) ^ 2 := by

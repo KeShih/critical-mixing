@@ -56,7 +56,7 @@ theorem rule_le (hℓ : ∀ v, 0 ≤ ℓ v) {S : Finset V} (τ : V → Bool) {i 
     (σ : V → Bool) : rule G ℓ S τ i σ ≤ ℓ i := by
   have := hℓ i
   unfold rule
-  rw [if_neg hi]
+  rw [ite_eq_right hi]
   split_ifs
   · exact div_le_self this (by linarith)
   · exact this
@@ -69,16 +69,16 @@ theorem rule_isRule (hℓ : ∀ v, 0 ≤ ℓ v) (S : Finset V) (τ : V → Bool)
   lip σ j _ := by
     have h := hℓ i
     by_cases hi : i ∈ S
-    · simp only [rule, if_pos hi, sub_self, abs_zero]
+    · simp only [rule, ite_eq_left hi, sub_self, abs_zero]
       unfold adjT; split_ifs <;> [exact h; exact le_rfl]
     by_cases hj : G.Adj i j
     · have h1 := rule_nonneg (G := G) hℓ S τ i (update σ j true)
       have h2 := rule_nonneg (G := G) hℓ S τ i (update σ j false)
       have h3 := rule_le (G := G) hℓ τ hi (update σ j true)
       have h4 := rule_le (G := G) hℓ τ hi (update σ j false)
-      rw [adjT, if_pos hj, abs_le]
+      rw [adjT, ite_eq_left hj, abs_le]
       constructor <;> linarith
-    · simp only [rule, if_neg hi, vac_update_of_not_adj σ hj, sub_self, abs_zero, adjT, if_neg hj,
+    · simp only [rule, ite_eq_right hi, vac_update_of_not_adj σ hj, sub_self, abs_zero, adjT, ite_eq_right hj,
         le_refl]
 
 theorem rule_cond (hℓ : ∀ v, 0 ≤ ℓ v) (S : Finset V) (τ : V → Bool) (i : V) :
@@ -87,7 +87,7 @@ theorem rule_cond (hℓ : ∀ v, 0 ≤ ℓ v) (S : Finset V) (τ : V → Bool) (
   by_cases hi : i ∈ S
   · have hz : ∀ b, b ≠ τ i → pinW (hcW G ℓ) S τ (update σ i b) = 0 := by
       intro b hb
-      rw [pinW, if_neg]
+      rw [pinW, ite_eq_right]
       intro h
       exact hb (by simpa using h i hi)
     by_cases ht : τ i = true
@@ -98,13 +98,13 @@ theorem rule_cond (hℓ : ∀ v, 0 ≤ ℓ v) (S : Finset V) (τ : V → Bool) (
     unfold pinW
     simp only [hp]
     by_cases h : ∀ j ∈ S, σ j = τ j
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       have := hℓ i
-      rw [ent_hcW_update_true, rule, if_neg hi]
+      rw [ent_hcW_update_true, rule, ite_eq_right hi]
       split_ifs
       · field_simp; ring
       · ring
-    · simp only [if_neg h, add_zero, mul_zero]
+    · simp only [ite_eq_right h, add_zero, mul_zero]
 
 theorem cond_gibbs {w : (V → Bool) → ℝ} {i : V} {c : (V → Bool) → ℝ} (h : Cond w i c) :
     Cond (gibbs w) i c := by
@@ -222,7 +222,7 @@ theorem half_le_occ (hℓ : ∀ v, 0 ≤ ℓ v) (hnb : ∀ i, ∑ j ∈ G.neighb
       rule G ℓ S τ i σ := by
     intro σ
     have hf : 0 ≤ ℓ i / (1 + ℓ i) := by positivity
-    rw [rule, if_neg hi]
+    rw [rule, ite_eq_right hi]
     split_ifs with h
     · have : 0 ≤ ∑ j ∈ G.neighborFinset i, Shared.occ σ j :=
         Finset.sum_nonneg fun j _ => Shared.occ_nonneg σ j
@@ -261,10 +261,10 @@ theorem sum_marginal_le (hℓ : ∀ v, 0 ≤ ℓ v) (hM : ∀ v, ℓ v ≤ M) (h
     intro i f
     rw [Finset.mul_sum, ← Finset.sum_subset (Finset.subset_univ (G.neighborFinset i))]
     · exact Finset.sum_congr rfl fun j hj => by
-        rw [adjT, if_pos ((G.mem_neighborFinset i j).1 hj)]
+        rw [adjT, ite_eq_left ((G.mem_neighborFinset i j).1 hj)]
     · intro j _ hj
       rw [SimpleGraph.mem_neighborFinset] at hj
-      rw [adjT, if_neg hj, zero_mul]
+      rw [adjT, ite_eq_right hj, zero_mul]
   have hcard : ∀ i, (G.degree i : ℝ) ≤ D := fun i => by exact_mod_cast hdeg i
   by_cases hV : Nonempty V
   swap
@@ -293,10 +293,10 @@ theorem sum_marginal_le (hℓ : ∀ v, 0 ≤ ℓ v) (hM : ∀ v, ℓ v ≤ M) (h
     have e : ∑ i, adjT G ℓ i j = ∑ i ∈ G.neighborFinset j, ℓ i := by
       rw [← Finset.sum_subset (Finset.subset_univ (G.neighborFinset j))]
       · exact Finset.sum_congr rfl fun i hi => by
-          rw [adjT, if_pos ((G.mem_neighborFinset j i).1 hi).symm]
+          rw [adjT, ite_eq_left ((G.mem_neighborFinset j i).1 hi).symm]
       · intro i _ hi
         rw [SimpleGraph.mem_neighborFinset] at hi
-        rw [adjT, if_neg fun h => hi h.symm]
+        rw [adjT, ite_eq_right fun h => hi h.symm]
     rw [e]; exact hnb j
   obtain ⟨y, hy0, hy, hysum⟩ := exists_neumann hT hcol ha
   set c := rule G ℓ S τ
@@ -360,7 +360,7 @@ theorem sum_marginal_le (hℓ : ∀ v, 0 ≤ ℓ v) (hM : ∀ v, ℓ v ≤ M) (h
       · rw [(gibbs_eq_zero hw).2 hσ, zero_mul]
       have h1 : σ j = τ j := by
         by_contra h
-        exact hσ (by rw [hwd, pinW, if_neg fun h' => h (h' j hjS)])
+        exact hσ (by rw [hwd, pinW, ite_eq_right fun h' => h (h' j hjS)])
       have h2 : ¬Vac G σ i := fun h => hτ (h1 ▸ h j hj)
       simp [c, rule, hi, h2]
   calc _ ≤ ∑ i ∈ Sᶜ, (342 * y i + 5 * a i) := Finset.sum_le_sum hsite

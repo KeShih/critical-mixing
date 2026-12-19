@@ -36,18 +36,18 @@ theorem site_bound (hl : ∀ v, 0 ≤ ℓ v) (i : Fin n) {x : State n}
     rw [condExp, div_le_iff₀ (fiber_pos hw.nonneg v hx)]
     by_cases hv : v = i
     · subst v
-      rw [if_pos rfl, add_sub_cancel, Fintype.sum_bool, Fintype.sum_bool]
-      simp only [ind, update_self, if_true, Bool.false_eq_true, if_false, mul_one, mul_zero, add_zero]
+      rw [ite_eq_left rfl, add_sub_cancel, Fintype.sum_bool, Fintype.sum_bool]
+      simp only [ind, update_self, ite_true, Bool.false_eq_true, ite_false, mul_one, mul_zero, add_zero]
       have h1 : hcW G ℓ (update x i true) ≤ ℓ i * hcW G ℓ (update x i false) := by
         rw [ent_hcW_update_true]
         refine mul_le_mul_of_nonneg_right ?_ (hw.nonneg _)
         split_ifs <;> first | exact hl i | exact le_rfl
       exact h1.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (hw.nonneg _)) (hl i))
-    · rw [if_neg hv, add_zero, Finset.mul_sum]
+    · rw [ite_eq_right hv, add_zero, Finset.mul_sum]
       exact le_of_eq (Finset.sum_congr rfl fun b _ => by simp [ind, update_of_ne (Ne.symm hv), mul_comm])
   refine (div_le_div_of_nonneg_right (sum_le_sum h) hn.le).trans ?_
   rw [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  simp only [Finset.sum_ite_eq', mem_univ, if_true]
+  simp only [Finset.sum_ite_eq', mem_univ, ite_true]
   exact le_of_eq (by field_simp; ring)
 
 theorem occupied_after [Nonempty (Fin n)] (G : Graph n)
@@ -61,7 +61,7 @@ theorem occupied_after [Nonempty (Fin n)] (G : Graph n)
   induction k with
   | zero =>
     simp only [pow_zero, Matrix.one_apply, ite_mul, one_mul, zero_mul,
-      sum_ite_eq, mem_univ, if_true, Nat.cast_zero, neg_zero, zero_div, Real.exp_zero]
+      sum_ite_eq, mem_univ, ite_true, Nat.cast_zero, neg_zero, zero_div, Real.exp_zero]
     unfold ind
     split_ifs <;> linarith [hl i]
   | succ k ih =>

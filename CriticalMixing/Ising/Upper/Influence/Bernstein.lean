@@ -42,12 +42,12 @@ theorem coin_nonneg {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) (A B : Finset V) : 0
 theorem coin_insert_of_notMem {u : ℝ} {A B : Finset V} {z : V} (hz : z ∉ A) (hB : B ⊆ A) :
     coin u (insert z A) B = (1 - u) * coin u A B := by
   unfold coin
-  rw [Finset.prod_insert hz, if_neg fun h => hz (hB h)]
+  rw [Finset.prod_insert hz, ite_eq_right fun h => hz (hB h)]
 
 theorem coin_insert_insert {u : ℝ} {A B : Finset V} {z : V} (hz : z ∉ A) :
     coin u (insert z A) (insert z B) = u * coin u A B := by
   unfold coin
-  rw [Finset.prod_insert hz, if_pos (mem_insert_self _ _)]
+  rw [Finset.prod_insert hz, ite_eq_left (mem_insert_self _ _)]
   congr 1
   refine Finset.prod_congr rfl fun v hv => ?_
   have : v ≠ z := fun h => hz (h ▸ hv)
@@ -215,13 +215,13 @@ theorem coin_two_sided {u b r : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) (hb : 0 < b) 
   refine coinE_mono h0 h1 fun B _ => ?_
   rw [coinE_neg]
   by_cases h : r ≤ |f B - coinE u A f|
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     rcases le_abs.1 h with h | h
-    · rw [if_pos (by linarith)]
+    · rw [ite_eq_left (by linarith)]
       split_ifs <;> norm_num
-    · rw [if_pos (show -coinE u A f + r ≤ -f B by linarith)]
+    · rw [ite_eq_left (show -coinE u A f + r ≤ -f B by linarith)]
       split_ifs <;> norm_num
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     split_ifs <;> norm_num
 
 end CriticalMixing

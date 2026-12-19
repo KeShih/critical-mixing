@@ -66,8 +66,8 @@ theorem sv_nonneg : ∀ (k : ℕ) (T : List V → Ord V) (Q : St V), 0 ≤ sv G 
     · exact le_rfl
 
 theorem sv_dead {Q : St V} (h : ¬Live ℓ Q) (T : List V → Ord V) : ∀ k, sv G d ℓ k T Q = 0
-  | 0 => if_neg h
-  | _ + 1 => if_neg h
+  | 0 => ite_eq_right h
+  | _ + 1 => ite_eq_right h
 
 /-- Some order is at least as good as the average. -/
 theorem exists_order (hΩ : IsOrd Ω) (k : ℕ) (Q : St V) : ∃ ρ : Ord V, Z G Ω ℓ (k + 1) Q ≤
@@ -103,7 +103,7 @@ theorem exists_orders {c : ℝ} (hc : 0 ≤ c) (hS : Sys G d ℓ 1) (hΩ : IsOrd
       · exact ⟨fun _ => ρ, fun h => absurd h hu⟩
     choose T hT using ih
     refine ⟨fun w => match w with | [] => ρ | u :: w => T u w, ?_⟩
-    rw [sv, if_pos hl]
+    rw [sv, ite_eq_left hl]
     calc Z G Ω ℓ (k + 1) Q ^ 2
         ≤ (∑ u ∈ slots G Q, Kc G ℓ Q (child G ρ Q u) * Z G Ω ℓ k (child G ρ Q u)) ^ 2 :=
           pow_le_pow_left₀ (Z_nonneg hΩ _ _) hρ 2
@@ -169,14 +169,14 @@ theorem exists_message (h1 : TreeComparison) (h2 : WeitzRecursion) : ∃ C : ℝ
         intro w hw
         rw [stopM, sv]
         by_cases hl : Live (fld ℓ h) (q1 w)
-        · rw [if_neg (by simp only [hBad]; tauto), if_pos hl]; norm_num
-        · rw [if_neg hl]; split_ifs <;> norm_num
+        · rw [ite_eq_right (by simp only [hBad]; tauto), ite_eq_left hl]; norm_num
+        · rw [ite_eq_right hl]; split_ifs <;> norm_num
       | succ k ih =>
         intro w hw
         rw [stopM]
         split_ifs with hb
         · rw [sv_dead (hb.resolve_left (not_not.2 hw)).2]; norm_num
-        have hDw : D w = slots G (q2 w) := if_pos hw
+        have hDw : D w = slots G (q2 w) := ite_eq_left hw
         have hterm : ∀ i ∈ slots G (q2 w), stopM d D Bad k (w ++ [i]) ≤
             1 - sv G d (fld ℓ h) k (fun w' => T (w ++ i :: w')) (child G (T w) (q1 w) i) := by
           intro i hi
@@ -191,7 +191,7 @@ theorem exists_message (h1 : TreeComparison) (h2 : WeitzRecursion) : ∃ C : ℝ
             (child G (T w) (q1 w) i) := fun i => sv_nonneg _ _ _
         rw [hDw]
         by_cases hl : Live (fld ℓ h) (q1 w)
-        · rw [sv, if_pos hl, div_le_iff₀ hd, sub_mul, div_mul_cancel₀ _ hd.ne', one_mul]
+        · rw [sv, ite_eq_left hl, div_le_iff₀ hd, sub_mul, div_mul_cancel₀ _ hd.ne', one_mul]
           have := Finset.sum_le_sum_of_subset_of_nonneg (hslots w) fun i _ _ => hnn i
           simp only [List.append_nil] at this ⊢
           linarith
@@ -204,7 +204,7 @@ theorem exists_message (h1 : TreeComparison) (h2 : WeitzRecursion) : ∃ C : ℝ
   · intro w _ hnb
     have hb := hnb w (List.prefix_refl w)
     simp only [hBad, not_or, not_not, not_and] at hb
-    have hDw : D w = slots G (q2 w) := if_pos hb.1
+    have hDw : D w = slots G (q2 w) := ite_eq_left hb.1
     refine ⟨?_, ?_, ?_⟩
     · simp only [hs1, hDw]
       rw [pr_eq_par h2 hS'.nonneg (T w) (q1 w)]
@@ -218,9 +218,9 @@ theorem exists_message (h1 : TreeComparison) (h2 : WeitzRecursion) : ∃ C : ℝ
         have hl2 := hlive w hl
         have hl1 := live_fld.1 hl
         have e1 : cut (fld ℓ h) (q1 w).1 (q1 w).2 = ℓ (q1 w).2 * Real.exp (h (q1 w).2) :=
-          if_neg hl1.1
+          ite_eq_right hl1.1
         have e2 : cut ℓ (q2 w).1 (q2 w).2 = ℓ (q1 w).2 := by
-          rw [cut, if_neg hl2.1, (hcmp w).1]
+          rw [cut, ite_eq_right hl2.1, (hcmp w).1]
         have hp : 0 < ℓ (q1 w).2 := lt_of_le_of_ne (hS.nonneg _) (Ne.symm hl1.2)
         simp only [e1, e2]
         refine ⟨mul_pos hp (Real.exp_pos _), hp, ?_⟩
@@ -238,14 +238,14 @@ theorem one_sub_occ_mul_le (hℓ : ∀ v, 0 ≤ ℓ v) (u v : V) :
   have hw : ∀ σ, hcW G (cut ℓ {u}) σ = if σ u = true then 0 else hcW G ℓ σ := fun σ => by
     unfold hcW
     by_cases hi : Indep G σ
-    · simp only [if_pos hi]
+    · simp only [ite_eq_left hi]
       split_ifs with hu
       · exact Finset.prod_eq_zero (mem_univ u) (by simp [hu, cut])
       · refine Finset.prod_congr rfl fun x _ => ?_
         by_cases hx : x = u
         · subst hx; simp [hu]
         · simp [cut, hx]
-    · simp only [if_neg hi, ite_self]
+    · simp only [ite_eq_right hi, ite_self]
   have hZ := sum_hcW_pos G hℓ
   have hZ' := sum_hcW_pos G (cut_nonneg hℓ {u})
   have e1 : 1 - occ (hc G ℓ) u = (∑ σ, hcW G (cut ℓ {u}) σ) / ∑ σ, hcW G ℓ σ := by

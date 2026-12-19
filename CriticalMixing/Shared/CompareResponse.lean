@@ -119,7 +119,7 @@ theorem sum_mul_marg_sub_le (hπ : IsLaw π) (hξ : IsLaw ξ) (hac : ∀ σ, π 
         rw [← Real.rpow_natCast, ← Real.rpow_mul ha0]
         norm_num
       have hr := hresp (fun i => 0 + t * h i) (t * a ^ 3) (by positivity)
-        (mul_le_one₀ ht1 (by positivity) (pow_le_one₀ ha0 ha1))
+        ((mul_le_of_le_one_left (pow_nonneg ha0 3) ht1).trans (pow_le_one₀ ha0 ha1))
         (fun i => by
           rw [zero_add, abs_mul, abs_of_nonneg ht0]
           exact mul_le_mul_of_nonneg_left (hb i) ht0)
@@ -163,13 +163,13 @@ theorem sum_excess_le (hπ : IsLaw π) (hξ : IsLaw ξ) (hac : ∀ σ, π σ = 0
       · simp [sign_pos h0]
     · simpa using hp
   have h1 := sum_mul_marg_sub_le hπ hξ hac hresp (Finset.filter_subset _ I) ha0 ha1
-    (h := h) (fun i hi => if_neg hi) hb
+    (h := h) (fun i hi => ite_eq_right hi) hb
   have h2 : ∑ i ∈ S, h i * (marg ξ i - marg π i) =
       (v / A) ^ 3 * ∑ i ∈ S, |marg ξ i - marg π i| := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
     simp only [h]
-    rw [if_pos hi, mul_assoc, sign_mul_self]
+    rw [ite_eq_left hi, mul_assoc, sign_mul_self]
   have h3 : ∑ i ∈ I, max (|marg ξ i - marg π i| - v * w i) 0 =
       ∑ i ∈ S, |marg ξ i - marg π i| - v * ∑ i ∈ S, w i := by
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib, hSdef, Finset.sum_filter]

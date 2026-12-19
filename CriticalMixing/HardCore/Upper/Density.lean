@@ -74,7 +74,7 @@ theorem sum_reports (r : ℝ) (X : V → Bool) (g : Finset V → ℝ) :
             (if X v = true then Real.exp (-r) else 1)) := by
         rw [Finset.prod_mul_distrib, Finset.prod_ite, Finset.prod_ite]
         simp only [Finset.prod_const_one, mul_one, Finset.prod_const, size]
-        rw [← Real.exp_nat_mul, mul_comm (-r)]
+        rw [← Real.exp_natCast_mul, mul_comm (-r)]
         congr 3
         ext; simp
       rw [e2]
@@ -124,9 +124,9 @@ theorem sum_obs (r : ℝ) (X : V → Bool) (S : Finset V) (f : Rec V → ℝ) :
   · refine Finset.sum_congr rfl fun R _ => ?_
     by_cases hR : ∀ v ∈ R, X v = true
     · have hc : Compat (⟨S, S.filter fun v => X v = true, R⟩ : Rec V) X := ⟨rfl, hR⟩
-      simp only [lik, if_pos hc, if_pos hR, size]; ring
+      simp only [lik, ite_eq_left hc, ite_eq_left hR, size]; ring
     · have hc : ¬Compat (⟨S, S.filter fun v => X v = true, R⟩ : Rec V) X := fun h => hR h.2
-      simp only [lik, if_neg hc, if_neg hR]; ring
+      simp only [lik, ite_eq_right hc, ite_eq_right hR]; ring
   · intro O _ hO
     refine Finset.sum_eq_zero fun R _ => ?_
     simp [lik, Compat, Ne.symm hO]

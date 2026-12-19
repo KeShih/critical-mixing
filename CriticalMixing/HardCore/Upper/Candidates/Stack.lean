@@ -279,7 +279,7 @@ theorem Safe.mono {m n : ℕ} (hmn : m ≤ n) {p : List V} (h : E.Safe n p) : E.
 
 theorem mass_eq_one (hE : E.OK) {n : ℕ} {p : List V} (h : E.Safe n p) : E.mass n p = 1 := by
   induction n generalizing p with
-  | zero => simp only [mass]; exact if_pos h
+  | zero => simp only [mass]; exact ite_eq_left h
   | succ n ih =>
     have hd : (E.d : ℝ) ≠ 0 := by have := hE.two_le; positivity
     rw [mass, Finset.sum_congr rfl fun u hu => ih (h.2.2 u hu)]

@@ -100,9 +100,9 @@ theorem occ_post_single (hμ : ∀ X, 0 ≤ μ X) (hY : Good μ Y) {X : V → Bo
     by_cases h1 : Z i = true <;> by_cases h2 : Z j = X j <;> simp [h1, h2]
   simp only [e, ← Finset.sum_div]
   cases h : X j with
-  | true => rw [if_pos rfl, occ_eq_sum q j, occ2]
+  | true => rw [ite_eq_left rfl, occ_eq_sum q j, occ2]
   | false =>
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     congr 1
     · rw [occ_eq_sum, occ2, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun σ _ => ?_
@@ -142,7 +142,7 @@ theorem one_reveal (hμ : IsLaw μ) (hν : IsLaw ν) (hs : ∀ X, μ X = 0 → �
         (1 - occ p j) * ((occ q i - occ2 q i j) / (1 - occ q j)) := by
     have := sum_spin hpL j fun b => if b = true then occ2 q i j / occ q j
       else (occ q i - occ2 q i j) / (1 - occ q j)
-    simp only [if_true, Bool.false_eq_true, if_false] at this
+    simp only [ite_true, Bool.false_eq_true, ite_false] at this
     rw [← this]
     refine Finset.sum_congr rfl fun X _ => ?_
     by_cases h0 : p X = 0
@@ -159,7 +159,7 @@ theorem one_reveal (hμ : IsLaw μ) (hν : IsLaw ν) (hs : ∀ X, μ X = 0 → �
     refine Finset.sum_eq_zero fun σ hσ => ?_
     have h4 := h3 σ hσ
     split_ifs with h5
-    · rw [if_pos h5] at h4; exact hsp σ h4
+    · rw [ite_eq_left h5] at h4; exact hsp σ h4
     · rfl
   have hz1 : occ q j = 1 → occ p j = 1 := by
     intro h
@@ -178,7 +178,7 @@ theorem one_reveal (hμ : IsLaw μ) (hν : IsLaw ν) (hs : ∀ X, μ X = 0 → �
       refine Finset.sum_eq_zero fun σ hσ => ?_
       have h6 := h4 σ hσ
       split_ifs with h7
-      · rw [if_pos h7] at h6; exact hsp σ h6
+      · rw [ite_eq_left h7] at h6; exact hsp σ h6
       · rfl
     linarith
   have halg := one_site_algebra (occ_mem hqL j).1 (occ_mem hqL j).2 (occ2_le hqL i j)

@@ -189,7 +189,7 @@ theorem influence_le {Δ : ℕ} (hΔ : 3 ≤ Δ) (hd : Δ = d + 1) (hG : G.maxDe
   have hn := isNode_of_mem_level hx'
   rw [abs_pathProd_signed hq, show x.length - 1 = m by omega, prod_pre hl
     fun y => phi (d : ℝ)⁻¹ (nodeMean (fun _ => signJ * betaC Δ) G S τ a y)]
-  refine mul_le_mul_of_nonneg_left (Finset.prod_le_prod (fun i _ => ?_) fun i hi => ?_) (by positivity)
+  refine mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀ (fun i _ => ?_) fun i hi => ?_) (by positivity)
   · exact phi_nonneg hb0.le hb (abs_nodeMean_le _)
   · exact phi_nodeMean_le hd2 hdeg hq0 hq ha D
       (hn.pre (by have := (Finset.mem_Icc.1 hi).2; omega))

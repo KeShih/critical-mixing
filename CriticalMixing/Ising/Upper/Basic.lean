@@ -73,7 +73,7 @@ theorem pinWeight_nonneg (σ : V → Bool) : 0 ≤ pinWeight J G S τ a σ := by
   unfold pinWeight; split_ifs <;> positivity
 
 theorem pinWeight_pos (h : Agree S σ τ) : 0 < pinWeight J G S τ a σ := by
-  unfold pinWeight; rw [if_pos h]; positivity
+  unfold pinWeight; rw [ite_eq_left h]; positivity
 
 theorem sum_pinWeight_pos : 0 < ∑ σ, pinWeight J G S τ a σ :=
   Finset.sum_pos' (fun σ _ => pinWeight_nonneg σ) ⟨τ, mem_univ _, pinWeight_pos (Agree.refl S τ)⟩
@@ -124,7 +124,7 @@ theorem le_margin (hp : ∀ σ, 0 ≤ p σ) (τ : V → Bool) : p τ ≤ margin 
 theorem margin_pos (hp : ∀ σ, 0 ≤ p σ) (h : 0 < p τ) : 0 < margin S p τ :=
   h.trans_le (le_margin hp τ)
 
-theorem pinned_eq_zero (h : ¬ Agree S σ τ) : pinned S p τ σ = 0 := if_neg h
+theorem pinned_eq_zero (h : ¬ Agree S σ τ) : pinned S p τ σ = 0 := ite_eq_right h
 
 theorem pinned_congr {τ' : V → Bool} (h : Agree S τ τ') : pinned S p τ = pinned S p τ' := by
   funext σ; unfold pinned; simp only [h.congr_right, margin_congr h]

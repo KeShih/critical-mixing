@@ -92,7 +92,7 @@ lemma exp_neg_SS (hd : 2 ≤ d) {s : ℝ} (hs : 0 < s) (hs' : ((d : ℝ) - 1) * 
     apply div_pos <;> linarith
   have e : -SS d s = log (d - (d - 1) * s) + d * log ((d - 1 + s ^ d) / d) - log s := by
     unfold SS; ring
-  rw [e, exp_sub, exp_add, exp_log hY, exp_log hs, exp_nat_mul, exp_log hp]
+  rw [e, exp_sub, exp_add, exp_log hY, exp_log hs, exp_natCast_mul, exp_log hp]
   field_simp
 
 /-- `SS` beats its cubic Taylor term near `1`. -/

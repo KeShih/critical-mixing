@@ -30,7 +30,7 @@ theorem geom_sum_le {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (N : ℕ) : ∑ m ∈ 
 theorem exp_sum_le {c : ℝ} (hc : 0 < c) (N : ℕ) : ∑ m ∈ Icc 1 N, Real.exp (-(c * m)) ≤ 1 / c := by
   have h1 : Real.exp (-c) < 1 := by rw [Real.exp_lt_one_iff]; linarith
   have h2 : ∀ m ∈ Icc 1 N, Real.exp (-(c * m)) = Real.exp (-c) ^ m := fun m _ => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   rw [Finset.sum_congr rfl h2]
   refine (geom_sum_le (Real.exp_pos _).le h1 N).trans ?_
   rw [div_le_div_iff₀ (by linarith) hc]
@@ -109,7 +109,7 @@ theorem path_mean (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (h0 : 0 ≤ 
   have hp : (1 - ρ) ^ m ≤ Real.exp (-(ρ * m)) := by
     have h2 : 1 - ρ ≤ Real.exp (-ρ) := by linarith [Real.add_one_le_exp (-ρ)]
     refine (pow_le_pow_left₀ (by linarith) h2 m).trans (le_of_eq ?_)
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   have h3 : (1 - ρ) ^ m * Real.exp (-(ρ * (alph d L * J))) ≤
       Real.exp (-(ρ * (1 + alph d L) * m)) + ρ * (L + (d + 2) ^ L * B) := by
     refine (mul_le_mul_of_nonneg_right hp (Real.exp_pos _).le).trans ?_

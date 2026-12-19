@@ -82,7 +82,7 @@ theorem occ_mul_le (G : SimpleGraph V) {ℓ : V → ℝ} (hℓ : ∀ v, 0 ≤ �
   have h1 := occ_mul_sum G hℓ i
   have h2 := sum_pair i fun σ => if σ i = true then hcW G ℓ σ else 0
   have h3 := sum_pair i fun σ => hcW G ℓ σ
-  simp only [Function.update_self, if_true, Bool.false_eq_true, if_false, add_zero] at h2
+  simp only [Function.update_self, ite_true, Bool.false_eq_true, ite_false, add_zero] at h2
   have h4 : (1 + ℓ i) * ∑ σ, hcW G ℓ (Function.update σ i true) ≤
       ℓ i * ∑ σ, (hcW G ℓ (Function.update σ i true) + hcW G ℓ (Function.update σ i false)) := by
     rw [Finset.mul_sum, Finset.mul_sum]
@@ -146,7 +146,7 @@ theorem occ_ac {π ξ : (V → Bool) → ℝ} (hπ : IsLaw π) (h : ∀ σ, π �
   refine Finset.sum_eq_zero fun σ hσ => ?_
   have := hi σ hσ
   split_ifs with h1
-  · rw [if_pos h1] at this; exact h σ this
+  · rw [ite_eq_left h1] at this; exact h σ this
   · rfl
 
 theorem fld_nonneg {ℓ : V → ℝ} (hℓ : ∀ v, 0 ≤ ℓ v) (h : V → ℝ) (v : V) : 0 ≤ fld ℓ h v :=

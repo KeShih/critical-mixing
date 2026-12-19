@@ -160,19 +160,19 @@ theorem worm_identity (t : ℝ) (ψ : ℕ → ℕ → ℝ) :
     rw [sum_comm]
     refine sum_congr rfl fun F _ => ?_
     by_cases hP : Par F u w
-    · rw [if_pos hP, mul_sum, mul_sum]
+    · rw [ite_eq_left hP, mul_sum, mul_sum]
       refine sum_congr rfl fun v _ => ?_
       by_cases h : G.Adj v w ∧ s(v, w) ∉ F
-      · rw [if_pos h, if_pos h, if_pos ((par_insert h.1.ne h.2).2 hP), card_insert_of_notMem h.2,
+      · rw [ite_eq_left h, ite_eq_left h, ite_eq_left ((par_insert h.1.ne h.2).2 hP), card_insert_of_notMem h.2,
           deg_insert h.1.ne h.2]
         simp [h.1.ne, pow_succ]
         ring
-      · rw [if_neg h, if_neg h]; simp
-    · rw [if_neg hP]
+      · rw [ite_eq_right h, ite_eq_right h]; simp
+    · rw [ite_eq_right hP]
       refine sum_eq_zero fun v _ => ?_
       by_cases h : G.Adj v w ∧ s(v, w) ∉ F
-      · rw [if_pos h, if_neg fun h' => hP ((par_insert h.1.ne h.2).1 h')]
-      · rw [if_neg h]
+      · rw [ite_eq_left h, ite_eq_right fun h' => hP ((par_insert h.1.ne h.2).1 h')]
+      · rw [ite_eq_right h]
   rw [← wsum_mul]
   exact sum_congr rfl fun u _ => key u
 
@@ -232,13 +232,13 @@ theorem worm_ineq {Δ : ℕ} (hG : ∀ v, G.degree v = Δ) {t : ℝ} (ht : 0 < t
       linear_combination (a - b) * htΔ
     rw [e1]
     rcases Nat.lt_or_ge (deg F v) 2 with hd | hd
-    · rw [if_neg (by omega : ¬ 2 ≤ deg F v)]
+    · rw [ite_eq_right (by omega : ¬ 2 ≤ deg F v)]
       rcases Nat.eq_zero_or_pos (deg F v) with h0 | h0
-      · simp only [h0, if_true, Nat.cast_zero]; linarith
+      · simp only [h0, ite_true, Nat.cast_zero]; linarith
       · have h0' : deg F v = 1 := by omega
-        simp only [h0', one_ne_zero, if_false, Nat.cast_one] at hbd ⊢
+        simp only [h0', one_ne_zero, ite_false, Nat.cast_one] at hbd ⊢
         linarith
-    · rw [if_neg (by omega : ¬ deg F v = 0), if_pos hd]
+    · rw [ite_eq_right (by omega : ¬ deg F v = 0), ite_eq_left hd]
       have : 0 ≤ a * (1 + t) := by positivity
       linarith
   have h4 : (1 + t) * wsum G t (fun F v => if deg F v = 0 then ((L - #F : ℕ) : ℝ) else 0)

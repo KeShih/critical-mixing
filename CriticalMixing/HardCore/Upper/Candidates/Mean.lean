@@ -193,10 +193,10 @@ theorem stop_le (h : Regular G d t lam F Q) (hP : Direct G d t lam F Q P z) {s' 
     have hA : 0 ≤ 1 / (d : ℝ) ^ s'.length + s'.length * X := by positivity
     cases k with
     | zero =>
-      simp only [stopM, hnb, if_false]
+      simp only [stopM, hnb, ite_false]
       positivity
     | succ k =>
-      simp only [stopM, hnb, if_false]
+      simp only [stopM, hnb, ite_false]
       set A := 1 / (d : ℝ) ^ s'.length + s'.length * X with hAdef
       set g : V → ℝ := fun i => (d : ℝ) ^ (RB d t + 1) *
         (1 - E.mass (RB d t + 1 + k) (i :: a :: b :: s')) with hg
@@ -212,12 +212,12 @@ theorem stop_le (h : Regular G d t lam F Q) (hP : Direct G d t lam F Q P z) {s' 
         by_cases hib : i = b
         · subst hib
           refine ⟨Finset.mem_insert_self _ _, ?_⟩
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           exact ih k (w ++ [i]) i (a :: s) (by rw [word_concat, hw])
             (by rw [hpath]; simp) hr' (by omega)
         · have h4 : i ∈ E.slots (a :: b :: s') := Env.mem_slots_cons.2 ⟨hib, h3 a rfl⟩
           refine ⟨Finset.mem_insert_of_mem h4, ?_⟩
-          rw [if_neg hib]
+          rw [ite_eq_right hib]
           obtain ⟨h5, h6⟩ := leave_step hpath (head_ne_of_tail h2)
             (i := i) (by simpa using fun hc : b = i => hib hc.symm)
           have h7 : zc P ((w ++ [i]).reverse ++ [z]) = i :: a :: b :: s' := by
@@ -234,9 +234,9 @@ theorem stop_le (h : Regular G d t lam F Q) (hP : Direct G d t lam F Q P z) {s' 
                 split_ifs
                 exacts [hA, hg0 i]
           _ = A + ∑ i ∈ E.slots (a :: b :: s'), g i := by
-              rw [Finset.sum_insert hb, if_pos rfl]
+              rw [Finset.sum_insert hb, ite_eq_left rfl]
               congr 1
-              exact Finset.sum_congr rfl fun i hi => if_neg fun hc : i = b => hb (hc ▸ hi)
+              exact Finset.sum_congr rfl fun i hi => ite_eq_right fun hc : i = b => hb (hc ▸ hi)
       have h3 : ∑ i ∈ E.slots (a :: b :: s'), g i ≤ d * X := by
         rw [hg, ← Finset.mul_sum]
         have h4 := sum_slots_le hE (RB d t + 1 + k) hgood
@@ -316,7 +316,7 @@ theorem mean_le {C : ℝ} (hT : TreeCmp C) (hC : 0 < C) (hW : WeitzRecursion)
       have : cut ℓ (∅ : Finset V) = ℓ := by funext v; simp [cut]
       change occ (hc G (cut ℓ ∅)) z = _
       rw [this]
-    simp only [e1, if_true] at h1
+    simp only [e1, ite_true] at h1
     obtain ⟨h2, h3⟩ := Env.val_mem (E := Ez) (ρ₀ := ρ₀) hW hℓ h.two_le hℓ' (([] : List V).reverse ++ [z])
     rw [e1] at h2 h3
     have h4 := abs_sub_le_msg h.two_le h2 h3 hroot1 (hroot0.trans (inv_d_le_qMax h.two_le))
@@ -360,7 +360,7 @@ theorem mean_le {C : ℝ} (hT : TreeCmp C) (hC : 0 < C) (hW : WeitzRecursion)
     have hpth : Pth G (fun v => v ∈ F ∧ (1 - del t ^ 160) * lamC d ≤ lam v) (w.reverse ++ [z]) :=
       split_good (E := E) (n := RB d t) (fun v hv => hv.2) hPg hPs (by rw [hPl]) hsp hsafe
     have hSw : S w = Ez.slots (w.reverse ++ [z]) := by
-      rw [hS, slotsR, if_pos (show (w.reverse ++ [z]).IsChain Ez.G.Adj from hpth.chain)]
+      rw [hS, slotsR, ite_eq_left (show (w.reverse ++ [z]).IsChain Ez.G.Adj from hpth.chain)]
     obtain ⟨u, q, huq⟩ : ∃ u q, w.reverse ++ [z] = u :: q := List.exists_cons_of_ne_nil (by simp)
     -- all slots are present
     have hdeg : (G.neighborFinset u).card = d + 1 := by
@@ -385,7 +385,7 @@ theorem mean_le {C : ℝ} (hT : TreeCmp C) (hC : 0 < C) (hW : WeitzRecursion)
       rw [huq]
       exact Env.val_rec hW hℓ hgood.2
     · have hne : ∀ i, ¬(w ++ [i] = []) := fun i => by simp
-      simp only [hne, if_false, hSw]
+      simp only [hne, ite_false, hSw]
       split_ifs with hw0
       · subst hw0
         obtain ⟨rfl, rfl⟩ : z = u ∧ [] = q := by simpa using huq

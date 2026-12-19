@@ -22,7 +22,7 @@ theorem exp_le_pow_qMax {d : ℕ} (hd : 2 ≤ d) (n : ℕ) :
     rw [one_sub_qMax_eq hd, Real.exp_neg, ← one_div]
     exact one_div_le_one_div_of_le (by linarith)
       (by linarith [Real.add_one_le_exp (Real.exp 1 * lamC d)])
-  calc _ = Real.exp (-(Real.exp 1 * lamC d)) ^ n := by rw [← Real.exp_nat_mul]; ring_nf
+  calc _ = Real.exp (-(Real.exp 1 * lamC d)) ^ n := by rw [← Real.exp_natCast_mul]; ring_nf
     _ ≤ _ := pow_le_pow_left₀ (Real.exp_pos _).le h n
 
 theorem pow_qMax_le_vac {ι : Type} {d : ℕ} (hd : 2 ≤ d) {s : Finset ι} {q : ι → ℝ} {n : ℕ}
@@ -32,7 +32,7 @@ theorem pow_qMax_le_vac {ι : Type} {d : ℕ} (hd : 2 ≤ d) {s : Finset ι} {q 
   calc (1 - qMax d) ^ n ≤ (1 - qMax d) ^ s.card :=
         pow_le_pow_of_le_one (by linarith) (by linarith) hs
     _ = ∏ _i ∈ s, (1 - qMax d) := by rw [Finset.prod_const]
-    _ ≤ _ := Finset.prod_le_prod (fun _ _ => by linarith) fun i hi => by linarith [h i hi]
+    _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => by linarith) fun i hi => by linarith [h i hi]
 
 /-- The comparisons (4.3). -/
 theorem _root_.CriticalMixing.HardCoreUpper.marginalBounds : MarginalBounds := by

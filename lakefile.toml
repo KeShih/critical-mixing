@@ -1,3 +1,4 @@
+allowNonModules = true
 name = "CriticalMixing"
 version = "0.1.0"
 defaultTargets = ["CriticalMixing"]
@@ -6,12 +7,15 @@ defaultTargets = ["CriticalMixing"]
 pp.unicode.fun = true
 autoImplicit = false
 relaxedAutoImplicit = false
+# Interaction and LiftBase are local choices of sign and base graph.
+# A canonical global instance would fix a choice for the entire proof.
+weak.linter.concreteInstances = false
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.33.1"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "CriticalMixing"
-weakLeanArgs = ["-M4500"]
+weakLeanArgs = ["-M4500", "-DmaxRecDepth=16384", "-DmaxHeartbeats=800000"]

@@ -68,7 +68,7 @@ lemma qual_le_sum (hG : ∀ v, G.degree v ≤ d + 1) {ε : ℝ} {F : Finset V} {
       refine le_trans ?_ (Finset.single_le_sum (f := fun j =>
         if z ∈ cand G d t F (run G ρ₀ Q (p.take j)) then (1 : ℝ) else 0)
         (fun _ _ => by positivity) (Finset.mem_Ico.2 ⟨by omega, hi⟩))
-      rw [if_pos hz]
+      rw [ite_eq_left hz]
     · exact Finset.sum_nonneg fun _ _ => by positivity
   · rw [pavg_sum]
     refine Finset.sum_le_sum fun j hj => ?_
@@ -128,7 +128,7 @@ lemma sum_qual (hsz : Sz G d t) {ε : ℝ} (hε : ε ≤ 2 * del t ^ 220) {F : F
   rw [← pavg_sum, ← pavg_mul]
   refine pavg_congr fun p hp => ?_
   by_cases hT : Tst G ρ₀ d t lam ε F 0 Q p
-  · simp only [hT, true_and, if_true, mul_one, Finset.sum_boole]
+  · simp only [hT, true_and, ite_true, mul_one, Finset.sum_boole]
     rw [card_hits hsz hε hQ hp hT]
     push_cast; ring
   · simp [hT]
@@ -155,7 +155,7 @@ lemma wS_mul (hd : 2 ≤ d) (s : Bool) :
 
 lemma wS_true_le (hd : 2 ≤ d) (h0 : 0 ≤ del t) (_h1 : del t ≤ 1) :
     wS d t true * (d : ℝ) ^ RB d t ≤ 9 / 4 * d := by
-  rw [wS_mul hd, if_pos rfl]
+  rw [wS_mul hd, ite_eq_left rfl]
   have ha := aa_le hd
   have ha' := one_le_aa hd
   have h2 : aa d ^ 2 ≤ 9 / 4 := by nlinarith

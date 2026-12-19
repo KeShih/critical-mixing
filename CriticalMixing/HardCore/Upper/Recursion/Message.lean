@@ -118,7 +118,7 @@ theorem msg_par_activity (hd : 2 ≤ d) {l' : ℝ} (hl : 0 < l) (hle : l ≤ Rea
   have hP0 : 0 ≤ P := vac_nonneg fun i hi => (hq i hi).2.trans hm.le
   set F : ℝ → ℝ := fun τ => √(d : ℝ) * Real.arsinh (√P * Real.exp (τ / 2)) with hF
   have hz : ∀ τ, (√P * Real.exp (τ / 2)) ^ 2 = Real.exp τ * P := fun τ => by
-    rw [mul_pow, Real.sq_sqrt hP0, ← Real.exp_nat_mul]
+    rw [mul_pow, Real.sq_sqrt hP0, ← Real.exp_natCast_mul]
     ring_nf
   have hval : ∀ x : ℝ, 0 < x → msg d (par x s q) = F (Real.log x) := fun x hx => by
     simp only [hF]

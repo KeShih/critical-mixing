@@ -103,13 +103,13 @@ theorem sum_bad_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scale
     have h3 : 0 ≤ q / (ε ^ 3 / 16) * acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x := by positivity
     have h4 : (0 : ℝ) ≤ if Heavy G d N (ε ^ 8) u x then 1 else 0 := by split_ifs <;> norm_num
     by_cases hB : BadN G d N D L (ε ^ 8) (ε ^ 3 / 16) u x
-    · rw [if_pos hB]
+    · rw [ite_eq_left hB]
       rcases hB with hB | ⟨hL, hB⟩
-      · rw [if_pos hB]; linarith
+      · rw [ite_eq_left hB]; linarith
       · have h5 : 1 ≤ q / (ε ^ 3 / 16) * acc G (d : ℝ)⁻¹ (2 * (D + 1)) (defi d G) x := by
-          rw [hq, if_pos hL, one_div, inv_mul_eq_div, le_div_iff₀ hη]; linarith
+          rw [hq, ite_eq_left hL, one_div, inv_mul_eq_div, le_div_iff₀ hη]; linarith
         linarith
-    · rw [if_neg hB]; linarith
+    · rw [ite_eq_right hB]; linarith
   have h2 : ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
       (if Heavy G d N (ε ^ 8) u x then (1 : ℝ) else 0) ≤ C * (1 + Real.log (N + 1)) / ε ^ 8 := by
     have h3 : ∑ l ∈ Icc 1 N, ((d : ℝ)⁻¹) ^ l * ∑ x ∈ desc G l [u],
@@ -149,14 +149,14 @@ theorem sum_bad_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scale
           push_cast at h3; exact h3
   refine h4.trans ?_
   rcases Nat.eq_zero_or_pos L with hL | hL
-  · have h5 : q = 0 := by rw [hq, if_neg (by omega)]
+  · have h5 : q = 0 := by rw [hq, ite_eq_right (by omega)]
     rw [h5, zero_div, zero_mul, add_zero]
     have h6 : C * (1 + Real.log (N + 1)) / ε ^ 8 ≤ C * (17 / ε) / ε ^ 8 := by
       gcongr; exact hs.log_le
     have h7 : C * (17 / ε) / ε ^ 8 = 17 * C / ε ^ 9 := by field_simp
     have h8 : 17 * C / ε ^ 9 ≤ (17 * C + 8) / ε ^ 9 := by gcongr; linarith
     linarith
-  · have h5 : q = 1 := by rw [hq, if_pos (show 1 ≤ L from hL)]
+  · have h5 : q = 1 := by rw [hq, ite_eq_left (show 1 ≤ L from hL)]
     have h6 : (d : ℝ) ≤ 1 / ε := by
       refine le_trans ?_ hs.pow_le
       calc (d : ℝ) = (d : ℝ) ^ 1 := (pow_one _).symm
@@ -210,20 +210,20 @@ theorem prob_exc_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hs : Scal
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
     have h2 : 1 - ρ ≤ Real.exp (-ρ) := by linarith [Real.add_one_le_exp (-ρ)]
     refine (pow_le_pow_left₀ (by linarith) h2 (N + 1)).trans ?_
-    rw [← Real.exp_nat_mul, Real.exp_le_exp]
+    rw [← Real.exp_natCast_mul, Real.exp_le_exp]
     have := hs.N_ge
     push_cast; linarith
   refine le_trans ?_ (add_le_add hdev2 hlong)
   rw [← coinE_add]
   refine coinE_mono hρ0.le hρ1 fun S _ => ?_
   by_cases hE : Exc G d ε ρ C N D u S
-  · rw [if_pos hE]
+  · rw [ite_eq_left hE]
     rcases hE with hE | hE
-    · rw [if_pos (show coinE ρ univ f + ε ≤ f S by rw [hf]; linarith)]
+    · rw [ite_eq_left (show coinE ρ univ f + ε ≤ f S by rw [hf]; linarith)]
       split_ifs <;> norm_num
-    · rw [if_pos hE]
+    · rw [ite_eq_left hE]
       split_ifs <;> norm_num
-  · rw [if_neg hE]
+  · rw [ite_eq_right hE]
     split_ifs <;> norm_num
 
 /-- The bound outside the exceptional set. -/
@@ -247,7 +247,7 @@ theorem sum_paths_le (hd : 2 ≤ d) (hs : Scale d ε ρ N D L) {S : Finset V}
     rw [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]; omega
   have h2 : ρ * ∑ m ∈ range (N + 1), T m ≤ Y0 G d (16 * ρ) D (Heavy G d N (ε ^ 8) u) ρ N u S := by
     refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun m _ => mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum fun x _ => Finset.prod_le_prod (fun i _ => Gf_nonneg hd S _) fun i _ => ?_)
+      (Finset.sum_le_sum fun x _ => Finset.prod_le_prod₀ (fun i _ => Gf_nonneg hd S _) fun i _ => ?_)
       (by positivity)) hρ0
     unfold gv; split_ifs
     · exact Gf_le_one hd S _
@@ -306,12 +306,12 @@ theorem influenceAfterPinning [Interaction] : InfluenceAfterPinning := by
       rw [bern_eq_coin]
       beta_reduce
       by_cases hE : Exc G d ε ρ C N D u S
-      · rw [if_pos hE, mul_one]; split_ifs
+      · rw [ite_eq_left hE, mul_one]; split_ifs
         · exact le_rfl
         · exact h2
       · have h3 : u ∉ Sᶜ.filter (fun u => Exc G d ε ρ C N D u S) := fun h =>
           hE (Finset.mem_filter.1 h).2
-        rw [if_neg h3, if_neg hE, mul_zero]
+        rw [ite_eq_right h3, ite_eq_right hE, mul_zero]
     refine h1.trans ((prob_exc_le hd hdeg hs hC (hPS V G d hd hdeg N u)).trans ?_)
     have h2 := hsmall ε hεpos hεle
     rwa [hερ] at h2

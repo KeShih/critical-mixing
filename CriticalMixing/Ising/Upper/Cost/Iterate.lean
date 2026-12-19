@@ -141,14 +141,14 @@ theorem upd_zero_mean {g : V → ℝ} {ξ : (V → Bool) → ℝ}
   have hk0 : 0 < k := Real.exp_pos _
   have e2 : ∀ b, w (update σ i b) = k * Real.exp (g i * spin b) := fun b => by
     simp only [hw, pinWeight]
-    rw [if_pos (hag b), ← Real.exp_add]
+    rw [ite_eq_left (hag b), ← Real.exp_add]
     congr 1
     have : energy (fun _ => 0) G (update σ i b) = 0 := by simp [energy]
     rw [this, zero_add, ← Finset.sum_erase_add _ _ (mem_univ i), update_self]
     congr 1
     exact Finset.sum_congr rfl fun v hv => by rw [update_of_ne (Finset.ne_of_mem_erase hv)]
-  simp only [update_idem, update_self, e2, Fintype.sum_bool, spin, if_true, Bool.false_eq_true,
-    if_false, mul_one, mul_neg]
+  simp only [update_idem, update_self, e2, Fintype.sum_bool, spin, ite_true, Bool.false_eq_true,
+    ite_false, mul_one, mul_neg]
   have h1 := Real.exp_pos (g i)
   have h2 := Real.exp_pos (-g i)
   field_simp

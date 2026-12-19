@@ -41,13 +41,13 @@ theorem lamC_le (hd : 2 ≤ d) : Real.exp 1 * lamC d ≤ 81 / d := by
           gcongr
           rw [add_comm]
           exact Real.add_one_le_exp _
-      _ = Real.exp (((d + 1 : ℕ) : ℝ) * (1 / ((d : ℝ) - 1))) := (Real.exp_nat_mul _ _).symm
+      _ = Real.exp (((d + 1 : ℕ) : ℝ) * (1 / ((d : ℝ) - 1))) := (Real.exp_natCast_mul _ _).symm
       _ ≤ Real.exp (((3 : ℕ) : ℝ) * 1) := by
           refine Real.exp_le_exp.2 ?_
           push_cast
           rw [mul_one_div, div_le_iff₀ h1]
           linarith
-      _ = Real.exp 1 ^ 3 := Real.exp_nat_mul _ _
+      _ = Real.exp 1 ^ 3 := Real.exp_natCast_mul _ _
   have e3 : Real.exp 1 < 3 := by
     have := Real.exp_one_lt_d9
     linarith
@@ -87,7 +87,7 @@ theorem par_nonneg (hl : 0 ≤ l) (hq : ∀ i ∈ s, q i ≤ 1) : 0 ≤ par l s 
 theorem par_le_qMax (hd : 2 ≤ d) (hl : 0 ≤ l) (hl' : l ≤ lamC d)
     (hq : ∀ i ∈ s, 0 ≤ q i ∧ q i ≤ 1) : par l s q ≤ qMax d := by
   have h0 : 0 ≤ ∏ i ∈ s, (1 - q i) := Finset.prod_nonneg fun i hi => by linarith [(hq i hi).2]
-  have h1 : ∏ i ∈ s, (1 - q i) ≤ 1 := Finset.prod_le_one (fun i hi => by linarith [(hq i hi).2])
+  have h1 : ∏ i ∈ s, (1 - q i) ≤ 1 := Finset.prod_le_one₀ (fun i hi => by linarith [(hq i hi).2])
     fun i hi => by linarith [(hq i hi).1]
   have h2 : l * ∏ i ∈ s, (1 - q i) ≤ Real.exp 1 * lamC d := by
     calc l * ∏ i ∈ s, (1 - q i) ≤ lamC d * 1 := by gcongr; exact (lamC_pos hd).le

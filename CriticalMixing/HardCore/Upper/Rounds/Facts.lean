@@ -52,7 +52,7 @@ theorem hc_vacant (G : SimpleGraph V) {ℓ : V → ℝ} {v : V} (h : ℓ v = 0) 
   have : hcW G ℓ σ = 0 := by
     unfold hcW
     split_ifs
-    · exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [if_pos hσ, h])
+    · exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [ite_eq_left hσ, h])
     · rfl
   rw [hc, gibbs, this, zero_div]
 
@@ -201,8 +201,8 @@ theorem postFacts (hB : PosteriorBridge) (hW : WeightedSplit) (hI : InfluenceBou
         unfold small disc
         rw [← hπ, ← hξ, h1, h2]
         by_cases h : B * occ (hc G ℓ) i < occ (freeLaw Y ξ) i
-        · rw [if_pos h, if_neg fun k => absurd k.2 (not_le.2 h)]; simp
-        · rw [if_neg h, if_pos ⟨hi, not_lt.1 h⟩]
+        · rw [ite_eq_left h, ite_eq_right fun k => absurd k.2 (not_le.2 h)]; simp
+        · rw [ite_eq_right h, ite_eq_left ⟨hi, not_lt.1 h⟩]
     change ∑ i, small B ν (hc G lam) r Y i ^ 2 / ℓ i ≤ _
     simp only [e]
     rw [← Finset.sum_filter]

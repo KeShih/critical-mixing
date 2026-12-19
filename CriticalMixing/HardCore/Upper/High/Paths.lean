@@ -276,13 +276,13 @@ theorem av_take_le {d : ℕ} (hd : 1 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (
       List.take_append_of_le_length (by omega)
     simp only [e]
     by_cases hPl : P l
-    · rw [if_pos hPl, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm (F _)]
+    · rw [ite_eq_left hPl, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm (F _)]
       refine mul_le_mul_of_nonneg_right ?_ (hF _)
       have h1 := card_ext_le (ℓ := ℓ) hG (l := l) (h.imp_left fun hj hl' => by
         subst hl'; simp at hl; omega) (hP l hPl)
       exact_mod_cast (Finset.card_le_card (Finset.monotone_filter_right _ fun u _ hu => hP _ hu)).trans h1
-    · rw [if_neg hPl, zero_mul]
-      refine (Finset.sum_eq_zero fun u _ => if_neg fun hu => hPl (hP' l u hu)).le
+    · rw [ite_eq_right hPl, zero_mul]
+      refine (Finset.sum_eq_zero fun u _ => ite_eq_right fun hu => hPl (hP' l u hu)).le
 
 theorem SL_of_snoc (l : List V) (u : V) (h : SL G ℓ A x (l ++ [u])) : SL G ℓ A x l := (SL_snoc.1 h).1
 

@@ -72,7 +72,7 @@ lemma preA_near {j : ℕ} {S : ℝ} (P : Par d M m h k j) (hS : 1 ≤ S) (hMS : 
   by_cases hgood : 4 * (2 * j) ≤ 3 * ((d + 1) * k) ∧ r0 ≤ 2 * r
   · -- both counts are of order `M`
     have hmin : (M : ℝ) / 8 ≤ min r k := le_min (by linarith [hgood.2]) (by linarith)
-    have h3 : preA d k j = 120 / √(1 + min r k) := by unfold preA; rw [if_pos hgood.1]
+    have h3 : preA d k j = 120 / √(1 + min r k) := by unfold preA; rw [ite_eq_left hgood.1]
     have h4 : S / 3 ≤ √(1 + min r k) := by
       apply Real.le_sqrt_of_sq_le
       rw [hMS] at hmin; nlinarith

@@ -96,11 +96,11 @@ theorem av_cen_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hj₀ : 1 �
           fun j _ => by split_ifs <;> norm_num
         by_cases h : IL G ℓ A x l ∧ z ∈ cen j₀ m x l
         swap
-        · rw [if_neg h]; exact Finset.sum_nonneg hnn
+        · rw [ite_eq_right h]; exact Finset.sum_nonneg hnn
         · obtain ⟨j, hj, hz⟩ := Finset.mem_image.1 h.2
-          rw [if_pos h]
+          rw [ite_eq_left h]
           refine le_trans ?_ (Finset.single_le_sum hnn hj)
-          rw [if_pos h.1, if_pos hz]
+          rw [ite_eq_left h.1, ite_eq_left hz]
     _ = ∑ j ∈ Ico j₀ m, av d m (fun l =>
         if IL G ℓ A x l then (if en x (l.take j) = z then (1 : ℝ) else 0) else 0) := av_sum _ _ _ _
     _ ≤ ∑ j ∈ Ico j₀ m, ((simplePaths G x z j).card : ℝ) / (d : ℝ) ^ j := by
@@ -199,11 +199,11 @@ theorem av_nbr_le {C : ℝ} (hd : 1 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (h
           fun j _ => by split_ifs <;> norm_num
         by_cases h : IL G ℓ A x l ∧ z ∈ nbr G j₀ m x l
         swap
-        · rw [if_neg h]; exact Finset.sum_nonneg hnn
+        · rw [ite_eq_right h]; exact Finset.sum_nonneg hnn
         · obtain ⟨j, hj, hz⟩ := exists_first h.1 hl h.2
-          rw [if_pos h]
+          rw [ite_eq_left h]
           refine le_trans ?_ (Finset.single_le_sum hnn hj)
-          rw [if_pos h.1, if_pos hz]
+          rw [ite_eq_left h.1, ite_eq_left hz]
     _ = ∑ j ∈ Ico j₀ m, av d m (fun l => if IL G ℓ A x l then
         (if IL G (fun _ => 1) ∅ x (l.take j ++ [z]) then (1 : ℝ) else 0) else 0) := av_sum _ _ _ _
     _ ≤ _ := by
@@ -239,11 +239,11 @@ theorem qual_sub {l : List V} {Y : Rec V} {z : V} (h : z ∈ qual G j₀ m x l Y
 /-! ## The red score -/
 
 theorem act_eq_zero_of_mem {lam : V → ℝ} {r : ℝ} {Y : Rec V} {v : V} (h : v ∈ Y.S) :
-    act G lam r Y v = 0 := if_pos (Or.inl h)
+    act G lam r Y v = 0 := ite_eq_left (Or.inl h)
 
 theorem act_eq_zero_of_adj {lam : V → ℝ} {r : ℝ} {Y : Rec V} {u v : V} (hu : u ∈ Y.O)
     (h : G.Adj u v) : act G lam r Y v = 0 :=
-  if_pos (Or.inr (Or.inr ⟨u, Finset.mem_union_left _ hu, h⟩))
+  ite_eq_left (Or.inr (Or.inr ⟨u, Finset.mem_union_left _ hu, h⟩))
 
 /-- A path with a qualifying red site is dead in the first query tree. -/
 theorem not_SL_of_red {lam : V → ℝ} {r : ℝ} {X : V → Bool} {S W E : Finset V} {l : List V} {z : V}
@@ -282,10 +282,10 @@ theorem sum_score_red_le (hd : 1 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hj�
     refine av_mono fun l hl => ?_
     by_cases hex : ∃ z ∈ S, IL G (fun _ => 1) Q.1 Q.2 l ∧ mark G j₀ m Q.2 l (obs X W E) z
     · obtain ⟨z, hz, hI, hmk⟩ := hex
-      rw [Finset.sum_eq_single_of_mem z hz fun z' _ hne => if_neg fun h => hne (mark_unique h.2 hmk),
-        if_pos ⟨hI, hmk⟩, if_pos hI.1, if_neg (not_SL_of_red hj₀ hl (mark_mem hmk) hz), sub_zero]
+      rw [Finset.sum_eq_single_of_mem z hz fun z' _ hne => ite_eq_right fun h => hne (mark_unique h.2 hmk),
+        ite_eq_left ⟨hI, hmk⟩, ite_eq_left hI.1, ite_eq_right (not_SL_of_red hj₀ hl (mark_mem hmk) hz), sub_zero]
     · push Not at hex
-      rw [Finset.sum_eq_zero fun z hz => if_neg fun h => hex z hz h.1 h.2]
+      rw [Finset.sum_eq_zero fun z hz => ite_eq_right fun h => hex z hz h.1 h.2]
       split_ifs with h4 h5 h5
       · norm_num
       · norm_num

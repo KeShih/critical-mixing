@@ -64,7 +64,7 @@ def leaves (n : ℕ) : Fin n → Bool := fun v => decide (v.val ≠ 0)
 
 theorem leaves_feasible {lam : ℝ} (hl : 0 < lam) (n Δ : ℕ) :
     0 < hardCoreWeight lam (star n Δ) (leaves n) := by
-  rw [hardCoreWeight, if_pos]
+  rw [hardCoreWeight, ite_eq_left]
   · positivity
   · rintro u v h ⟨h1, h2⟩
     simp only [leaves, decide_eq_true_eq] at h1 h2
@@ -92,11 +92,13 @@ theorem hardCoreWeight_true_le {V : Type*} [Fintype V] [DecidableEq V] {lam : �
       refine h a b hab ⟨?_, ?_⟩
       · by_cases ha : a = v
         · subst ha; simp
-        · rwa [update_of_ne ha] at h1 ⊢
+        · rw [update_of_ne ha] at h1 ⊢
+          exact h1
       · by_cases hb : b = v
         · subst hb; simp
-        · rwa [update_of_ne hb] at h2 ⊢
-    rw [hardCoreWeight, hardCoreWeight, if_pos h, if_pos h', ← pow_succ']
+        · rw [update_of_ne hb] at h2 ⊢
+          exact h2
+    rw [hardCoreWeight, hardCoreWeight, ite_eq_left h, ite_eq_left h', ← pow_succ']
     refine le_of_eq ?_
     congr 1
     have e : (univ.filter fun u => update σ v true u = true) =
@@ -106,7 +108,7 @@ theorem hardCoreWeight_true_le {V : Type*} [Fintype V] [DecidableEq V] {lam : �
       · subst hu; simp
       · simp [hu]
     rw [e, Finset.card_insert_of_notMem (by simp)]
-  · rw [hardCoreWeight, if_neg h]
+  · rw [hardCoreWeight, ite_eq_right h]
     exact mul_nonneg hl.le (hw.nonneg _)
 
 theorem gibbs_ind_le {V : Type*} [Fintype V] [DecidableEq V] {lam : ℝ} (hl : 0 < lam)
@@ -123,7 +125,7 @@ theorem gibbs_ind_le {V : Type*} [Fintype V] [DecidableEq V] {lam : ℝ} (hl : 0
         ∑ σ, ∑ b, lam * w (update σ v b) := by
       refine Finset.sum_le_sum fun σ _ => ?_
       rw [Fintype.sum_bool, Fintype.sum_bool]
-      simp only [ind, update_self, if_true, mul_one, Bool.false_eq_true, if_false, mul_zero,
+      simp only [ind, update_self, ite_true, mul_one, Bool.false_eq_true, ite_false, mul_zero,
         add_zero]
       have := hardCoreWeight_true_le hl G v σ
       have := mul_nonneg hl.le (hw.nonneg (update σ v true))
@@ -171,7 +173,7 @@ theorem sum_sub_le_tv {Ω : Type*} [Fintype Ω] {p q g : Ω → ℝ} (hp : IsLaw
     ring
   rw [e, tv, Finset.sum_div]
   refine Finset.sum_le_sum fun x _ => (le_abs_self _).trans ?_
-  rw [abs_mul, div_eq_mul_one_div]
+  rw [abs_mul, div_eq_mul_one_div |p x - q x|]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
   rw [abs_le]; constructor <;> linarith [h0 x, h1 x]
 
@@ -188,7 +190,7 @@ theorem ne_zero_of_mixed {V : Type*} [Fintype V] [DecidableEq V] {w : (V → Boo
       hw.gibbs_law.toIsLaw (fun x => by rw [Pi.single_apply]; split_ifs <;> norm_num)
       (fun x => by rw [Pi.single_apply]; split_ifs <;> norm_num)
     simp only [Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', mem_univ,
-      if_true] at h2 h1
+      ite_true] at h2 h1
     linarith
   have h3 : gibbs w σ + gibbs w τ ≤ 1 := by
     rw [← hw.gibbs_law.sum_eq_one, ← Finset.sum_pair hne]
@@ -277,7 +279,7 @@ theorem many_untouched {n k : ℕ} (hn : 10 ^ 8 ≤ n) (hk : (k : ℝ) < n * Rea
     nlinarith
   have hqk : (r ^ 2)⁻¹ ≤ (1 - 1 / (n : ℝ)) ^ k := by
     refine le_trans ?_ (pow_le_pow_left₀ (Real.exp_pos _).le hq k)
-    rw [← Real.exp_nat_mul, ← Real.exp_log (by positivity : 0 < (r ^ 2)⁻¹), Real.log_inv,
+    rw [← Real.exp_natCast_mul, ← Real.exp_log (by positivity : 0 < (r ^ 2)⁻¹), Real.log_inv,
       Real.log_pow]
     refine Real.exp_le_exp.2 ?_
     have h1 : (k : ℝ) * (2 / n) ≤ 2 * Real.log r := by

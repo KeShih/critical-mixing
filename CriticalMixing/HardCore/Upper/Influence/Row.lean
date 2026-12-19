@@ -30,17 +30,17 @@ theorem hcW_cut_singleton (G : SimpleGraph V) (m : V → ℝ) (u : V) (σ : V �
     hcW G (cut m {u}) σ = if σ u = true then 0 else hcW G m σ := by
   unfold hcW
   by_cases hI : Indep G σ
-  · rw [if_pos hI, if_pos hI]
+  · rw [ite_eq_left hI, ite_eq_left hI]
     by_cases hu : σ u = true
-    · rw [if_pos hu]
-      exact Finset.prod_eq_zero (Finset.mem_univ u) (by rw [if_pos hu, cut, if_pos (by simp)])
-    · rw [if_neg hu]
+    · rw [ite_eq_left hu]
+      exact Finset.prod_eq_zero (Finset.mem_univ u) (by rw [ite_eq_left hu, cut, ite_eq_left (by simp)])
+    · rw [ite_eq_right hu]
       refine Finset.prod_congr rfl fun v _ => ?_
       by_cases hv : σ v = true
       · have : v ≠ u := fun h => hu (h ▸ hv)
-        rw [if_pos hv, if_pos hv, cut, if_neg (by simpa using this)]
-      · rw [if_neg hv, if_neg hv]
-  · rw [if_neg hI, if_neg hI]; split_ifs <;> rfl
+        rw [ite_eq_left hv, ite_eq_left hv, cut, ite_eq_right (by simpa using this)]
+      · rw [ite_eq_right hv, ite_eq_right hv]
+  · rw [ite_eq_right hI, ite_eq_right hI]; split_ifs <;> rfl
 
 /-- The weight of the configurations in which `w` is occupied. -/
 def wOcc (G : SimpleGraph V) (m : V → ℝ) (w : V) : ℝ := ∑ σ, if σ w = true then hcW G m σ else 0
@@ -122,32 +122,32 @@ theorem hcW_update_true (G : SimpleGraph V) (m : V → ℝ) (v : V) {τ : V → 
     · rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v),
         ← Finset.mul_prod_erase Finset.univ (fun x => if τ x = true then
           cut m (insert v (G.neighborFinset v)) x else 1) (Finset.mem_univ v)]
-      simp only [Function.update_self, if_true, hτ, Bool.false_eq_true, if_false, one_mul]
+      simp only [Function.update_self, ite_true, hτ, Bool.false_eq_true, ite_false, one_mul]
       congr 1
       refine Finset.prod_congr rfl fun x hx => ?_
       have hxv := Finset.ne_of_mem_erase hx
       rw [Function.update_of_ne hxv]
       by_cases hx1 : τ x = true
-      · rw [if_pos hx1, if_pos hx1, cut, if_neg]
+      · rw [ite_eq_left hx1, ite_eq_left hx1, cut, ite_eq_right]
         rw [Finset.mem_insert, G.mem_neighborFinset]
         rintro (h' | h')
         · exact hxv h'
         · rw [hN x h'] at hx1; cases hx1
-      · rw [if_neg hx1, if_neg hx1]
+      · rw [ite_eq_right hx1, ite_eq_right hx1]
     · rw [mul_zero]
   · push Not at hN
     obtain ⟨u, hu, hτu⟩ := hN
     have hτu' : τ u = true := by simpa using hτu
     have h1 : hcW G m (Function.update τ v true) = 0 := by
       unfold hcW
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h
       exact h v u hu ⟨Function.update_self _ _ _, by rw [Function.update_of_ne hu.ne']; exact hτu'⟩
     have h2 : hcW G (cut m (insert v (G.neighborFinset v))) τ = 0 := by
       unfold hcW
       split_ifs
       · refine Finset.prod_eq_zero (Finset.mem_univ u) ?_
-        rw [if_pos hτu', cut, if_pos (by simp [hu])]
+        rw [ite_eq_left hτu', cut, ite_eq_left (by simp [hu])]
       · rfl
     rw [h1, h2, mul_zero]
 
@@ -181,7 +181,7 @@ theorem sum_occupied (G : SimpleGraph V) (m : V → ℝ) (v : V) (g : (V → Boo
       have hτ' : τ v = true := by simpa using hτ
       unfold hcW
       split_ifs
-      · exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [if_pos hτ', cut, if_pos (by simp)])
+      · exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [ite_eq_left hτ', cut, ite_eq_left (by simp)])
       · rfl
     rw [this, zero_mul, mul_zero]
 
@@ -191,7 +191,7 @@ theorem cov_eq_var1_mul (G : SimpleGraph V) (hm : ∀ v, 0 ≤ m v) (v w : V) :
       (occ (hc G (cut m (insert v (G.neighborFinset v)))) w - occ (hc G (cut m {v})) w)) := by
   by_cases hw : w = v
   · subst hw
-    rw [if_pos rfl, cov_self, occ_hc_zero, occ_hc_zero]
+    rw [ite_eq_left rfl, cov_self, occ_hc_zero, occ_hc_zero]
     · ring
     · simp [cut]
     · simp [cut]
@@ -217,7 +217,7 @@ theorem cov_eq_var1_mul (G : SimpleGraph V) (hm : ∀ v, 0 ≤ m v) (v w : V) :
     have h3 := cov_hc G m v w
     rw [e3] at h3
     have h4 : (1 : ℝ) - occ (hc G m) v ≠ 0 := by linarith
-    rw [if_neg hw, zero_add, var1]
+    rw [ite_eq_right hw, zero_add, var1]
     linear_combination (1 - occ (hc G m) v) * h3 + occ (hc G m) v * h2
 
 /-! ## Deleting the neighbours in order -/
@@ -229,12 +229,12 @@ theorem telescope (ρ : Ord V) (F : Finset V → ℝ) (s : Finset V) :
   | empty => simp
   | insert a s ha hmax ih =>
     have h1 : (insert a s).filter (fun w => ρ w < ρ a) = s := by
-      rw [Finset.filter_insert, if_neg (lt_irrefl _)]
+      rw [Finset.filter_insert, ite_eq_right (lt_irrefl _)]
       refine Finset.filter_true_of_mem fun x hx => lt_of_le_of_ne (hmax x hx) fun h => ha ?_
       rwa [← ρ.injective h]
     have h2 : ∀ u ∈ s, (insert a s).filter (fun w => ρ w < ρ u) = s.filter fun w => ρ w < ρ u := by
       intro u hu
-      rw [Finset.filter_insert, if_neg (not_lt.2 (hmax u hu))]
+      rw [Finset.filter_insert, ite_eq_right (not_lt.2 (hmax u hu))]
     rw [Finset.sum_insert ha, h1, Finset.sum_congr rfl fun u hu => by rw [h2 u hu], ih]
     ring
 
@@ -290,7 +290,7 @@ theorem sum_abs_cov_le (hℓ : ∀ v, 0 ≤ ℓ v) (ρ : Ord V) (Q : St V) :
           exact Finset.sum_congr rfl fun u _ => by rw [abs_neg, abs_mul, abs_of_nonneg (hinv u)]
     _ = _ := by
         rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_comm]
-        simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, ← Finset.mul_sum]
+        simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.mul_sum]
 
 theorem cov_dead {Q : St V} (h : ¬Live ℓ Q) (w : V) : cov (hc G (cut ℓ Q.1)) Q.2 w = 0 := by
   have h1 : occ (hc G (cut ℓ Q.1)) Q.2 = 0 := pr_dead h
@@ -300,7 +300,7 @@ theorem cov_dead {Q : St V} (h : ¬Live ℓ Q) (w : V) : cov (hc G (cut ℓ Q.1)
     split_ifs with hs
     · unfold hcW
       split_ifs
-      · exact Finset.prod_eq_zero (Finset.mem_univ Q.2) (by rw [if_pos hs.1, hz])
+      · exact Finset.prod_eq_zero (Finset.mem_univ Q.2) (by rw [ite_eq_left hs.1, hz])
       · rfl
     · rfl
   · exfalso
@@ -346,7 +346,7 @@ theorem sum_abs_cov_le_Phi (hℓ : ∀ v, 0 ≤ ℓ v) {Ω : V → Ord V → ℝ
         ring
       · have h3 : ∀ w, cov (hc G (cut ℓ (child G ρ Q u).1)) u w = 0 := cov_dead hlu
         simp [h3, pr_dead hlu]
-    rw [Phi, if_pos hl]
+    rw [Phi, ite_eq_left hl]
     calc ∑ w, |cov (hc G (cut ℓ Q.1)) Q.2 w|
         ≤ ∑ ρ, Ω Q.2 ρ * (var1 (hc G (cut ℓ Q.1)) Q.2 * (1 + ∑ u ∈ G.neighborFinset Q.2,
             pr G ℓ (child G ρ Q u) * Phi G Ω ℓ k (child G ρ Q u))) := by

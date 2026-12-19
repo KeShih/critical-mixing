@@ -116,7 +116,7 @@ theorem Pf_factor_mem (hd : 2 ≤ d) (i : ℕ) (S : Finset V) (t : SideIdx V) :
 theorem Pf_mem (hd : 2 ≤ d) (i : ℕ) (S : Finset V) :
     0 ≤ Pf G d Bad L x u i S ∧ Pf G d Bad L x u i S ≤ 1 :=
   ⟨Finset.prod_nonneg fun t _ => (Pf_factor_mem hd i S t).1,
-    Finset.prod_le_one (fun t _ => (Pf_factor_mem hd i S t).1) fun t _ => (Pf_factor_mem hd i S t).2⟩
+    Finset.prod_le_one₀ (fun t _ => (Pf_factor_mem hd i S t).1) fun t _ => (Pf_factor_mem hd i S t).2⟩
 
 theorem acc_exc_nonneg (z : V) (S : Finset V) (n : ℕ) (y : List V) :
     0 ≤ acc G (d : ℝ)⁻¹ n (exc z S) y :=
@@ -160,7 +160,7 @@ theorem site_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hLD : L ≤ D
   by_cases hex : ∃ t ∈ sides G Bad L x, Rel L i t ∧ lab u t.2 ∈ S
   swap
   · have h1 : Pf G d Bad L x u i S = 1 := Finset.prod_eq_one fun t ht =>
-      if_neg fun h => hex ⟨t, ht, h⟩
+      ite_eq_right fun h => hex ⟨t, ht, h⟩
     rw [h1]
     linarith [Gf_le_one (G := G) (r := r) (D := D) hd S (pre x i),
       Ef_nonneg (G := G) (d := d) (Bad := Bad) (L := L) (D := D) (x := x) (u := u) he i S]
@@ -184,7 +184,7 @@ theorem site_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hLD : L ≤ D
   have h3 : phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ dep i t) - A ≤ Pf G d Bad L x u i S := by
     set F : SideIdx V → ℝ := fun t =>
       if Rel L i t ∧ lab u t.2 ∈ S then phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ dep i t) else 1 with hF
-    have hFt : F t = phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ dep i t) := if_pos ⟨hrel, hS⟩
+    have hFt : F t = phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ dep i t) := ite_eq_left ⟨hrel, hS⟩
     have e1 : Pf G d Bad L x u i S = F t * ∏ t' ∈ (sides G Bad L x).erase t, F t' :=
       (Finset.mul_prod_erase _ F ht).symm
     have h4 := one_sub_sum_le_prod' ((sides G Bad L x).erase t) F fun t' _ => Pf_factor_mem hd i S t'
@@ -223,14 +223,14 @@ theorem site_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hLD : L ≤ D
       rw [Finset.sum_image hinj]
       refine Finset.sum_le_sum fun t' ht' => ?_
       obtain ⟨h6, h7, h8, h9⟩ := hTmem t' ht'
-      have h10 : F t' = phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ dep i t') := if_pos ⟨h8, h9⟩
+      have h10 : F t' = phi (d : ℝ)⁻¹ (((d : ℝ)⁻¹) ^ dep i t') := ite_eq_left ⟨h8, h9⟩
       have h11 : exc z S t'.2 = 1 := by
         have hne : lab u t'.2 ≠ z := fun h => h7 (sides_inj (u := u) hG hx h6 ht h)
         have hnil : t'.2 ≠ [] :=
           (isNode_of_mem_desc (hx.node.pre (by omega)) (side_mem_desc hx.node h6 h8.1)).2.2
         obtain ⟨a, l, hal⟩ := List.exists_cons_of_ne_nil hnil
         rw [hal, lab_cons] at h9 hne
-        rw [hal]; exact if_pos ⟨h9, hne⟩
+        rw [hal]; exact ite_eq_left ⟨h9, hne⟩
       simp only [hf]
       rw [h10, h11, mul_one]
       exact one_sub_phi_pow_le hb0.le hb _
@@ -249,7 +249,7 @@ theorem site_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hLD : L ≤ D
       (Finset.mem_filter.2 ⟨ht, hrel⟩)
     refine le_trans (le_of_eq ?_) h5
     simp only [← hz, ← hA]
-    rw [pin, if_pos hS, one_mul]
+    rw [pin, ite_eq_left hS, one_mul]
   linarith
 
 /-- **Telescoping** over the positions. -/
@@ -259,12 +259,12 @@ theorem prod_Pf_le (hd : 2 ≤ d) (S : Finset V) :
   obtain ⟨-, hb0, hb⟩ := inv_bounds hd
   unfold Pf
   rw [Finset.prod_comm]
-  refine Finset.prod_le_prod (fun t _ => Finset.prod_nonneg fun i _ => (Pf_factor_mem hd i S t).1)
+  refine Finset.prod_le_prod₀ (fun t _ => Finset.prod_nonneg fun i _ => (Pf_factor_mem hd i S t).1)
     fun t ht => ?_
   obtain ⟨⟨hq, hj1, hjL⟩, -⟩ := mem_sides.1 ht
   obtain ⟨⟨hLq, hqm⟩, -⟩ := mem_ret.1 hq
   by_cases hS : lab u t.2 ∈ S
-  · rw [if_pos hS]
+  · rw [ite_eq_left hS]
     refine le_trans (le_of_eq ?_) (prod_phi_le hb0.le hb hj1 hjL)
     simp only [hS, and_true]
     rw [← Finset.prod_filter]
@@ -281,7 +281,7 @@ theorem prod_Pf_le (hd : 2 ≤ d) (S : Finset V) :
     · intro s hs
       rw [Finset.mem_range] at hs; omega
     · intro i _; rfl
-  · rw [if_neg hS]
-    exact le_of_eq (Finset.prod_eq_one fun i _ => if_neg fun h => hS h.2)
+  · rw [ite_eq_right hS]
+    exact le_of_eq (Finset.prod_eq_one fun i _ => ite_eq_right fun h => hS h.2)
 
 end CriticalMixing.IsingUpper.Influence

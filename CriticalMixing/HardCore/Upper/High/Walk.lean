@@ -168,7 +168,7 @@ theorem av_IL_le_uw (hΩ : IsOrd Ω) {g : V → ℝ} (hg : ∀ v, 0 ≤ g v) (m 
     av d m (fun l => if IL G ℓ Q.1 Q.2 l then g (en Q.2 l) else 0) ≤
       (uw G d Ω ℓ)^[m] (fun Q' => g Q'.2) Q := by
   induction m generalizing Q with
-  | zero => rw [av_zero, if_pos IL_nil]; exact le_rfl
+  | zero => rw [av_zero, ite_eq_left IL_nil]; exact le_rfl
   | succ m ih =>
     rw [Function.iterate_succ_apply']
     set c := av d (m + 1) fun l => if IL G ℓ Q.1 Q.2 l then g (en Q.2 l) else 0 with hc
@@ -187,9 +187,9 @@ theorem av_IL_le_uw (hΩ : IsOrd Ω) {g : V → ℝ} (hg : ∀ v, 0 ≤ g v) (m 
         · exact hg _
         · exact le_rfl
       · refine le_of_eq ?_
-        rw [av_congr (F' := fun _ => 0) fun l _ => if_neg fun h => hl (IL_child h).2.1]
+        rw [av_congr (F' := fun _ => 0) fun l _ => ite_eq_right fun h => hl (IL_child h).2.1]
         simp [av]
-    · rw [av_congr (F' := fun _ => 0) fun l _ => if_neg fun h => hu (IL_child (ρ := Fintype.equivFin V) h).1]
+    · rw [av_congr (F' := fun _ => 0) fun l _ => ite_eq_right fun h => hu (IL_child (ρ := Fintype.equivFin V) h).1]
       simp [av]
 
 /-! ## Paths with a chord -/
@@ -231,7 +231,7 @@ theorem sum_child_le {g : ℝ} (hg : 0 ≤ g) (Q : St V) (u : V) (l : List V) :
   split_ifs with hS
   swap
   · refine (Finset.sum_eq_zero fun ρ _ => ?_).le
-    rw [if_neg fun h => hS (SL_of_child h.1 h.2.1 h.2.2).1, mul_zero]
+    rw [ite_eq_right fun h => hS (SL_of_child h.1 h.2.1 h.2.2).1, mul_zero]
   have hbound : ∀ c : ℝ, kap G (u :: l) * g ≤ c → 0 ≤ c →
       ∑ ρ : Ord V, unifOrd Q.2 ρ * (if u ∈ G.neighborFinset Q.2 ∧ Live ℓ (child G ρ Q u) ∧
         SL G ℓ (child G ρ Q u).1 u l then kap G (u :: l) * g else 0) ≤ c := fun c hc hc0 => by
@@ -241,13 +241,13 @@ theorem sum_child_le {g : ℝ} (hg : 0 ≤ g) (Q : St V) (u : V) (l : List V) :
       _ = c := by rw [← Finset.sum_mul, h1, one_mul]
   by_cases hI : IsInduced G (Q.2 :: u :: l)
   · refine hbound _ ?_ (mul_nonneg (kap_nonneg _) hg)
-    rw [kap, kap, if_pos hI, if_pos (isInduced_cons_cons.1 hI).2]
-  have hk : kap G (Q.2 :: u :: l) = 1 / 2 := if_neg hI
+    rw [kap, kap, ite_eq_left hI, ite_eq_left (isInduced_cons_cons.1 hI).2]
+  have hk : kap G (Q.2 :: u :: l) = 1 / 2 := ite_eq_right hI
   rw [hk]
   by_cases hI' : IsInduced G (u :: l)
   swap
   · refine hbound _ ?_ (by positivity)
-    rw [kap, if_neg hI']
+    rw [kap, ite_eq_right hI']
   rw [isInduced_cons_cons] at hI
   push Not at hI
   obtain ⟨v, hv, hadj⟩ : ∃ v ∈ l, G.Adj Q.2 v := by
@@ -277,7 +277,7 @@ theorem uw_le_av_SL {g : V → ℝ} (hg : ∀ v, 0 ≤ g v) (m : ℕ) (Q : St V)
       av d m fun l => if SL G ℓ Q.1 Q.2 l then kap G (Q.2 :: l) * g (en Q.2 l) else 0 := by
   induction m generalizing Q with
   | zero =>
-    rw [av_zero, if_pos SL_nil, kap, if_pos (isInduced_singleton G _), one_mul]
+    rw [av_zero, ite_eq_left SL_nil, kap, ite_eq_left (isInduced_singleton G _), one_mul]
     exact le_rfl
   | succ m ih =>
     rw [Function.iterate_succ_apply']

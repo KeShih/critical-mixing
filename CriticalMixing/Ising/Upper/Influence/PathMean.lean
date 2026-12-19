@@ -86,29 +86,29 @@ theorem product_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hLD : L �
       · exact zero_le_one
   have hE : ∀ i, 0 ≤ Ef G d Bad L D e x u i S := fun i => Ef_nonneg he i S
   by_cases hf : Disjoint (labs u x) S
-  · have h1 : free (labs u x) S = 1 := if_pos hf
+  · have h1 : free (labs u x) S = 1 := ite_eq_left hf
     simp only [h1, one_mul]
     refine le_trans ?_ (le_add_of_nonneg_left (Finset.sum_nonneg hB))
     refine (prod_le_prod_add _ _ (fun i => Pf G d Bad L x u i S) (fun i => Ef G d Bad L D e x u i S)
       (fun i _ => gv_mem hd S _) (fun i _ => Pf_mem hd i S) (fun i _ => hE i) fun i hi => ?_).trans
       (add_le_add (prod_Pf_le hd S) le_rfl)
     by_cases h : Hv (pre x i)
-    · have h2 : Pf G d Bad L x u i S = 1 := Finset.prod_eq_one fun t ht => if_neg fun h' => by
+    · have h2 : Pf G d Bad L x u i S = 1 := Finset.prod_eq_one fun t ht => ite_eq_right fun h' => by
         obtain ⟨⟨hq, -, -⟩, -⟩ := mem_sides.1 ht
         exact not_bad_of_le hx.node hq (Finset.mem_Icc.1 hi).1 h'.1.1
           (by have := h'.1.2; omega) (hHv _ h)
-      rw [gv, if_pos h, h2]; linarith [hE i]
-    · rw [gv, if_neg h]; exact site_le hd hG hLD he hx hi S
-  · have h1 : free (labs u x) S = 0 := if_neg hf
+      rw [gv, ite_eq_left h, h2]; linarith [hE i]
+    · rw [gv, ite_eq_right h]; exact site_le hd hG hLD he hx hi S
+  · have h1 : free (labs u x) S = 0 := ite_eq_right hf
     simp only [h1, zero_mul, Finset.sum_const_zero, add_zero]
     obtain ⟨v, hv, hS⟩ := Finset.not_disjoint_iff.1 hf
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hv
     by_cases h : Hv (pre x i)
-    · refine (Finset.prod_le_one (fun i _ => (gv_mem hd S _).1) fun i _ => (gv_mem hd S _).2).trans ?_
+    · refine (Finset.prod_le_one₀ (fun i _ => (gv_mem hd S _).1) fun i _ => (gv_mem hd S _).2).trans ?_
       refine le_trans (le_of_eq ?_) (Finset.single_le_sum hB hi)
-      rw [if_pos (hHv _ h), one_mul]; exact (if_pos hS).symm
+      rw [ite_eq_left (hHv _ h), one_mul]; exact (ite_eq_left hS).symm
     · have h2 : gv G d r D Hv S (pre x i) = 0 := by
-        rw [gv, if_neg h]
+        rw [gv, ite_eq_right h]
         obtain ⟨a, l, hal⟩ := List.exists_cons_of_ne_nil
           (pre_ne_nil (x := x) (i := i) (by have := Finset.mem_Icc.1 hi; omega))
         simp only [hal, lab_cons] at hS
@@ -190,7 +190,7 @@ theorem coinE_Ef_le (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (h0 : 0 �
       | cons a l =>
         by_cases ha : a = z
         · have : ∀ S : Finset V, free (labs u x) S * pin z S * exc z S (a :: l) = 0 := fun S => by
-            rw [exc, if_neg fun h => h.2 ha, mul_zero]
+            rw [exc, ite_eq_right fun h => h.2 ha, mul_zero]
           simp only [this, coinE_const]; exact hzero
         · have : ∀ S : Finset V, free (labs u x) S * pin z S * exc z S (a :: l) =
               free (labs u x) S * pin z S * pin a S := fun S => by simp [exc, pin, ha]
@@ -240,7 +240,7 @@ theorem expected_product (hd : 2 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (h0 :
     refine mul_le_mul_of_nonneg_left ?_ hp
     have h2 : ∏ t ∈ sides G Bad L x, (1 - ρ * (1 - (1 - kap (d : ℝ)⁻¹ L t.1.2))) ≤
         ∏ t ∈ sides G Bad L x, Real.exp (-(ρ * kap (d : ℝ)⁻¹ L t.1.2)) := by
-      refine Finset.prod_le_prod (fun t _ => ?_) fun t _ => ?_
+      refine Finset.prod_le_prod₀ (fun t _ => ?_) fun t _ => ?_
       · have := kap_le_one hb0.le hb L t.1.2
         nlinarith
       · have := Real.add_one_le_exp (-(ρ * kap (d : ℝ)⁻¹ L t.1.2))

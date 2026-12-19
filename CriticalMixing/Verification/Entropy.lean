@@ -24,7 +24,7 @@ theorem good_start (hn4 : (4 : ℝ) ≤ n) (hl : ∀ v, 0 ≤ ℓ v) (hu : ∀ v
         split_ifs with h'
         · exact hgood _ h'
         · exact (div_le_one (by positivity)).2 hn1
-      simpa using Finset.prod_le_prod (fun v _ => by positivity) hy
+      simpa using Finset.prod_le_prod₀ (fun v _ => by positivity) hy
     · exact absurd (by simp [hcW,h]) hx
   have hup : ∑ y, hcW G ℓ y ≤ 16 ^ n := by
     have h1 : ∀ y ∈ univ, hcW G ℓ y ≤ 8 ^ n := by
@@ -35,7 +35,7 @@ theorem good_start (hn4 : (4 : ℝ) ≤ n) (hl : ∀ v, 0 ≤ ℓ v) (hu : ∀ v
           intro v _; split_ifs <;> first | exact hu v | norm_num
         have h0 : ∀ v ∈ univ, 0 ≤ (if y v = true then ℓ v else 1) := by
           intro v _; split_ifs <;> first | exact hl v | norm_num
-        simpa using Finset.prod_le_prod h0 h
+        simpa using Finset.prod_le_prod₀ h0 h
       · positivity
     refine (Finset.sum_le_sum h1).trans (le_of_eq ?_)
     rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]

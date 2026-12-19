@@ -183,7 +183,7 @@ theorem occupationDeficit (hNT : NonlinearTilt) (hM : MarginalBounds) : Occupati
   have hv0 : 0 < v := by positivity
   set η := K * Real.exp (-(v * del t / 2)) with hη
   have hη1 : η ≤ del t ^ 2 * √t / 4 := hsc t h0 htT
-  have hyδ1 : y * del t ≤ 1 := mul_le_one₀ hy1 hδ.le hδ1
+  have hyδ1 : y * del t ≤ 1 := (mul_le_of_le_one_left hδ.le hy1).trans hδ1
   -- every deficit has small mean under the tilt
   have hU := mean_UQ_le G hS.nonneg hTF hδ hK hCN.le hy hyK hcp hv0.le (v := v)
     (by rw [hv, mul_pow]; refine le_of_eq ?_; field_simp)
@@ -211,7 +211,7 @@ theorem occupationDeficit (hNT : NonlinearTilt) (hM : MarginalBounds) : Occupati
     rw [Shared.mean_mul_left]
     by_cases hQ : Q ∈ Cs
     · exact mul_le_mul_of_nonneg_left (hCs Q hQ) (hW0 Q)
-    · have : W Q = 0 := if_neg hQ
+    · have : W Q = 0 := ite_eq_right hQ
       rw [this, zero_mul, zero_mul]
   have hvar := mean_sub_log_le_kl hξ.toIsLaw hπ hsupp
     fun X => s * Gst t (occ (hc G ℓ)) ρ c W X

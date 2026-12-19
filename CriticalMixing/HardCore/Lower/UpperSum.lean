@@ -37,7 +37,7 @@ lemma sum_split {m : ℕ} (S : Finset (Fin m)) (a : ℝ) (f g : ℕ → ℝ) :
     refine ⟨Finset.inter_subset_right, fun x hx => ?_⟩
     rw [Finset.mem_compl]; exact (Finset.mem_sdiff.mp hx).2
   · intro p _; exact mem_univ _
-  · intro T _; ext x; simp; tauto
+  · intro T _; ext x; simp
   · rintro ⟨T1, T2⟩ hp
     simp only [mem_product, mem_powerset] at hp
     have k1 : ∀ x ∈ T1, x ∈ S := fun x hx => hp.1 hx
@@ -102,9 +102,9 @@ lemma half_bound {m D : ℕ} (hD : 0 < D) {a : ℝ} (ha : 0 < a) {om : Equiv.Per
     · have := hc.card_le hD
       have h0 := hwt S T
       by_cases h2 : 2 * S.card ≤ m
-      · rw [if_pos h2]; split_ifs <;> linarith
-      · rw [if_neg h2, if_pos (by omega)]; linarith
-    · have : wt a om S T = 0 := if_neg hc
+      · rw [ite_eq_left h2]; split_ifs <;> linarith
+      · rw [ite_eq_right h2, ite_eq_left (by omega)]; linarith
+    · have : wt a om S T = 0 := ite_eq_right hc
       rw [this]; simp
   have h2 : ∑ S, ∑ T, (if 2 * S.card ≤ m then wt a om S T else 0)
       = ∑ S ∈ univ.filter (fun S : Finset (Fin m) => 2 * S.card ≤ m), ∑ T, wt a om S T := by

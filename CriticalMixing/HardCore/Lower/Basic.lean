@@ -54,7 +54,7 @@ lemma ratio_pow_le (hd : 2 ≤ d) : ((d : ℝ) / (d - 1)) ^ d ≤ 8 := by
     rw [e]; exact this
   calc ((d : ℝ) / (d - 1)) ^ d ≤ (exp (1 / ((d : ℝ) - 1))) ^ d := by
         apply pow_le_pow_left₀ _ h1; positivity
-    _ = exp (d * (1 / ((d : ℝ) - 1))) := by rw [← exp_nat_mul]
+    _ = exp (d * (1 / ((d : ℝ) - 1))) := by rw [← exp_natCast_mul]
     _ ≤ exp 2 := by
         apply exp_le_exp.mpr
         rw [mul_one_div, div_le_iff₀ h]; linarith
@@ -107,7 +107,7 @@ lemma div_exp_pow (n : ℕ) : ((n : ℝ) / exp 1) ^ n = exp (ell n - n) := by
   · simp
   · have h : (0 : ℝ) < n := by exact_mod_cast hn
     have : (n : ℝ) / exp 1 = exp (log n - 1) := by rw [exp_sub, exp_log h]
-    rw [this, ← exp_nat_mul]; unfold ell; ring_nf
+    rw [this, ← exp_natCast_mul]; unfold ell; ring_nf
 
 lemma factorial_lower (n : ℕ) : √((n : ℝ) + 1) * exp (ell n - n) ≤ (n.factorial : ℝ) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn

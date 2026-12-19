@@ -180,7 +180,7 @@ theorem sum_erase_update {i : V} (h : V → ℝ) (σ : V → Bool) (b : Bool) :
 
 theorem cavity_pos {i : V} (h : V → ℝ) : 0 < cavity J G S τ i h := by
   refine Finset.sum_pos' (fun σ _ => by split_ifs <;> positivity) ⟨τ, mem_univ _, ?_⟩
-  rw [if_pos (Agree.refl S τ)]; positivity
+  rw [ite_eq_left (Agree.refl S τ)]; positivity
 
 theorem pinWeight_update {i : V} (hi : i ∉ S) (g : V → ℝ) (σ : V → Bool) (b : Bool) :
     pinWeight J G S τ g (Function.update σ i b) = Real.exp (g i * spin b) *

@@ -41,7 +41,7 @@ theorem deg_mul_betaC_le {Δ : ℕ} (h : 3 ≤ Δ) : 2 * (Δ * betaC Δ) ≤ Rea
     have h3 : (3 : ℝ) ≤ Real.log 27 := by
       rw [Real.le_log_iff_exp_le (by norm_num)]
       have := Real.exp_one_lt_d9
-      calc Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+      calc Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
         _ ≤ 2.7182818286 ^ 3 := by gcongr
         _ ≤ 27 := by norm_num
     rw [betaC]
@@ -134,7 +134,7 @@ theorem critLaw_flip_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGra
   · have h' : Agree S (flip i σ) τ := fun v hv => by
       rw [flip_ne (by rintro rfl; exact hi hv), h v hv]
     unfold pinWeight
-    rw [if_pos h, if_pos h']
+    rw [ite_eq_left h, ite_eq_left h']
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
     have h1 := energy_flip_le G hG (signedBeta Δ) (σ := σ) (σ' := flip i σ)
       fun v hv => flip_ne hv σ
@@ -145,7 +145,7 @@ theorem critLaw_flip_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGra
       _ = _ := by rw [Real.exp_add, Real.exp_log (by norm_num)]
   · have := pinWeight_nonneg (J := fun _ => signedBeta Δ) (G := G) (S := S) (τ := τ) (a := 0) (flip i σ)
     conv_lhs => unfold pinWeight
-    rw [if_neg h]; linarith
+    rw [ite_eq_right h]; linarith
 
 open scoped Classical in
 theorem abs_smean_critLaw_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V} (hG : G.maxDegree ≤ Δ)
@@ -199,7 +199,7 @@ theorem kl_ising_le [Interaction] {Δ : ℕ} (hΔ : 3 ≤ Δ) {G : SimpleGraph V
     have := Real.exp_one_gt_d9
     calc (27 : ℝ) ≤ 2.7182818283 ^ 4 := by norm_num
       _ ≤ Real.exp 1 ^ 4 := by gcongr
-      _ = Real.exp 4 := by rw [← Real.exp_nat_mul]; norm_num
+      _ = Real.exp 4 := by rw [← Real.exp_natCast_mul]; norm_num
   have hlog2 : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hB : betaC Δ * (n * Δ / 2) ≤ n := by
     have := mul_le_mul_of_nonneg_left ((deg_mul_betaC_le hΔ).trans hlog27) hn0

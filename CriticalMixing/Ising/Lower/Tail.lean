@@ -55,7 +55,7 @@ lemma zsum_four_le [Nonempty W] {E C : Finset (Sym2 W)} (hE : ∀ e ∈ E, ¬ e.
     rw [h3, ← prod_mul_distrib]
     refine (le_abs_self _).trans ?_
     rw [abs_prod]
-    refine prod_le_prod (fun _ _ => abs_nonneg _) fun e _ => ?_
+    refine prod_le_prod₀ (fun _ _ => abs_nonneg _) fun e _ => ?_
     rcases es_eq_or σ e with h | h <;> rw [h] <;> split_ifs
     · norm_num
     · rw [abs_of_nonneg] <;> linarith
@@ -64,7 +64,7 @@ lemma zsum_four_le [Nonempty W] {E C : Finset (Sym2 W)} (hE : ∀ e ∈ E, ¬ e.
   refine h1.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   refine sum_le_sum fun D _ => ?_
   split_ifs
-  · refine prod_le_prod (fun e _ => ?_) fun e _ => ?_ <;> split_ifs <;> linarith
+  · refine prod_le_prod₀ (fun e _ => ?_) fun e _ => ?_ <;> split_ifs <;> linarith
   · exact le_rfl
 
 end Even
@@ -124,7 +124,7 @@ lemma Zr_pos {t : ℝ} (ht : 0 ≤ t) (ρ : Lift s N) : 0 < Zr t ρ := by
     refine single_le_sum (f := fun D => if Evn D then t ^ #D else 0) (fun D _ => ?_) (empty_mem_powerset _)
     split_ifs <;> positivity
   refine lt_of_lt_of_le ?_ h
-  rw [if_pos (show Evn _ from fun z => by simp [deg_empty])]
+  rw [ite_eq_left (show Evn _ from fun z => by simp [deg_empty])]
   simp
 
 /-- Even sets that nearly fill the matching between two given fibres have small weight. -/
@@ -150,7 +150,7 @@ lemma bad_one [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 
     by_cases he : Evn D
     swap
     · simp [he]
-    rw [if_pos he]
+    rw [ite_eq_left he]
     have hprod : ∏ e ∈ D, (if e ∈ C then (4 : ℝ) else t) = 4 ^ #(cls D s(x, y)) * t ^ (#D - #(cls D s(x, y))) := by
       rw [prod_ite, prod_const, prod_const]
       have h4 : ({e ∈ D | e ∈ C} : Finset _) = cls D s(x, y) := by
@@ -162,10 +162,10 @@ lemma bad_one [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 
       congr 2
       omega
     by_cases hg : Good D s(x, y)
-    · simp only [hg, not_true, and_false, if_false]
+    · simp only [hg, not_true, and_false, ite_false]
       refine mul_nonneg (by positivity) (prod_nonneg fun e _ => ?_)
       split_ifs <;> linarith
-    rw [if_pos ⟨he, hg⟩, hprod]
+    rw [ite_eq_left ⟨he, hg⟩, hprod]
     have hTD : #(cls D s(x, y)) ≤ #D := card_filter_le _ _
     have hTN : #(cls D s(x, y)) ≤ N :=
       (card_le_card (filter_subset_filter _ hD')).trans hCN
@@ -213,7 +213,7 @@ theorem bad_le [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤
           push Not at h
           obtain ⟨x, y, hxy, hg⟩ := h
           calc t ^ #D = (if x ≠ y then (if Evn D ∧ ¬ Good D s(x, y) then t ^ #D else 0) else 0) := by
-                rw [if_pos hxy, if_pos ⟨he, hg⟩]
+                rw [ite_eq_left hxy, ite_eq_left ⟨he, hg⟩]
             _ ≤ ∑ y, (if x ≠ y then (if Evn D ∧ ¬ Good D s(x, y) then t ^ #D else 0) else 0) :=
                 single_le_sum (f := fun y => if x ≠ y then
                   (if Evn D ∧ ¬ Good D s(x, y) then t ^ #D else 0) else 0) (fun y _ => hnn x y) (mem_univ y)
@@ -229,7 +229,7 @@ theorem bad_le [Nonempty (Fin s × Fin N)] {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤
         refine sum_le_sum fun x _ => sum_le_sum fun y _ => ?_
         by_cases hxy : x = y
         · simp [hxy]; positivity
-        · simpa only [ne_eq, hxy, not_false_iff, if_true] using bad_one ht ht1 ρ hxy
+        · simpa only [ne_eq, hxy, not_false_iff, ite_true] using bad_one ht ht1 ρ hxy
     _ = (s * t) ^ 2 / 16 * Zr t ρ := by
         simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring

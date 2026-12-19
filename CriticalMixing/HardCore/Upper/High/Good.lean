@@ -165,7 +165,7 @@ theorem av_good_ge (hd : 1 ≤ d) (hG : ∀ v, G.degree v ≤ d + 1) (hQ : ∃ w
           if IL G ℓ A x l then (d : ℝ) - ex G ℓ A x low (l.take j) else 0) := by
           refine av_mono fun l _ => ?_
           by_cases h1 : IL G ℓ A x l
-          · simp only [h1, true_and, if_true]
+          · simp only [h1, true_and, ite_true]
             split_ifs with h2
             · rw [mul_zero]; exact Finset.sum_nonneg fun j _ => hnn _
             · rw [mul_one]; exact (not_le.1 h2).le

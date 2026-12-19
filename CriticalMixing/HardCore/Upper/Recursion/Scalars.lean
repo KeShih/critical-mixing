@@ -43,7 +43,7 @@ theorem mul_lamC_le {d : ℕ} (hd : 2 ≤ d) : d * lamC d ≤ 12 := by
     calc (1 + 1 / (m : ℝ)) ^ m ≤ (Real.exp (1 / m)) ^ m := by
           apply pow_le_pow_left₀ (by positivity)
           have := Real.add_one_le_exp (1 / (m : ℝ)); linarith
-      _ = Real.exp 1 := by rw [← Real.exp_nat_mul]; congr 1; field_simp
+      _ = Real.exp 1 := by rw [← Real.exp_natCast_mul]; congr 1; field_simp
   have h2 : (1 + 1 / (m : ℝ)) ^ 2 ≤ 4 := by
     have : 1 / (m : ℝ) ≤ 1 := by rw [div_le_one hm0]; exact hm
     have h0 : 0 ≤ 1 / (m : ℝ) := by positivity
@@ -118,7 +118,7 @@ theorem vac_pos (h : ∀ i ∈ s, q i < 1) : 0 < ∏ i ∈ s, (1 - q i) :=
   Finset.prod_pos fun i hi => by linarith [h i hi]
 
 theorem vac_le_one (h : ∀ i ∈ s, 0 ≤ q i ∧ q i ≤ 1) : ∏ i ∈ s, (1 - q i) ≤ 1 :=
-  Finset.prod_le_one (fun i hi => by linarith [(h i hi).2]) fun i hi => by linarith [(h i hi).1]
+  Finset.prod_le_one₀ (fun i hi => by linarith [(h i hi).2]) fun i hi => by linarith [(h i hi).1]
 
 theorem odds_nonneg (hl : 0 ≤ l) (h : ∀ i ∈ s, q i ≤ 1) : 0 ≤ l * ∏ i ∈ s, (1 - q i) :=
   mul_nonneg hl (vac_nonneg h)

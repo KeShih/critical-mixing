@@ -23,6 +23,8 @@ The rest are bounds for the integer parameters of `Setup.lean`. "For small `t`" 
 
 noncomputable section
 
+set_option maxRecDepth 16384
+
 namespace CriticalMixing.HardCoreUpper
 
 variable {t : ℝ}
@@ -101,7 +103,7 @@ theorem del_inv_pow_le (A : ℕ) {γ : ℝ} (hγ : 0 < γ) :
   rw [del_inv, ← pow_mul, e2, show 1 - Real.log t = 1 + x by rw [hx]; ring]
   calc (1 + x) ^ (2 * A) ≤ (κ⁻¹ * Real.exp (κ * x)) ^ (2 * A) := by gcongr
     _ = κ⁻¹ ^ (2 * A) * Real.exp (κ * (2 * A) * x) := by
-        rw [mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
+        rw [mul_pow, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
     _ ≤ κ⁻¹ ^ (2 * A) * Real.exp (γ * x) := by gcongr
 
 theorem del_inv_pow_le' (A : ℕ) :
@@ -290,7 +292,7 @@ theorem JB_le (h0 : 0 < t) (h1 : t ≤ 1) (ha : 0 < al t) : (JB t : ℝ) ≤ 2 /
   have hp : 0 < del t * al t := mul_pos hd ha
   have h2 : 1 ≤ 1 / (del t * al t) := by
     rw [le_div_iff₀ hp, one_mul]
-    exact mul_le_one₀ (del_le_one h0 h1) ha.le (al_le_one h0 h1)
+    exact (mul_le_of_le_one_left ha.le (del_le_one h0 h1)).trans (al_le_one h0 h1)
   have h3 := Nat.ceil_lt_add_one (show 0 ≤ 1 / (del t * al t) by positivity)
   unfold JB
   calc (⌈1 / (del t * al t)⌉₊ : ℝ) ≤ 1 / (del t * al t) + 1 / (del t * al t) := by linarith
@@ -323,10 +325,9 @@ theorem lB_mul_JB_le : ∃ T, 0 < T ∧ T ≤ 1 ∧ ∀ t, 0 < t → t ≤ T →
     calc (2 : ℝ) = 4 * ((del t)⁻¹ ^ 1000 * del t ^ 1000) * ((del t)⁻¹ * del t) / 2 := by
           rw [this, inv_mul_cancel₀ hd.ne']; norm_num
       _ = 4 * ((del t)⁻¹ ^ 1000 * (del t)⁻¹) * (del t * (del t ^ 1000 / 2)) := by ring
-      _ ≤ _ := by gcongr
-  calc (lB t : ℝ) * JB t ≤ 5 * (del t)⁻¹ ^ 3 * (4 * (del t)⁻¹ ^ 1001) := by
-        gcongr
-        exact lB_le h0 ht1
+      _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ha hd.le) (by positivity)
+  calc (lB t : ℝ) * JB t ≤ 5 * (del t)⁻¹ ^ 3 * (4 * (del t)⁻¹ ^ 1001) :=
+        mul_le_mul (lB_le h0 ht1) hJ (by positivity) (by positivity)
     _ = 20 * (del t)⁻¹ ^ 1004 := by
         rw [show 1004 = 3 + 1001 from rfl, pow_add]; ring
 

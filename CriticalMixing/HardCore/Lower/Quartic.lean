@@ -99,7 +99,7 @@ lemma factor_lower (hd : 2 ≤ d) (hs : 0 ≤ s)
   have hu3 : u d s ^ d ≤ 3 := by
     have he : u d s ≤ exp (1 / d) := hu1.trans (by linarith [add_one_le_exp (1 / (d : ℝ))])
     refine (pow_le_pow_left₀ hu.le he d).trans ?_
-    rw [← exp_nat_mul, mul_one_div_cancel hd0.ne']
+    rw [← exp_natCast_mul, mul_one_div_cancel hd0.ne']
     linarith [exp_one_lt_d9]
   have hu4 : u d s ^ (d + 1) ≤ 6 := by
     rw [pow_succ]
@@ -298,7 +298,7 @@ lemma compare (hd : 2 ≤ d) (hs : 0 ≤ s) {z : ℝ} (hz : z ≤ gap d s) :
   have hh : log (1 + (d : ℝ) * u d s ^ (d + 1)) ≤
       log (d + 1) + d * (log (d + s ^ (d + 1)) - log (d + 1)) + -z := by
     unfold gap at hz; linarith only [hz]
-  rw [log_le_iff_le_exp hB, exp_add, exp_add, exp_nat_mul, exp_sub, exp_log hA,
+  rw [log_le_iff_le_exp hB, exp_add, exp_add, exp_natCast_mul, exp_sub, exp_log hA,
     exp_log (by positivity : (0 : ℝ) < d + 1)] at hh
   rw [numerator hd, denominator hd, mul_assoc (lam d)]
   exact mul_le_mul_of_nonneg_left hh (lam_pos hd).le

@@ -163,7 +163,7 @@ theorem root_le {i : V} (hl : ℓ i ≠ 0) (hi : ¬BadRow G d Ω t ℓ i) (k : �
     calc (1 - c * del t ^ 2) ^ s ≤ Real.exp (-(c * del t ^ 2)) ^ s := by
           refine pow_le_pow_left₀ hθ ?_ _
           linarith [Real.add_one_le_exp (-(c * del t ^ 2))]
-      _ = Real.exp (-(c * del t ^ 2 * s)) := by rw [← Real.exp_nat_mul]; congr 1; ring
+      _ = Real.exp (-(c * del t ^ 2 * s)) := by rw [← Real.exp_natCast_mul]; congr 1; ring
       _ ≤ _ := by
           refine Real.exp_le_exp.2 (neg_le_neg ?_)
           calc c / del t = c * del t ^ 2 * (del t)⁻¹ ^ 3 := by field_simp
@@ -178,10 +178,10 @@ theorem root_le {i : V} (hl : ℓ i ≠ 0) (hi : ¬BadRow G d Ω t ℓ i) (k : �
       (fun Q k hQ hstop => by
         by_cases hE : Exc G d Ω t ℓ Q
         · have := rough_cap hW hc hc1 hS hΩ hF hh b Q k
-          rw [excI, if_pos hE, mul_one]
+          rw [excI, ite_eq_left hE, mul_one]
           linarith
         · have := stop_good hW hc hc1 hS hΩ hF hh b hQ hE k hstop
-          rw [excI, if_neg hE, mul_zero, add_zero]
+          rw [excI, ite_eq_right hE, mul_zero, add_zero]
           exact this) (2 * s) Q k hQ
     have h2 := (RR_le hc.le hc1 hS1 hΩ hF hd.le hd1 s Q hQ).trans hrun
     have h3 := mul_le_mul_of_nonneg_left h2 hΓ

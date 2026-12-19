@@ -52,7 +52,7 @@ theorem lambdaC_upper {Δ : ℕ} (hΔ : 3 ≤ Δ) : lambdaC Δ ≤ 8 / ((Δ : �
     linarith [Real.add_one_le_exp (1 / ((Δ : ℝ) - 2))]
   have h2 : (1 + 1 / ((Δ : ℝ) - 2)) ^ (Δ - 1) ≤ Real.exp 2 := by
     refine (pow_le_pow_left₀ (by positivity) h1 _).trans ?_
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     refine Real.exp_le_exp.2 ?_
     rw [Nat.cast_sub (by omega), mul_one_div, div_le_iff₀ hd0]
     push_cast; linarith

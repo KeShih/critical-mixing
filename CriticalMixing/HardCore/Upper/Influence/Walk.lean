@@ -57,7 +57,7 @@ theorem occ_hc_zero (ℓ : V → ℝ) {v : V} (hv : ℓ v = 0) : occ (hc G ℓ) 
   · have : hcW G ℓ σ = 0 := by
       unfold hcW
       split_ifs
-      · exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [if_pos h, hv])
+      · exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [ite_eq_left h, hv])
       · rfl
     rw [hc, gibbs, this, zero_div]
   · rfl
@@ -103,8 +103,8 @@ theorem sum_slots (Q : St V) (F : V → ℝ) (hF : ∀ u ∈ Q.1, F u = 0) :
   rw [slots, Finset.sum_filter]
   refine Finset.sum_congr rfl fun u _ => ?_
   by_cases h : u ∈ Q.1
-  · rw [if_neg (not_not.2 h), hF u h]
-  · rw [if_pos h]
+  · rw [ite_eq_right (not_not.2 h), hF u h]
+  · rw [ite_eq_left h]
 
 /-! ## The order average -/
 
@@ -144,7 +144,7 @@ theorem Kc_dead_left {Q Q' : St V} (h : ¬Live ℓ Q) : Kc G ℓ Q Q' = 0 := by
   rw [Kc, pr_dead h, zero_mul, Real.sqrt_zero]
 
 theorem Zg_dead {g : St V → ℝ} {Q : St V} (h : ¬Live ℓ Q) : ∀ j, Zg G Ω ℓ g j Q = 0
-  | 0 => by rw [Zg, if_neg h]
+  | 0 => by rw [Zg, ite_eq_right h]
   | j + 1 => by simp [Zg, Kc_dead_left h]
 
 theorem Zg_nonneg (hΩ : IsOrd Ω) {g : St V → ℝ} (hg : ∀ Q, 0 ≤ g Q) :
@@ -250,8 +250,8 @@ theorem uw_le_sw (hΩ : IsOrd Ω) {f : St V → ℝ} (h : ∀ Q, 0 ≤ f Q) (Q :
   refine ord_sum_mono hΩ _ fun ρ => div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg d)
   refine Finset.sum_le_sum fun u _ => ?_
   by_cases h1 : Live ℓ (child G ρ Q u)
-  · rw [if_pos h1, if_pos ⟨h1.1, one_ne_zero⟩]
-  · rw [if_neg h1]; split_ifs <;> [exact h _; exact le_rfl]
+  · rw [ite_eq_left h1, ite_eq_left ⟨h1.1, one_ne_zero⟩]
+  · rw [ite_eq_right h1]; split_ifs <;> [exact h _; exact le_rfl]
 
 theorem uw_iter_le_sw (hΩ : IsOrd Ω) {f : St V → ℝ} (h : ∀ Q, 0 ≤ f Q) :
     ∀ j Q, (uw G d Ω ℓ)^[j] f Q ≤ (sw G d Ω)^[j] f Q
@@ -268,7 +268,7 @@ theorem uw_le_of_le (hΩ : IsOrd Ω) (hd : 0 < d) {Q : St V} {D : ℕ} (hD : (sl
   refine ord_sum_le hΩ _ fun ρ => ?_
   rw [div_mul_eq_mul_div]
   refine div_le_div_of_nonneg_right ?_ hd'.le
-  rw [sum_slots Q _ fun u hu => if_neg (child_dead hu)]
+  rw [sum_slots Q _ fun u hu => ite_eq_right (child_dead hu)]
   calc _ ≤ ∑ _u ∈ slots G Q, M := Finset.sum_le_sum fun u hu => by
         split_ifs with hl
         · exact h _ (child_nontop (Finset.mem_filter.1 hu).1) hl
@@ -302,7 +302,7 @@ theorem d_mul_lamC_le (hd : 2 ≤ d) : d * lamC d ≤ 16 := by
       have := Real.add_one_le_exp (k : ℝ)⁻¹; linarith
     calc (1 + (k : ℝ)⁻¹) ^ k ≤ Real.exp (k : ℝ)⁻¹ ^ k := by gcongr
       _ = Real.exp 1 := by
-          rw [← Real.exp_nat_mul, mul_inv_cancel₀ (by linarith)]
+          rw [← Real.exp_natCast_mul, mul_inv_cancel₀ (by linarith)]
       _ ≤ 4 := by have := Real.exp_one_lt_d9; linarith
   have h4 : (1 + (k : ℝ)⁻¹) ^ 2 ≤ 4 := by
     have : (k : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hk
@@ -333,8 +333,8 @@ theorem pr_eq_par (hW : WeitzRecursion) (hℓ : ∀ v, 0 ≤ ℓ v) (ρ : Ord V)
     rw [slots, Finset.prod_filter]
     refine Finset.prod_congr rfl fun u _ => ?_
     by_cases h : u ∈ Q.1
-    · rw [if_neg (not_not.2 h), pr_dead (child_dead h), sub_zero]
-    · rw [if_pos h]
+    · rw [ite_eq_right (not_not.2 h), pr_dead (child_dead h), sub_zero]
+    · rw [ite_eq_left h]
   rw [par, this, par]
 
 theorem par_le {ι : Type} {l : ℝ} (hl : 0 ≤ l) (s : Finset ι) {q : ι → ℝ}
@@ -342,7 +342,7 @@ theorem par_le {ι : Type} {l : ℝ} (hl : 0 ≤ l) (s : Finset ι) {q : ι → 
   have hp0 : 0 ≤ ∏ i ∈ s, (1 - q i) :=
     Finset.prod_nonneg fun i hi => by linarith [h1 i hi]
   have hp1 : ∏ i ∈ s, (1 - q i) ≤ 1 :=
-    Finset.prod_le_one (fun i hi => by linarith [h1 i hi]) fun i hi => by linarith [h0 i hi]
+    Finset.prod_le_one₀ (fun i hi => by linarith [h1 i hi]) fun i hi => by linarith [h0 i hi]
   unfold par
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [mul_le_mul_of_nonneg_left hp1 hl]
@@ -466,7 +466,7 @@ theorem Zg_sq_le {c : ℝ} (hc : 0 ≤ c) (hS : Sys G d ℓ 1) (hΩ : IsOrd Ω)
   | j + 1, Q, hQ => by
     rw [Zg_succ_slots, Function.iterate_succ_apply']
     refine (ord_sum_sq_le hΩ _ _).trans (ord_sum_mono hΩ _ fun ρ => ?_)
-    rw [sum_slots Q _ fun u hu => if_neg (child_dead hu)]
+    rw [sum_slots Q _ fun u hu => ite_eq_right (child_dead hu)]
     refine ((hF ρ Q hQ).square hc hS _).trans
       (div_le_div_of_nonneg_right (Finset.sum_le_sum fun u hu => ?_) (Nat.cast_nonneg d))
     split_ifs with hl
@@ -484,7 +484,7 @@ theorem Z_succ_le {c : ℝ} (hc : 0 ≤ c) (hS : Sys G d ℓ 1) (hΩ : IsOrd Ω)
     ∀ (j : ℕ) (Q : St V), Nontop G Q → Z G Ω ℓ (j + 1) Q ≤ Z G Ω ℓ j Q
   | 0, Q, hQ => by
     by_cases hl : Live ℓ Q
-    · rw [show Z G Ω ℓ 0 Q = 1 by rw [Z, Zg, if_pos hl], Z, Zg_succ_slots]
+    · rw [show Z G Ω ℓ 0 Q = 1 by rw [Z, Zg, ite_eq_left hl], Z, Zg_succ_slots]
       refine ord_sum_le hΩ _ fun ρ => le_trans (Finset.sum_le_sum fun u _ => ?_)
         ((hF ρ Q hQ).sum_Kc_le hc hS)
       exact mul_le_of_le_one_right (Kc_nonneg _ _) (Z_zero_le_one _)

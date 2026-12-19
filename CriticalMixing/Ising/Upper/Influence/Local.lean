@@ -29,11 +29,11 @@ def Gf (G : SimpleGraph V) (d : ℕ) (r : ℝ) (D : ℕ) (S : Finset V) : List V
       ⨆ c : {c : Choice V // Adm G d r c}, phi (d : ℝ)⁻¹ (Real.tanh (top G (d : ℝ)⁻¹ S c.1 D (a :: l)))
 
 theorem Gf_of_mem {S : Finset V} {a : V} {l : List V} (h : a ∈ S) : Gf G d r D S (a :: l) = 0 := by
-  rw [Gf, if_pos h]
+  rw [Gf, ite_eq_left h]
 
 theorem Gf_of_notMem {S : Finset V} {a : V} {l : List V} (h : a ∉ S) : Gf G d r D S (a :: l) =
     ⨆ c : {c : Choice V // Adm G d r c},
-      phi (d : ℝ)⁻¹ (Real.tanh (top G (d : ℝ)⁻¹ S c.1 D (a :: l))) := by rw [Gf, if_neg h]
+      phi (d : ℝ)⁻¹ (Real.tanh (top G (d : ℝ)⁻¹ S c.1 D (a :: l))) := by rw [Gf, ite_eq_right h]
 
 theorem factor_mem (hd : 2 ≤ d) (v : ℝ) :
     0 ≤ phi (d : ℝ)⁻¹ (Real.tanh v) ∧ phi (d : ℝ)⁻¹ (Real.tanh v) ≤ 1 := by

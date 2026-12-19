@@ -52,8 +52,8 @@ lemma step_loss (hW : WalkContraction) (hS : Sys G d ℓ 1) {Q : St V} (hQ : Non
     rw [Function.iterate_one, uw, detOrd_sum, slots, Finset.sum_filter]
     refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun u _ => ?_) hd.le
     by_cases hl : Live ℓ (child G (ρ₀ Q.2) Q u)
-    · rw [if_pos hl, if_pos (show u ∉ (ch G ρ₀ Q u).1 from hl.1)]; rfl
-    · rw [if_neg hl]; split_ifs <;> positivity
+    · rw [ite_eq_left hl, ite_eq_left (show u ∉ (ch G ρ₀ Q u).1 from hl.1)]; rfl
+    · rw [ite_eq_right hl]; split_ifs <;> positivity
   rw [e1] at h1
   have h2 := h1.trans e2
   rw [le_div_iff₀ hd] at h2
@@ -144,7 +144,7 @@ lemma local_loss_aux (hW : WalkContraction) (hS : Sys G d ℓ 1) {c : ℝ}
   induction n with
   | zero =>
     intro y p Q' k hg _ _ _ hQ' _
-    rw [Env.mass, if_pos hg, sub_self, mul_zero]
+    rw [Env.mass, ite_eq_left hg, sub_self, mul_zero]
     exact loss_nonneg hW hS hQ' k
   | succ n ih =>
     intro y p Q' k hg hy hsub hp hQ' hk

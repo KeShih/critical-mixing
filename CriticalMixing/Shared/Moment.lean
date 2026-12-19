@@ -27,16 +27,16 @@ lemma endLoss_pos (j i : ℕ) : 0 < endLoss j i := by
 lemma endLoss_end {j i : ℕ} (hj : 1 ≤ j) (h : i = 0 ∨ i = j) : endLoss j i = 2 / 3 := by
   unfold endLoss
   rcases h with rfl | rfl
-  · rw [if_pos rfl, if_neg (by omega)]; norm_num
-  · rw [if_neg (by omega), if_pos rfl]; norm_num
+  · rw [ite_eq_left rfl, ite_eq_right (by omega)]; norm_num
+  · rw [ite_eq_right (by omega), ite_eq_left rfl]; norm_num
 
 lemma endLoss_mid {j i : ℕ} (h0 : i ≠ 0) (h : i ≠ j) : endLoss j i = 1 := by
   simp [endLoss, h0, h]
 
 lemma prod_endLoss (j : ℕ) : ∏ i ∈ range (j + 1), endLoss j i = (2 / 3) * (2 / 3) := by
   unfold endLoss
-  rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.prod_ite_eq', if_pos (by simp),
-    if_pos (by simp)]
+  rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.prod_ite_eq', ite_eq_left (by simp),
+    ite_eq_left (by simp)]
 
 lemma first_le (hd : 2 ≤ d) : 1 / (d : ℝ) * (2 / 3) ≤ 1 / ((d : ℝ) + 1) := by
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -68,21 +68,21 @@ lemma prob_topLaw_ge (hd : 2 ≤ d) {S : V → Finset V}
   have e : 4 / 27 / (d : ℝ) ^ j =
       ∏ i ∈ range (j + 1), 1 / (d : ℝ) * endLoss j i * if i = p then (d : ℝ) / 3 else 1 := by
     rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, prod_endLoss, Finset.prod_const,
-      Finset.prod_ite_eq', if_pos (by simp; omega), Finset.card_range, div_pow, one_pow, pow_succ]
+      Finset.prod_ite_eq', ite_eq_left (by simp; omega), Finset.card_range, div_pow, one_pow, pow_succ]
     field_simp
     norm_num
   rw [e, prob]
-  refine Finset.prod_le_prod (fun i _ => ?_) fun i hi => ?_
+  refine Finset.prod_le_prod₀ (fun i _ => ?_) fun i hi => ?_
   · have := endLoss_pos j i
     split_ifs <;> positivity
   · have hi : i ≤ j := by have := Finset.mem_range.1 hi; omega
     by_cases hip : i = p
     · subst hip
-      rw [if_pos rfl, endLoss_mid (by omega) (by omega)]
+      rw [ite_eq_left rfl, endLoss_mid (by omega) (by omega)]
       simp only [loc_self]
       refine le_trans (le_of_eq ?_) (topLaw_meet hd (hS _).2.2 _ _)
       field_simp
-    · rw [if_neg hip, mul_one]
+    · rw [ite_eq_right hip, mul_one]
       exact topLaw_loc hd hS h hp hpj hi hip
 
 lemma moment_large (hd : 2 ≤ d) (hV : d + 2 ≤ Fintype.card V) (hG : ∀ v, G.degree v ≤ d + 1)

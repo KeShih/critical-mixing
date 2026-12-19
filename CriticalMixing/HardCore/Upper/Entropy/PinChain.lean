@@ -40,8 +40,8 @@ theorem pinW_insert (w : (V → Bool) → ℝ) {S : Finset V} (τ : V → Bool) 
   unfold pinW res
   simp only [e]
   by_cases h1 : σ i = b
-  · simp only [h1, true_and, if_true]
-  · simp only [h1, false_and, if_false]
+  · simp only [h1, true_and, ite_true]
+  · simp only [h1, false_and, ite_false]
 
 theorem pinW_empty (w : (V → Bool) → ℝ) (τ : V → Bool) : pinW w ∅ τ = w := by
   funext σ; simp [pinW]
@@ -75,9 +75,9 @@ theorem siteEnt_pin {w ν : (V → Bool) → ℝ} {S : Finset V} {τ : V → Boo
   · rw [h0, zero_mul]
   have hw0 : pinW w S τ σ ≠ 0 := fun h => h0 (hν.supp σ h)
   have hσ : ∀ j ∈ S, σ j = τ j := by
-    by_contra h; exact hw0 (by rw [pinW, if_neg h])
+    by_contra h; exact hw0 (by rw [pinW, ite_eq_right h])
   have hz : pinW w S τ (update σ i (!σ i)) = 0 := by
-    rw [pinW, if_neg]
+    rw [pinW, ite_eq_right]
     intro h
     have := h i hi
     rw [update_self, ← hσ i hi] at this
@@ -99,7 +99,7 @@ theorem res_nonneg {p : (V → Bool) → ℝ} (hp : ∀ σ, 0 ≤ p σ) (i : V) 
 theorem le_bmass {p : (V → Bool) → ℝ} (hp : ∀ σ, 0 ≤ p σ) (i : V) (σ : V → Bool) :
     p σ ≤ bmass p i (σ i) := by
   have := Finset.single_le_sum (f := res i (σ i) p) (fun τ _ => res_nonneg hp i _ τ) (mem_univ σ)
-  simp only [res, if_true] at this
+  simp only [res, ite_true] at this
   exact this
 
 theorem sum_res (i : V) (f : (V → Bool) → ℝ) : ∑ b, ∑ σ, res i b f σ = ∑ σ, f σ := by
@@ -129,8 +129,8 @@ theorem condLaw_supp {w ξ : (V → Bool) → ℝ} (hξ : SuppLaw w ξ) {i : V} 
   supp σ h := by
     unfold condLaw res at *
     by_cases h1 : σ i = b
-    · rw [if_pos h1] at h ⊢; rw [hξ.supp σ h, zero_div]
-    · rw [if_neg h1, zero_div]
+    · rw [ite_eq_left h1] at h ⊢; rw [hξ.supp σ h, zero_div]
+    · rw [ite_eq_right h1, zero_div]
 
 /-- **The chain rule at one site.** -/
 theorem kl_chain {w ξ : (V → Bool) → ℝ} (hw : IsWeight w) (hξ : SuppLaw w ξ) (i : V) :
@@ -165,9 +165,9 @@ theorem kl_chain {w ξ : (V → Bool) → ℝ} (hw : IsWeight w) (hξ : SuppLaw 
       conv_rhs => rw [bmass, Finset.sum_mul]
       refine Finset.sum_congr rfl fun σ _ => ?_
       by_cases h : σ i = b
-      · have e1 : res i b ξ σ = ξ σ := if_pos h
-        rw [e1]; simp only [res, h, if_true]; rfl
-      · simp only [res, if_neg h, zero_mul]
+      · have e1 : res i b ξ σ = ξ σ := ite_eq_left h
+        rw [e1]; simp only [res, h, ite_true]; rfl
+      · simp only [res, ite_eq_right h, zero_mul]
     rw [e, e, bmass_true, bmass_true, bmass_false hξ.toIsLaw, bmass_false hw.gibbs_law.toIsLaw]
     rfl
   · rw [← sum_res i]
@@ -193,9 +193,9 @@ theorem siteEnt_cond {w ξ : (V → Bool) → ℝ} {i j : V} (hij : j ≠ i) {b 
   by_cases h : σ i = b
   · have hu : ∀ b', update σ j b' i = b := fun b' => by rw [update_of_ne (Ne.symm hij), h]
     have e1 : upd (res i b w) j (condLaw ξ i b) σ = upd w j ξ σ / bmass ξ i b := by
-      simp only [upd, condLaw, res, hu, if_true, if_pos h, ← Finset.sum_div]; ring
+      simp only [upd, condLaw, res, hu, ite_true, ite_eq_left h, ← Finset.sum_div]; ring
     rw [e1]
-    simp only [condLaw, res, if_pos h]
+    simp only [condLaw, res, ite_eq_left h]
     rw [div_div_div_cancel_right₀ hm, ← mul_assoc, mul_div_cancel₀ _ hm]
   · simp [condLaw, res, h]
 
@@ -223,8 +223,8 @@ theorem kl_le_step {w ξ : (V → Bool) → ℝ} {C : ℝ} (hw : IsWeight w)
     intro j _
     refine Finset.sum_eq_zero fun σ _ => ?_
     by_cases h1 : σ i = b
-    · simp only [res, if_pos h1, hz σ h1, zero_mul]
-    · simp only [res, if_neg h1]
+    · simp only [res, ite_eq_left h1, hz σ h1, zero_mul]
+    · simp only [res, ite_eq_right h1]
   · have hm0 : 0 ≤ bmass ξ i b := Finset.sum_nonneg fun τ _ => res_nonneg hξ.nonneg i b τ
     have h1 := mul_le_mul_of_nonneg_left (h b hm) hm0
     have h2 : bmass ξ i b * diss (res i b w) (condLaw ξ i b) = ∑ j ∈ univ.erase i,
@@ -238,7 +238,7 @@ theorem kl_pin_univ {w ξ : (V → Bool) → ℝ} {τ : V → Bool} (hw : IsWeig
   have hz : ∀ p : (V → Bool) → ℝ, SuppLaw (pinW w univ τ) p → ∀ σ, σ ≠ τ → p σ = 0 := by
     intro p hp σ hσ
     refine hp.supp σ ?_
-    rw [pinW, if_neg]
+    rw [pinW, ite_eq_right]
     exact fun h => hσ (funext fun i => h i (mem_univ i))
   have h1 : ∀ p : (V → Bool) → ℝ, SuppLaw (pinW w univ τ) p → p τ = 1 := by
     intro p hp

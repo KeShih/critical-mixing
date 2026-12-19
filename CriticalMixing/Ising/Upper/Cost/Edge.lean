@@ -67,7 +67,7 @@ theorem obs_eq_exp [Interaction] {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) (u v : V)
     · exact ⟨σ v, by rw [he, one_mul]⟩
     · exact ⟨!(σ v), by rw [he, neg_one_mul, spin_not]⟩
   rw [hb]
-  cases y <;> cases σ u <;> cases b <;> simp only [spin, if_true, Bool.false_eq_true, if_false]
+  cases y <;> cases σ u <;> cases b <;> simp only [spin, ite_true, Bool.false_eq_true, ite_false]
   · rw [show 1 + -1 * (t / 2) * (-1 + -1) = 1 + t by ring, ← e1]; congr 1; ring
   · simp
   · simp
@@ -108,7 +108,7 @@ theorem pinWeight_obs [Interaction] {t : ℝ} (h0 : 0 ≤ t) (ht : t < 1) {u v :
     have : ∑ i, obsField t u v g y i * spin (σ i) =
         ∑ i, g i * spin (σ i) + spin y * shift t * (spin (σ u) + signJ * spin (σ v)) := by
       simp only [obsField, add_mul, Finset.sum_add_distrib, mul_add, mul_ite, mul_one, mul_zero,
-        ite_mul, zero_mul, Finset.sum_ite_eq', mem_univ, if_true]
+        ite_mul, zero_mul, Finset.sum_ite_eq', mem_univ, ite_true]
       ring
     rw [this]; ring
   · simp

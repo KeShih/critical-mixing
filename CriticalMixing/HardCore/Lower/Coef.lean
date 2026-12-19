@@ -104,14 +104,14 @@ lemma coef_integral (d q : ℕ) {r : ℕ} (hr : r ∈ range ((d + 1) * q + 1)) (
     intro x
     rw [← coef_gen, Finset.sum_mul]
     refine Finset.sum_congr rfl fun s _ => ?_
-    rw [mul_pow, ← Complex.exp_nat_mul, mul_assoc, mul_assoc, ← Complex.exp_add, ← mul_assoc]
+    rw [mul_pow, ← Complex.exp_natCast_mul, mul_assoc, mul_assoc, ← Complex.exp_add, ← mul_assoc]
     congr 2; push_cast; ring
   simp only [e]
   rw [intervalIntegral.integral_finsetSum]
   · rw [Finset.sum_eq_single r]
-    · rw [intervalIntegral.integral_const_mul, integral_char, if_pos (by simp)]; ring
+    · rw [intervalIntegral.integral_const_mul, integral_char, ite_eq_left (by simp)]; ring
     · intro s _ hs
-      rw [intervalIntegral.integral_const_mul, integral_char, if_neg, mul_zero]
+      rw [intervalIntegral.integral_const_mul, integral_char, ite_eq_right, mul_zero]
       intro h; exact hs (by omega)
     · exact fun h => absurd hr h
   · intro s _
@@ -139,7 +139,7 @@ lemma norm_weight_le (hd : 2 ≤ d) {z : ℝ} (hz : 0 < z) {x : ℝ} (hx : |x| �
       nlinarith [Real.sin_sq_add_cos_sq x]
     have hcos := Real.cos_le_one_sub_mul_cos_sq hx
     have e2 : ((1 + z) * Real.exp (-(w / 2))) ^ 2 = (1 + z) ^ 2 * Real.exp (-w) := by
-      rw [mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
+      rw [mul_pow, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
     rw [e1, e2]
     have h3 := Real.add_one_le_exp (-w)
     have h4 : (1 + z) ^ 2 * (-w + 1) = (1 + z) ^ 2 - 4 / Real.pi ^ 2 * z * x ^ 2 := by
@@ -153,6 +153,6 @@ lemma norm_weight_le (hd : 2 ≤ d) {z : ℝ} (hz : 0 < z) {x : ℝ} (hx : |x| �
       ≤ ((1 + z) * Real.exp (-(w / 2))) ^ (d + 1) := by gcongr
     _ = (1 + z) ^ (d + 1)
         * Real.exp (-(2 / Real.pi ^ 2 * ((d + 1) * z / (1 + z) ^ 2) * x ^ 2)) := by
-      rw [mul_pow, ← Real.exp_nat_mul]; congr 2; rw [hw]; push_cast; ring
+      rw [mul_pow, ← Real.exp_natCast_mul]; congr 2; rw [hw]; push_cast; ring
 
 end CriticalMixing.HCLower
